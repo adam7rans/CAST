@@ -32,7 +32,10 @@ const LABEL: Record<string, string> = { 'Slurp, drinking straw': 'slurp' };
 const BREATH = ['Sigh', 'Breathing', 'Yawn'];
 const SPEECH = ['Speech', 'Male speech, man speaking', 'Narration, monologue', 'Conversation', 'Whispering'];
 
-const START = 0.15;
+// 0.15 missed a quiet two-pulse throat clearing (0.137) in "30min"; 0.10
+// recovers it and one cough in NOV 3, and adds nothing else across the three
+// tested projects. Below ~0.08 new, unchecked detections start to appear.
+const START = 0.10;
 const KEEP = 0.07;
 const JOIN_MS = 1000;
 const MAX_LEAD_MS = 250; // how far before the scored stretch a cut may start
