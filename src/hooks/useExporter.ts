@@ -1,3 +1,4 @@
+import { keepAwakeDuringExport } from '../lib/exportKeepAwake';
 import { CaptionShaderRenderer } from '../lib/CaptionShaderRenderer';
 import type { AudioSource } from '../lib/AudioSource';
 import { BackgroundRenderer } from '../lib/BackgroundRenderer';
@@ -115,6 +116,8 @@ export function createExportComposition(
     }
 
     updateToast(toastId, 'Creating project export folder…', 'progress');
+    // Keep the Mac awake while exporting; warnings stay on screen until closed.
+    const releaseKeepAwake = await keepAwakeDuringExport((message) => addToast(message, 'error'));
 
     try {
       bgRenderer?.setSize(renderFrame.w, renderFrame.h);
@@ -244,6 +247,7 @@ export function createExportComposition(
       }
       throw error;
     } finally {
+      releaseKeepAwake();
       bgRenderer?.dispose();
       videoRenderer?.dispose();
       capRenderer?.dispose();
