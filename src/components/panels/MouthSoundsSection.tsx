@@ -2,6 +2,7 @@ import React from 'react';
 import { MOUTH_SOUND_CLASSES, SKIP_TYPE_META } from '../../lib/skipTypes';
 import { Section } from '../Controls';
 import { useMouthDetectProgress } from '../../hooks/useMouthSoundDetect';
+import { MOUTH_COLORS } from '../../lib/skipSubtypes';
 
 const buttonStyle: React.CSSProperties = {
   background: '#1a1a1a',
@@ -48,25 +49,25 @@ export const MouthSoundsSection: React.FC<Props> = ({
     onToggle={mouthCutCount > 0 || hasMedia ? setShowMouthCuts : undefined}
   >
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-      <span style={{ color: '#777', fontSize: 11 }}>Detect:</span>
+      <span style={{ color: '#777', fontSize: 11 }} title="Each kind has its own color on the timeline">Skip:</span>
       {MOUTH_SOUND_CLASSES.map((cls) => {
         const on = mouthDetectClasses.includes(cls);
+        const col = MOUTH_COLORS[cls]?.hex ?? '#ff6e82';
         const isLast = on && mouthDetectClasses.length === 1;
         return (
           <button
             key={cls}
             onClick={() => {
-              if (mouthDetecting) return;
               if (isLast) return; // keep at least one type selected
               setMouthDetectClasses((prev) =>
                 prev.includes(cls) ? prev.filter((c) => c !== cls) : [...prev, cls],
               );
             }}
-            title={isLast ? 'Keep at least one type selected' : `Include ${cls.toLowerCase()} in detection`}
+            title={isLast ? 'Keep at least one type selected' : `${on ? 'Skipping' : 'Keeping'} ${cls.toLowerCase()} sounds; click to ${on ? 'keep' : 'skip'} them`}
             style={{
-              background: on ? '#ff6e8222' : 'transparent',
-              border: `1px solid ${on ? '#ff6e82' : '#3a3a3a'}`,
-              color: on ? '#ffb3c0' : '#777',
+              background: on ? `${col}22` : 'transparent',
+              border: `1px solid ${on ? col : '#3a3a3a'}`,
+              color: on ? col : '#777',
               borderRadius: 999, padding: '2px 10px', fontSize: 11,
               fontFamily: 'inherit', cursor: mouthDetecting ? 'default' : 'pointer',
               opacity: mouthDetecting && !on ? 0.5 : 1,

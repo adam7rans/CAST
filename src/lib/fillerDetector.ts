@@ -3,7 +3,7 @@
  * enabled categories, returns the time ranges that should be skipped to
  * tighten rambling speech.
  *
- * Categories (each independently toggleable from the Editor panel):
+ * Categories (each switched on/off live from the Editor panel's chips):
  *   - interjection: "um", "uh", "erm", "hmm" — hesitation noises. Always cut.
  *   - like:         "like" as a discourse particle, guarded so "I like this"
  *                   and "like a car" survive.
@@ -23,6 +23,8 @@ export interface CustomCut {
   endMs: number;
   /** Free-form tag explaining why this was cut (for the timeline tooltip). */
   label?: string;
+  /** The fitCutsToSound version that fitted the edges to the sound (older saves: true). */
+  fitted?: number | true;
 }
 
 export type FillerCategoryId = 'interjection' | 'like' | 'hedge' | 'phrase' | 'stutter';
@@ -243,37 +245,54 @@ function detectPhrases(words: TranscriptWord[], on: Set<FillerCategoryId>): Cust
   return cuts;
 }
 
-/** Merge overlapping / adjacent cuts so the player doesn't bounce. */
+/** Which filler category one cut label (or one part of an older "a + b" label) belongs to. */
+export function fillerCategoryOfPart(part: string): FillerCategoryId {
+  const p = part.trim().toLowerCase();
+  if (p.startsWith('stutter')) return 'stutter';
+  if (p === 'like') return 'like';
+  if (INTERJECTIONS.has(norm(p))) return 'interjection';
+  if (HEDGES.has(norm(p))) return 'hedge';
+  return 'phrase';
+}
+
+/** Categories in a cut's label; older saves joined neighbours as "like + i mean". */
+export function fillerCategoriesOfLabel(label: string | undefined): FillerCategoryId[] {
+  if (!label) return [];
+  return [...new Set(label.split(' + ').map(fillerCategoryOfPart))];
+}
+
+/**
+ * Merge overlapping / adjacent cuts of the SAME category so the player doesn't
+ * bounce. Different categories stay separate so each chip can switch its own
+ * cuts on and off; playback and export jump straight across back-to-back skips.
+ */
 function mergeCuts(cuts: CustomCut[], minGapMs = 40): CustomCut[] {
   if (cuts.length === 0) return cuts;
   const sorted = [...cuts].sort((a, b) => a.startMs - b.startMs);
-  const out: CustomCut[] = [sorted[0]];
+  const out: CustomCut[] = [{ ...sorted[0] }];
   for (let i = 1; i < sorted.length; i++) {
     const last = out[out.length - 1];
     const cur = sorted[i];
-    if (cur.startMs - last.endMs <= minGapMs) {
+    const sameKind = fillerCategoryOfPart(last.label ?? '') === fillerCategoryOfPart(cur.label ?? '');
+    if (sameKind && cur.startMs - last.endMs <= minGapMs) {
       last.endMs = Math.max(last.endMs, cur.endMs);
-      last.label = last.label && cur.label ? `${last.label} + ${cur.label}` : last.label ?? cur.label;
+    } else if (cur.startMs < last.endMs) {
+      out.push({ ...cur, startMs: last.endMs }); // overlapping, different kind: start where the last ends
     } else {
       out.push({ ...cur });
     }
   }
-  return out;
+  return out.filter((c) => c.endMs - c.startMs > 20);
 }
 
 /**
- * Detect filler cuts for the enabled categories. Omitting `categories` enables
- * everything, which keeps the old one-argument call site working.
+ * Detect filler cuts. Finds every category; the Editor's chips then choose
+ * live which categories are skipped (see skipSubtypes.ts).
  */
-export function detectFillerCuts(
-  transcript: TranscriptData,
-  categories: FillerCategoryId[] = DEFAULT_FILLER_CATEGORIES,
-): CustomCut[] {
+export function detectFillerCuts(transcript: TranscriptData): CustomCut[] {
   const words = flattenWords(transcript);
   if (words.length === 0) return [];
-  const on = new Set(categories);
-  const cuts: CustomCut[] = [];
-  if (on.has('stutter')) cuts.push(...detectStutters(words));
-  cuts.push(...detectPhrases(words, on));
+  const on = new Set<FillerCategoryId>(DEFAULT_FILLER_CATEGORIES);
+  const cuts: CustomCut[] = [...detectStutters(words), ...detectPhrases(words, on)];
   return mergeCuts(cuts);
 }

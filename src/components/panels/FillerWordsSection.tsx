@@ -1,5 +1,6 @@
 import React from 'react';
 import { FILLER_CATEGORIES } from '../../lib/fillerDetector';
+import { FILLER_COLORS } from '../../lib/skipSubtypes';
 import { SKIP_TYPE_META } from '../../lib/skipTypes';
 import { Section, Slider } from '../Controls';
 import type { FillerCategoryId } from '../../lib/fillerDetector';
@@ -57,19 +58,20 @@ export const FillerWordsSection: React.FC<Props> = ({
       onToggle={customCutCount > 0 || hasTranscript ? setShowFillerCuts : undefined}
     >
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span style={{ color: '#777', fontSize: 11 }}>Detect:</span>
+        <span style={{ color: '#777', fontSize: 11 }} title="Each kind has its own color on the timeline">Skip:</span>
         {FILLER_CATEGORIES.map((cat) => {
           const on = fillerCategories.includes(cat.id);
+          const col = FILLER_COLORS[cat.id].hex;
           const isLast = on && fillerCategories.length === 1;
           return (
             <button
               key={cat.id}
               onClick={() => toggle(cat.id)}
-              title={isLast ? 'Keep at least one filler type selected' : cat.hint}
+              title={isLast ? 'Keep at least one filler type selected' : `${cat.hint}\n${on ? 'Skipped' : 'Kept'}; click to ${on ? 'keep' : 'skip'} them.`}
               style={{
-                background: on ? '#30d15822' : 'transparent',
-                border: `1px solid ${on ? '#30d158' : '#3a3a3a'}`,
-                color: on ? '#8fe6a8' : '#777',
+                background: on ? `${col}22` : 'transparent',
+                border: `1px solid ${on ? col : '#3a3a3a'}`,
+                color: on ? col : '#777',
                 borderRadius: 999, padding: '2px 10px', fontSize: 11,
                 fontFamily: 'inherit', cursor: isLast ? 'default' : 'pointer',
                 opacity: isLast ? 0.6 : 1,

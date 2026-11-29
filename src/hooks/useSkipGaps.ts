@@ -1,6 +1,7 @@
 import type { TranscriptData } from '../lib/transcript';
 import type { CustomCut } from '../lib/fillerDetector';
 import { isCustomKey, isFillerCutKey, isMouthCutKey } from '../lib/skipTypes';
+import { subtypeEnabled } from '../lib/skipSubtypes';
 
 /** One skip region, either an auto-detected silence or a user/custom cut. */
 export interface SkipGap {
@@ -72,10 +73,16 @@ export function mergeAndOverride(
   });
 }
 
-/** Keep only the categories the user currently has switched on. */
-export function filterByVisibility(gaps: SkipGap[], vis: SkipVisibility): SkipGap[] {
+/**
+ * Keep only the types the user has switched on, and within filler cuts and
+ * mouth sounds only the sub-types whose chips are on (um/uh, like… cough, sniff…).
+ */
+export function filterByVisibility(
+  gaps: SkipGap[], vis: SkipVisibility, chips?: { filler: readonly string[]; mouth: readonly string[] },
+): SkipGap[] {
   return gaps.filter((g) => {
     if (g.kind === 'custom') {
+      if (chips && !subtypeEnabled(g, chips.filler, chips.mouth)) return false;
       if (isMouthCutKey(g.key)) return vis.showMouthCuts;
       return isFillerCutKey(g.key) ? vis.showFillerCuts : vis.showManualCuts;
     }

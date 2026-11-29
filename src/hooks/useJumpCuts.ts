@@ -77,8 +77,12 @@ export function useJumpCuts(transcript: TranscriptData | null) {
   );
   // Filtered view respecting visibility toggles — drives timeline + effective gaps
   const jumpCutGaps = useMemo(
-    () => filterByVisibility(jumpCutGapsAll, { showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts }),
-    [jumpCutGapsAll, showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts],
+    () => filterByVisibility(
+      jumpCutGapsAll,
+      { showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts },
+      { filler: fillerCategories, mouth: mouthDetectClasses },
+    ),
+    [jumpCutGapsAll, showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, fillerCategories, mouthDetectClasses],
   );
   // Effective gaps = the actual skip zones used for playback and export.
   const jumpCutGapsEffective = useMemo(
@@ -119,25 +123,24 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     setShowFillerCuts(true);
   }, []);
 
-  // A new detection run replaces the previous run's mouth-sound cuts (and the
+  // A new detection run replaces the previous run's cuts of that kind (and the
   // on/off and edge tweaks made to them) instead of mixing old and new.
-  const handleReplaceMouthCuts = useCallback((cuts: CustomCut[]) => {
+  const replaceCuts = useCallback((isKind: (key: string) => boolean, cuts: CustomCut[]) => {
     const keep = new Set(cuts.map(c => c.key));
-    setCustomCuts(prev => mergeCutsByKey(prev.filter(c => !isMouthCutKey(c.key)), cuts));
+    const stays = (k: string) => !isKind(k) || keep.has(k);
+    setCustomCuts(prev => mergeCutsByKey(prev.filter(c => !isKind(c.key)), cuts));
     setCustomCutsClearedAt(Date.now());
-    setJumpCutGapDisabled(prev => {
-      const next: Record<string, true> = {};
-      for (const k of Object.keys(prev)) if (!isMouthCutKey(k) || keep.has(k)) next[k] = true;
-      return next;
-    });
-    setJumpCutGapOverrides(prev => {
-      const next: typeof prev = {};
-      for (const k of Object.keys(prev)) if (!isMouthCutKey(k) || keep.has(k)) next[k] = prev[k];
-      return next;
-    });
-    // Auto-enable skip so the user immediately hears the result.
-    if (cuts.length) setShowMouthCuts(true);
+    setJumpCutGapDisabled(prev => Object.fromEntries(Object.keys(prev).filter(stays).map(k => [k, true as const])));
+    setJumpCutGapOverrides(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => stays(k))));
   }, []);
+  const handleReplaceMouthCuts = useCallback((cuts: CustomCut[]) => {
+    replaceCuts(isMouthCutKey, cuts);
+    if (cuts.length) setShowMouthCuts(true); // so the result is heard right away
+  }, [replaceCuts]);
+  const handleReplaceFillerCuts = useCallback((cuts: CustomCut[]) => {
+    replaceCuts(isFillerCutKey, cuts);
+    if (cuts.length) setShowFillerCuts(true);
+  }, [replaceCuts]);
 
   const handleClearCustomCuts = useCallback(() => {
     // Clears filler + manual skips but spares detected mouth sounds, which have
@@ -281,6 +284,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     handleAddCustomCuts,
     handleClearCustomCuts,
     handleReplaceMouthCuts,
+    handleReplaceFillerCuts,
     handleClearMouthCuts,
     handleStartCustomCut,
     handleSkipWords,

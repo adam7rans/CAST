@@ -31,7 +31,7 @@ import { captionGuideSlot, seedGuideMap, type AudioSubTab, type BgSubTab, type C
 import { useToasts } from '../hooks/useToasts';
 import { isCustomKey, useJumpCuts } from '../hooks/useJumpCuts';
 import { useMouthSoundDetect } from '../hooks/useMouthSoundDetect';
-import { detectFillerCuts } from '../lib/fillerDetector';
+import { useFillerDetect, useFitFillerCutsOnLoad } from '../hooks/useFillerDetect';
 import { useRenderLoop } from '../hooks/useRenderLoop';
 import { usePlayheadTick } from '../hooks/usePlayheadTick';
 import { useAutoSave } from '../hooks/useAutoSave';
@@ -172,7 +172,7 @@ export const App: React.FC = () => {
     fillerCategories, setFillerCategories,
     selectedGapKey, setSelectedGapKey, jumpCutGaps, jumpCutGapsEffective, jumpCutsEnabledRef, jumpCutGapListRef,
     customCuts, setCustomCuts, customCutsClearedAt, setCustomCutsClearedAt, pendingCustomCutStartMs, handleAdjustGap, handleResetGap, handleResetAllGaps,
-    handleAddCustomCuts, handleClearCustomCuts, handleReplaceMouthCuts, handleClearMouthCuts, handleStartCustomCut, handleCancelPendingCustomCut, handleFinishCustomCut,
+    handleAddCustomCuts, handleClearCustomCuts, handleReplaceMouthCuts, handleReplaceFillerCuts, handleClearMouthCuts, handleStartCustomCut, handleCancelPendingCustomCut, handleFinishCustomCut,
     handleRemoveCustomCut, handleToggleGapDisabled, handleSelectGap, handleSkipWords,
   } = jumpCuts;
 
@@ -185,18 +185,10 @@ export const App: React.FC = () => {
   const { mediaDuration, fullExportChunks, timelineSegments, selectedTimelineSegment, selectedGap, effectiveTranscript, activeExportParams, timelineDuration, activeSkipTimeGaps, musicTimelineDuration, musicPlayheadSecond, availableGuides, previewFrame, frameStyle, audioMode } = derived;
 
   const { toasts, addToast, updateToast, dismissToast } = useToasts();
-  const handleDetectFillers = useCallback(() => {
-    if (!transcript) return;
-    const cuts = detectFillerCuts(transcript, fillerCategories);
-    if (cuts.length === 0) {
-      addToast('No filler words found with the selected categories', 'info');
-      return;
-    }
-    handleAddCustomCuts(cuts);
-    addToast(`Added ${cuts.length} filler skip${cuts.length === 1 ? '' : 's'}`, 'success');
-  }, [addToast, handleAddCustomCuts, fillerCategories, transcript]);
+  const handleDetectFillers = useFillerDetect({ activeProjectIdRef, transcript, replaceFillerCuts: handleReplaceFillerCuts, addToast });
+  useFitFillerCutsOnLoad({ projectId: activeProjectId, ready: settingsReadyId === activeProjectId, transcript, customCuts, setCustomCuts });
   const { mouthDetecting, mouthDetectError, handleDetectMouthSounds } = useMouthSoundDetect({
-    activeProjectId, activeProjectIdRef, classes: mouthDetectClasses, replaceMouthCuts: handleReplaceMouthCuts, addToast,
+    activeProjectId, activeProjectIdRef, replaceMouthCuts: handleReplaceMouthCuts, addToast,
   });
   const previewWrapRef = useRef<HTMLDivElement | null>(null);
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);

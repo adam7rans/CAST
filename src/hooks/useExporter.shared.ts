@@ -101,7 +101,9 @@ export function buildExportTiming(
   let outCursor = 0;
 
   for (const gap of activeGapsForExport) {
-    if (gap.start > cursor) {
+    // A sliver shorter than this between two skips is dropped, as in preview
+    // playback (skipPlayback.ts CHAIN_MS), so back-to-back skips are one cut.
+    if (gap.start - cursor >= 0.05) {
       kept.push({ srcStart: cursor, srcEnd: gap.start, outStart: outCursor });
       outCursor += gap.start - cursor;
     }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { SKIP_TYPE_META, skipTypeOfGap, type SkipType } from '../../lib/skipTypes';
+import { subtypeColor } from '../../lib/skipSubtypes';
 import { clamp, fmt, type DragKind } from './timelineUtils';
 import { removedSeconds, type CutRow } from '../../lib/cutRows';
 
@@ -34,7 +35,13 @@ export const CutsSummary: React.FC<{
 
 interface SkipGap { startMs: number; endMs: number; key: string; kind?: 'silence' | 'custom'; label?: string }
 
+/** Bar color: the sub-type's (um, like, cough…) where there is one, else the type's. */
 function gapBaseColor(g: SkipGap): string {
+  return subtypeColor(g)?.rgb ?? SKIP_TYPE_META[skipTypeOfGap(g)].rgb;
+}
+
+/** Edge handles keep the type's color (filler green, mouth pink…). */
+function gapTypeColor(g: SkipGap): string {
   return SKIP_TYPE_META[skipTypeOfGap(g)].rgb;
 }
 
@@ -84,11 +91,11 @@ export const SkipGapOverlay: React.FC<Props> = ({
       const baseAlpha = isDisabled ? 0.18 : (isHover || isDraggingThis || isSelected) ? 0.5 : 0.28;
       const handleColor = isDisabled
         ? 'rgba(140,140,140,0.6)'
-        : isOverridden ? 'rgba(120,200,255,0.95)' : `rgba(${baseCol},0.9)`;
+        : isOverridden ? 'rgba(120,200,255,0.95)' : `rgba(${gapTypeColor(g)},0.9)`;
       const isCustom = g.kind === 'custom';
       const meta = SKIP_TYPE_META[gapType(g)];
-      const typeLabel = isCustom && g.label && gapType(g) === 'mouth' ? `Mouth sound (${g.label})` : meta.label;
-      const handleLabel = isCustom && g.label && gapType(g) === 'mouth' ? `Mouth-sound (${g.label})` : meta.label;
+      const typeLabel = isCustom && g.label && gapType(g) !== 'manual' ? `${meta.label} (${g.label})` : meta.label;
+      const handleLabel = typeLabel;
       return (
         <React.Fragment key={`gap-${g.key}`}>
           <div

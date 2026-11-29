@@ -5,6 +5,8 @@ type Gap = { startMs: number; endMs: number; key: string };
 
 /** Start the fade-out once the next skip is this close (a few frames' warning). */
 const LOOKAHEAD_MS = 80;
+/** Skips closer together than this are jumped as one (no blip of sound between). */
+export const CHAIN_MS = 50;
 /** If the player never reports the jump finished, fade back in anyway. */
 const SEEK_FALLBACK_MS = 300;
 
@@ -41,10 +43,16 @@ export function createSkipPlayer(media: HTMLMediaElement, audio: () => AudioSour
       if (waitingForSeek) return null; // still landing from the last jump
       const nowMs = nowSec * 1000;
       const rate = media.playbackRate || 1;
-      for (const g of gaps) {
+      for (let i = 0; i < gaps.length; i++) {
+        const g = gaps[i];
         if (g.endMs <= nowMs) continue;
         if (nowMs >= g.startMs) {
-          const to = g.endMs / 1000;
+          // Back-to-back skips (e.g. "like" then "I mean") are one jump.
+          let endMs = g.endMs;
+          for (let j = i + 1; j < gaps.length && gaps[j].startMs <= endMs + CHAIN_MS; j++) {
+            endMs = Math.max(endMs, gaps[j].endMs);
+          }
+          const to = endMs / 1000;
           holdSilentForCut(audio());
           fadingFor = null;
           waitingForSeek = true;

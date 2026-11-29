@@ -27,11 +27,10 @@ export function useMouthDetectProgress(): number | null {
 export function useMouthSoundDetect(opts: {
   activeProjectId: string | null;
   activeProjectIdRef: MutableRefObject<string | null>;
-  classes: string[];
   replaceMouthCuts: (cuts: CustomCut[]) => void;
   addToast: (message: string, kind?: 'success' | 'error' | 'info') => unknown;
 }) {
-  const { activeProjectId, activeProjectIdRef, classes, replaceMouthCuts, addToast } = opts;
+  const { activeProjectId, activeProjectIdRef, replaceMouthCuts, addToast } = opts;
   const [detecting, setDetecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const setProgress = publishProgress;
@@ -58,17 +57,13 @@ export function useMouthSoundDetect(opts: {
   const detect = useCallback(async () => {
     const projectId = activeProjectIdRef.current;
     if (!projectId || detecting) return;
-    const chosen = classes.filter((c) => MOUTH_SOUND_CLASSES.includes(c));
-    if (chosen.length === 0) {
-      addToast('Select at least one mouth-sound type first', 'error');
-      return;
-    }
     const run = ++runRef.current;
     setDetecting(true);
     setError(null);
     setProgress(null);
     try {
-      const { regions } = await detectMouthSounds(projectId, chosen);
+      // Find every kind; the chips choose live which kinds are skipped.
+      const { regions } = await detectMouthSounds(projectId, MOUTH_SOUND_CLASSES);
       if (run !== runRef.current) return; // switched project meanwhile
       const cuts = regions
         .filter((r) => Number.isFinite(r.startMs) && Number.isFinite(r.endMs) && r.endMs - r.startMs >= 20)
@@ -80,7 +75,7 @@ export function useMouthSoundDetect(opts: {
         }));
       replaceMouthCuts(cuts);
       addToast(cuts.length
-        ? `Found ${cuts.length} mouth sound${cuts.length === 1 ? '' : 's'} — skips applied`
+        ? `Found ${cuts.length} mouth sound${cuts.length === 1 ? '' : 's'}; the chips choose which kinds are skipped`
         : 'No mouth sounds found', cuts.length ? 'success' : 'info');
     } catch (e) {
       if (run !== runRef.current) return;
@@ -90,7 +85,7 @@ export function useMouthSoundDetect(opts: {
     } finally {
       if (run === runRef.current) { setDetecting(false); setProgress(null); }
     }
-  }, [activeProjectIdRef, addToast, classes, detecting, replaceMouthCuts]);
+  }, [activeProjectIdRef, addToast, detecting, replaceMouthCuts]);
 
   return { mouthDetecting: detecting, mouthDetectError: error, handleDetectMouthSounds: detect };
 }
