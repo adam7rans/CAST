@@ -1,6 +1,7 @@
 import React from 'react';
 import { MOUTH_SOUND_CLASSES, SKIP_TYPE_META } from '../../lib/skipTypes';
 import { Section } from '../Controls';
+import { useMouthDetectProgress } from '../../hooks/useMouthSoundDetect';
 
 const buttonStyle: React.CSSProperties = {
   background: '#1a1a1a',
@@ -37,7 +38,9 @@ export const MouthSoundsSection: React.FC<Props> = ({
   mouthCutCount, hasMedia, showMouthCuts, setShowMouthCuts,
   mouthDetectClasses, setMouthDetectClasses,
   mouthDetecting, mouthDetectError, onDetectMouthSounds, onClearMouthCuts,
-}) => (
+}) => {
+  const progress = useMouthDetectProgress();
+  return (
   <Section
     title="Mouth sounds"
     colorDot={SKIP_TYPE_META.mouth.hex}
@@ -84,7 +87,9 @@ export const MouthSoundsSection: React.FC<Props> = ({
       </button>
       <span style={{ color: '#888', fontSize: 12 }}>
         {mouthDetecting
-          ? 'listening for coughs, sneezes… (a few minutes on long videos)'
+          ? progress != null
+            ? `listening… ${Math.round(progress * 100)}% (about 1½ min per hour of video, first time only)`
+            : 'listening for coughs, throat clearing… (first run on a video takes a minute or two)'
           : mouthCutCount > 0
             ? `${mouthCutCount} mouth sound${mouthCutCount === 1 ? '' : 's'}`
             : 'no mouth sounds yet'}
@@ -99,4 +104,5 @@ export const MouthSoundsSection: React.FC<Props> = ({
       <div style={{ color: '#ff8b84', fontSize: 12 }}>{mouthDetectError}</div>
     )}
   </Section>
-);
+  );
+};

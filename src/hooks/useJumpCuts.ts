@@ -38,7 +38,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
   const [showFillerCuts, setShowFillerCuts] = useState(false);
   const [showManualCuts, setShowManualCuts] = useState(false);
   const [showMouthCuts, setShowMouthCuts] = useState(false);
-  // Which YAMNet types the Detect button looks for (persisted per project).
+  // Which mouth-sound types the Detect button looks for (persisted per project).
   const [mouthDetectClasses, setMouthDetectClasses] = useState<string[]>([...MOUTH_SOUND_CLASSES]);
   // Which filler categories the Detect button looks for (persisted per project).
   const [fillerCategories, setFillerCategories] = useState<FillerCategoryId[]>([...DEFAULT_FILLER_CATEGORIES]);
@@ -119,15 +119,28 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     setShowFillerCuts(true);
   }, []);
 
-  const handleAddMouthCuts = useCallback((cuts: CustomCut[]) => {
-    if (!cuts.length) return;
-    setCustomCuts(prev => mergeCutsByKey(prev, cuts));
+  // A new detection run replaces the previous run's mouth-sound cuts (and the
+  // on/off and edge tweaks made to them) instead of mixing old and new.
+  const handleReplaceMouthCuts = useCallback((cuts: CustomCut[]) => {
+    const keep = new Set(cuts.map(c => c.key));
+    setCustomCuts(prev => mergeCutsByKey(prev.filter(c => !isMouthCutKey(c.key)), cuts));
+    setCustomCutsClearedAt(Date.now());
+    setJumpCutGapDisabled(prev => {
+      const next: Record<string, true> = {};
+      for (const k of Object.keys(prev)) if (!isMouthCutKey(k) || keep.has(k)) next[k] = true;
+      return next;
+    });
+    setJumpCutGapOverrides(prev => {
+      const next: typeof prev = {};
+      for (const k of Object.keys(prev)) if (!isMouthCutKey(k) || keep.has(k)) next[k] = prev[k];
+      return next;
+    });
     // Auto-enable skip so the user immediately hears the result.
-    setShowMouthCuts(true);
+    if (cuts.length) setShowMouthCuts(true);
   }, []);
 
   const handleClearCustomCuts = useCallback(() => {
-    // Clears filler + manual skips but spares YAMNet mouth sounds, which have
+    // Clears filler + manual skips but spares detected mouth sounds, which have
     // their own section and clear button.
     setCustomCuts(prev => prev.filter(c => isMouthCutKey(c.key)));
     setCustomCutsClearedAt(Date.now());
@@ -267,7 +280,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     handleResetAllGaps,
     handleAddCustomCuts,
     handleClearCustomCuts,
-    handleAddMouthCuts,
+    handleReplaceMouthCuts,
     handleClearMouthCuts,
     handleStartCustomCut,
     handleSkipWords,

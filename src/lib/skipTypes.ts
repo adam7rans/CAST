@@ -7,7 +7,7 @@ import type { CustomCut } from './fillerDetector';
  * - silence: auto-detected transcript gaps (`start|end` keys)
  * - filler:  transcript filler/stutter cuts (`filler:` / `stutter:` keys)
  * - manual:  hand-placed skips (`editorial:` / `custom:` keys)
- * - mouth:   YAMNet mouth-sound skips (`mouth:` keys)
+ * - mouth:   detected mouth-sound skips (`mouth:` keys)
  */
 
 export type SkipType = 'silence' | 'filler' | 'manual' | 'mouth';
@@ -42,8 +42,8 @@ export function skipTypeOfGap(gap: { kind?: 'silence' | 'custom'; key: string })
   return skipTypeOfKey(gap.key);
 }
 
-/** YAMNet classes offered for mouth-sound detection (must match the script's). */
-export const MOUTH_SOUND_CLASSES = ['Cough', 'Sneeze', 'Throat clearing', 'Sniff', 'Snort'];
+/** Mouth sounds offered for detection (must match MOUTH_TARGETS in server/mouthSoundDetect.ts). */
+export const MOUTH_SOUND_CLASSES = ['Cough', 'Sneeze', 'Throat clearing', 'Sniff', 'Snort', 'Slurp'];
 
 /** Deterministic key so re-running detection dedupes instead of duplicating. */
 export function buildMouthCutKey(startMs: number, endMs: number, label: string): string {

@@ -6,6 +6,7 @@ import { Icon } from './ui/Icon';
 import { Popover } from './ui/Popover';
 import { PillToggle } from './LayerToggle';
 import { ProjectBar } from './ProjectBar';
+import { ShortcutsHelp } from './ShortcutsHelp';
 
 type TopBarProps = Pick<
   SidebarPanelProps,
@@ -54,6 +55,9 @@ export const TopBar: React.FC<TopBarProps> = (p) => {
 
   return (
     <div style={{ flexShrink: 0, background: C.bar, borderBottom: `1px solid ${C.line}` }}>
+      {/* Shift + ? anywhere opens the keyboard shortcuts window */}
+      <ShortcutsHelp />
+
       {/* Row A — project, file name, badges, save status, New */}
       <ProjectBar projects={p.projects} activeId={p.activeProjectId} onSelect={p.onSelectProject} onCreate={p.onCreateProject} saveStatus={p.saveStatus} fileLabel={fileLabel} />
 

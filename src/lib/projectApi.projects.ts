@@ -63,12 +63,17 @@ export async function runQualityTests(
   }, 'Quality test failed');
 }
 
-export async function detectMouthSounds(id: string, threshold = 0.3, classes?: string[]): Promise<{ regions: MouthSoundRegion[] }> {
+export async function detectMouthSounds(id: string, classes?: string[]): Promise<{ regions: MouthSoundRegion[] }> {
   return fetchJson<{ regions: MouthSoundRegion[] }>(`${BASE}/projects/${id}/mouth-sounds`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ threshold, ...(classes ? { classes } : {}) }),
+    body: JSON.stringify(classes ? { classes } : {}),
   }, 'Mouth-sound analysis failed');
+}
+
+/** How far the running sound analysis has got (null when none is running). */
+export async function mouthSoundProgress(id: string): Promise<{ done: number; total: number } | null> {
+  return fetchJson<{ done: number; total: number } | null>(`${BASE}/projects/${id}/mouth-sounds/progress`, {}, 'Progress check failed');
 }
 
 export async function saveSettings(id: string, settings: Record<string, any>): Promise<SaveSettingsResult> {

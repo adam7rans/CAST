@@ -30,9 +30,8 @@ import { type CaptionMode, type ClipCaptionEdits, type TranscriptData } from '..
 import { captionGuideSlot, seedGuideMap, type AudioSubTab, type BgSubTab, type CaptionsSubTab, type EditorMode, type EditorSubTab, type GuideKey, type MainTab, type ProjectTaskStatus, type VideoShaderSubTab, type VideoSubTab } from '../lib/constants';
 import { useToasts } from '../hooks/useToasts';
 import { isCustomKey, useJumpCuts } from '../hooks/useJumpCuts';
-import { buildMouthCutKey, MOUTH_SOUND_CLASSES } from '../lib/skipTypes';
+import { useMouthSoundDetect } from '../hooks/useMouthSoundDetect';
 import { detectFillerCuts } from '../lib/fillerDetector';
-import { detectMouthSounds } from '../lib/projectApi';
 import { useRenderLoop } from '../hooks/useRenderLoop';
 import { usePlayheadTick } from '../hooks/usePlayheadTick';
 import { useAutoSave } from '../hooks/useAutoSave';
@@ -173,7 +172,7 @@ export const App: React.FC = () => {
     fillerCategories, setFillerCategories,
     selectedGapKey, setSelectedGapKey, jumpCutGaps, jumpCutGapsEffective, jumpCutsEnabledRef, jumpCutGapListRef,
     customCuts, setCustomCuts, customCutsClearedAt, setCustomCutsClearedAt, pendingCustomCutStartMs, handleAdjustGap, handleResetGap, handleResetAllGaps,
-    handleAddCustomCuts, handleClearCustomCuts, handleAddMouthCuts, handleClearMouthCuts, handleStartCustomCut, handleCancelPendingCustomCut, handleFinishCustomCut,
+    handleAddCustomCuts, handleClearCustomCuts, handleReplaceMouthCuts, handleClearMouthCuts, handleStartCustomCut, handleCancelPendingCustomCut, handleFinishCustomCut,
     handleRemoveCustomCut, handleToggleGapDisabled, handleSelectGap, handleSkipWords,
   } = jumpCuts;
 
@@ -186,14 +185,6 @@ export const App: React.FC = () => {
   const { mediaDuration, fullExportChunks, timelineSegments, selectedTimelineSegment, selectedGap, effectiveTranscript, activeExportParams, timelineDuration, activeSkipTimeGaps, musicTimelineDuration, musicPlayheadSecond, availableGuides, previewFrame, frameStyle, audioMode } = derived;
 
   const { toasts, addToast, updateToast, dismissToast } = useToasts();
-  const [mouthDetecting, setMouthDetecting] = useState(false);
-  const [mouthDetectError, setMouthDetectError] = useState<string | null>(null);
-  // Detection status belongs to one project — clear it on switch.
-  useEffect(() => {
-    setMouthDetecting(false);
-    setMouthDetectError(null);
-  }, [activeProjectId]);
-
   const handleDetectFillers = useCallback(() => {
     if (!transcript) return;
     const cuts = detectFillerCuts(transcript, fillerCategories);
@@ -204,41 +195,9 @@ export const App: React.FC = () => {
     handleAddCustomCuts(cuts);
     addToast(`Added ${cuts.length} filler skip${cuts.length === 1 ? '' : 's'}`, 'success');
   }, [addToast, handleAddCustomCuts, fillerCategories, transcript]);
-
-  const handleDetectMouthSounds = useCallback(async () => {
-    const projectId = activeProjectIdRef.current;
-    if (!projectId || mouthDetecting) return;
-    const classes = mouthDetectClasses.filter((c) => MOUTH_SOUND_CLASSES.includes(c));
-    if (classes.length === 0) {
-      addToast('Select at least one mouth-sound type first', 'error');
-      return;
-    }
-    setMouthDetecting(true);
-    setMouthDetectError(null);
-    try {
-      const { regions } = await detectMouthSounds(projectId, 0.3, classes);
-      const cuts = regions
-        .filter((r) => Number.isFinite(r.startMs) && Number.isFinite(r.endMs) && r.endMs - r.startMs >= 20)
-        .map((r) => ({
-          key: buildMouthCutKey(r.startMs, r.endMs, r.label),
-          startMs: Math.max(0, Math.round(r.startMs)),
-          endMs: Math.max(0, Math.round(r.endMs)),
-          label: r.label,
-        }));
-      if (!cuts.length) {
-        addToast('No mouth sounds found — your audio is clean', 'success');
-      } else {
-        handleAddMouthCuts(cuts);
-        addToast(`Detected ${cuts.length} mouth sound${cuts.length === 1 ? '' : 's'} — skips applied`, 'success');
-      }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Mouth-sound analysis failed';
-      setMouthDetectError(msg);
-      addToast(msg, 'error');
-    } finally {
-      setMouthDetecting(false);
-    }
-  }, [addToast, handleAddMouthCuts, mouthDetectClasses, mouthDetecting]);
+  const { mouthDetecting, mouthDetectError, handleDetectMouthSounds } = useMouthSoundDetect({
+    activeProjectId, activeProjectIdRef, classes: mouthDetectClasses, replaceMouthCuts: handleReplaceMouthCuts, addToast,
+  });
   const previewWrapRef = useRef<HTMLDivElement | null>(null);
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoCanvasRef = useRef<HTMLCanvasElement | null>(null);
