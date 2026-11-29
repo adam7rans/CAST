@@ -4,6 +4,7 @@ import type { AudioSource } from '../lib/AudioSource';
 import type { MusicPlayer } from '../lib/MusicPlayer';
 import type { ExportParams, MicroTimeline } from '../lib/types';
 import type { JumpCutGap } from './useJumpCuts';
+import { createSkipPlayer } from './skipPlayback';
 
 export interface PlayheadTickRefs {
   mediaElRef: React.MutableRefObject<HTMLMediaElement | null>;
@@ -21,7 +22,7 @@ export interface PlayheadTickRefs {
 
 /**
  * Runs a RAF loop that keeps the playhead in sync with the media element's
- * currentTime, handles jump-cut silence skipping, clip boundaries, and the
+ * currentTime, handles skips (with click-free fades), clip boundaries, and the
  * outro audio trigger.
  */
 export function usePlayheadTick(
@@ -45,6 +46,7 @@ export function usePlayheadTick(
     if (!v || !totalDuration) return;
     let raf: number | null = null;
     let lastT = performance.now();
+    const skipper = createSkipPlayer(v, () => audioSourceRef.current);
 
     const tick = () => {
       const clip = selectedClipRef.current;
@@ -78,27 +80,12 @@ export function usePlayheadTick(
         let nextP: number;
         nextP = vTime;
 
-        // jump-cut: if the new playhead falls inside a precomputed silence gap, seek past it
+        // Skips: jump over them, with a short fade out before and in after (no click).
         if (jumpCutsEnabledRef.current && !v.seeking && !shouldPlayOutro) {
-          const gaps = jumpCutGapListRef.current;
-          if (gaps.length > 0) {
-            const nextMs = nextP * 1000;
-            for (const g of gaps) {
-              if (g.startMs > nextMs) break;
-              if (nextMs >= g.startMs && nextMs < g.endMs) {
-                const newSec = g.endMs / 1000;
-                try { v.currentTime = newSec; } catch {}
-                nextP = newSec;
-                
-                // Duck the audio slightly to hide the transient pop of the jump
-                if (refs.audioSourceRef?.current) {
-                  refs.audioSourceRef.current.triggerJumpCutFade();
-                }
-                
-                break;
-              }
-            }
-          }
+          const jumped = skipper.step(nextP, jumpCutGapListRef.current);
+          if (jumped !== null) nextP = jumped;
+        } else if (!v.seeking) {
+          skipper.reset();
         }
 
         if (nextP >= limit - 0.01) {
@@ -117,6 +104,7 @@ export function usePlayheadTick(
           playheadRef.current = nextP;
         }
       } else {
+        skipper.reset();
         if (!v.seeking && Math.abs(vTime - playheadRef.current) > 0.02) {
           setPlayheadSecond(vTime);
         }
@@ -126,6 +114,7 @@ export function usePlayheadTick(
     raf = requestAnimationFrame(tick);
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      skipper.dispose();
     };
   }, [videoInfo, audioInfo, outroVolume]);
 }

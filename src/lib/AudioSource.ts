@@ -171,16 +171,9 @@ export class AudioSource {
     this.element.muted = muted;
   }
 
-  /**
-   * Ducks the volume instantly to 0 and ramps it back up over `durationSec`
-   * to hide transient pops when the playhead jumps over a skip block.
-   */
-  triggerJumpCutFade(durationSec = 0.03) {
-    if (!this.cutGain || !this.ctx) return;
-    const now = this.ctx.currentTime;
-    this.cutGain.gain.cancelScheduledValues(now);
-    this.cutGain.gain.setValueAtTime(0, now);
-    this.cutGain.gain.setTargetAtTime(1, now, durationSec / 3);
+  /** The gain the skip fades act on (see cutFades.ts); null before the audio graph exists. */
+  cutFadeTarget(): { ctx: AudioContext; gain: AudioParam } | null {
+    return this.cutGain && this.ctx ? { ctx: this.ctx, gain: this.cutGain.gain } : null;
   }
 
   /**
