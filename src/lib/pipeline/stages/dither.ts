@@ -1,5 +1,6 @@
 import type { ShaderDefinition } from '../types';
 import { DITHER_TYPES } from '../../../shaders/ditherShader';
+import { uvMapHelpers } from '../../../shaders/pipeline/common';
 
 const typeOptions = Object.entries(DITHER_TYPES).map(([k, v]) => ({ label: k.replace(/_/g, ' ').toLowerCase(), value: v as number }));
 
@@ -10,11 +11,13 @@ export const ditherStage: ShaderDefinition = {
   defaults: {
     type: 8, scale: 1.1, threshold: 1, alphaThreshold: 0.95, pulse: 0.1,
     gradient: true, color: '#ffffff', colorA: '#5754ff', colorB: '#666eae',
-    angle: 0, spread: 1, offsetX: 0, offsetY: 0,
+    angle: 0, spread: 1, offsetX: 0, offsetY: 0, follow: false,
   },
+  usesUv: (p) => !!p.follow,
   controls: [
     { kind: 'select', key: 'type', label: 'type', options: typeOptions },
     { kind: 'slider', key: 'scale', label: 'scale', min: 0.1, max: 8, step: 0.05 },
+    { kind: 'segment', key: 'follow', label: 'pattern', options: [{ label: 'Fixed to screen', value: false }, { label: 'Follows image', value: true }] },
     { kind: 'slider', key: 'threshold', label: 'threshold', min: 0, max: 1, step: 0.01 },
     { kind: 'slider', key: 'alphaThreshold', label: 'alpha thresh', min: 0, max: 1, step: 0.01 },
     { kind: 'slider', key: 'pulse', label: 'pulse', min: 0, max: 1, step: 0.01 },
@@ -27,7 +30,8 @@ export const ditherStage: ShaderDefinition = {
     { kind: 'slider', key: 'offsetX', label: 'offset X', min: -1, max: 1, step: 0.01, showIf: (p) => !!p.gradient },
     { kind: 'slider', key: 'offsetY', label: 'offset Y', min: -1, max: 1, step: 0.01, showIf: (p) => !!p.gradient },
   ],
-  fragment: `
+  fragment: `${uvMapHelpers}
+uniform bool u_follow;
 uniform float u_type, u_scale, u_threshold, u_alphaThreshold, u_pulse;
 uniform float u_angle, u_spread, u_offsetX, u_offsetY;
 uniform bool u_gradient;
@@ -83,7 +87,10 @@ void main() {
   vec3 outColor = src.rgb;
   float alpha = 0.0;
   if (l <= u_alphaThreshold) {
-    vec2 coord = vUv * uResolution * u_scale;
+    // "Follows image": lay the pattern in source-image space so it zooms and ripples with the
+    // picture (what the legacy shader did); otherwise it is a fixed screen grid.
+    vec2 base = u_follow ? decodeUv(texture2D(tUv, vUv)) : vUv;
+    vec2 coord = base * uResolution * u_scale;
     if (ink(coord, int(u_type + 0.5), l) > 0.5) {
       alpha = 1.0;
       if (!u_gradient) {

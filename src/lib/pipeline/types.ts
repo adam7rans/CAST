@@ -44,4 +44,11 @@ export interface ShaderDefinition {
    * (boolean→bool, number→float, string(hex color)→vec3).
    */
   fragment: string;
+  /**
+   * Geometry stages only (e.g. distort): GLSL that writes the moved image-space map. It gets
+   * the same uniforms plus `tUv` and the helpers from uvMapHelpers.
+   */
+  warpFragment?: string;
+  /** True when this stage reads the image-space map (`tUv`) with these params. */
+  usesUv?: (params: StageParams) => boolean;
 }

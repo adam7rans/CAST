@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { backgroundFragmentShader, backgroundVertexShader } from '../shaders/backgroundShader';
-import { DitherPass } from './DitherPass';
+import { StageChain } from './pipeline/StageChain';
+import { getShaderDefinition } from './pipeline/registry';
+import { backgroundStages } from './pipeline/backgroundPipeline';
 import type { BackgroundParams, DitherParams } from './types';
 
 const NOISE_INDEX = { value: 0, simplex: 1, worley: 2 } as const;
 
 /**
- * Renders the animated dither-noise background to a canvas, deterministically.
+ * Renders the animated background to a canvas, deterministically: a noise source pass,
+ * then the background pipeline stages (tone dither by default), or a flat color.
  * Call setTime(seconds) and renderFrame() to draw any frame on demand
  * (this is what the PNG-sequence exporter uses).
  */
@@ -15,8 +18,7 @@ export class BackgroundRenderer {
   private scene = new THREE.Scene();
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private material: THREE.ShaderMaterial;
-  private rt: THREE.WebGLRenderTarget;
-  private dither = new DitherPass();
+  private chain: StageChain;
   private params: BackgroundParams;
   private ditherParams: DitherParams;
   private width = 1;
@@ -54,16 +56,7 @@ export class BackgroundRenderer {
 
     this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material));
 
-    this.rt = new THREE.WebGLRenderTarget(1, 1, {
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      format: THREE.RGBAFormat,
-      type: THREE.UnsignedByteType,
-      depthBuffer: false,
-      stencilBuffer: false,
-    });
-
-    this.dither.setParams(this.ditherParams);
+    this.chain = new StageChain(this.renderer);
   }
 
   setSize(width: number, height: number) {
@@ -73,9 +66,8 @@ export class BackgroundRenderer {
     // React's frameStyle controls the on-screen size; this only changes the
     // backing-store resolution.
     this.renderer.setSize(this.width, this.height, false);
-    this.rt.setSize(this.width, this.height);
+    this.chain.setSize(this.width, this.height);
     (this.material.uniforms.u_resolution.value as THREE.Vector2).set(this.width, this.height);
-    this.dither.setSize(this.width, this.height);
   }
 
   setParams(p: BackgroundParams) {
@@ -95,7 +87,6 @@ export class BackgroundRenderer {
 
   setDitherParams(p: DitherParams) {
     this.ditherParams = { ...p };
-    this.dither.setParams(this.ditherParams);
   }
 
   /**
@@ -115,27 +106,29 @@ export class BackgroundRenderer {
 
   /** Draw a single frame at time t (seconds). */
   renderFrame(timeSeconds: number) {
+    if (this.params.mode === 'color') {
+      this.renderer.setRenderTarget(null);
+      this.renderer.setClearColor(this.params.solidColor ?? '#000000', 1);
+      this.renderer.clear();
+      this.renderer.setClearColor(0x000000, 0);
+      return;
+    }
     const u = this.material.uniforms;
     u.u_time.value = timeSeconds;
     if (this.params.autoRotate) {
       u.u_rotation.value =
         ((this.params.rotation + timeSeconds * this.params.autoRotateSpeed) * Math.PI) / 180.0;
     }
-    if (this.ditherParams.enabled) {
-      this.renderer.setRenderTarget(this.rt);
-      this.renderer.render(this.scene, this.camera);
-      this.renderer.setRenderTarget(null);
-      this.dither.render(this.renderer, this.rt.texture, null);
-    } else {
-      this.renderer.setRenderTarget(null);
-      this.renderer.render(this.scene, this.camera);
-    }
+    this.renderer.setRenderTarget(this.chain.sourceTarget);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    const all = backgroundStages(this.params, this.ditherParams);
+    this.chain.run(all.filter((st) => st.enabled && getShaderDefinition(st.type)), all, timeSeconds);
   }
 
   dispose() {
-    this.rt.dispose();
+    this.chain.dispose();
     this.material.dispose();
-    this.dither.dispose();
     this.renderer.dispose();
   }
 }

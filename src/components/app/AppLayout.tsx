@@ -7,6 +7,7 @@ import { TopBar } from '../TopBar';
 import { ProjectDashboard } from '../dashboard/ProjectDashboard';
 import { DashboardContext, useDashboard } from './useDashboard';
 import { useProjectSnapshot } from './useProjectSnapshot';
+import { useSkipHotkey } from './useSkipHotkey';
 
 interface Props {
   previewAreaProps: React.ComponentProps<typeof PreviewArea>;
@@ -41,6 +42,15 @@ export const AppLayout: React.FC<Props> = ({ previewAreaProps, timelineProps, si
     dashboardVisible: dashboard.visible,
     backdrop: p.bgLayerOn ? '#000' : p.bgOffMode === 'color' ? p.bgOffColor : '#111',
     invert: !!p.activeExportParams.invertFinalOutput,
+  });
+  useSkipHotkey({
+    enabled: !dashboard.visible && !!(p.videoInfo || p.audioInfo),
+    playheadSecond: sidebarProps.playheadSecond,
+    pendingStartMs: sidebarProps.pendingCustomCutStartMs,
+    onStart: sidebarProps.onStartCustomCut,
+    onFinish: sidebarProps.onFinishCustomCut,
+    onCancel: sidebarProps.onCancelPendingCustomCut,
+    addToast: sidebarProps.addToast,
   });
 
   return (

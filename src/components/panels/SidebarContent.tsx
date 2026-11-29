@@ -32,10 +32,7 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
         bg={p.bg}
         setBg={p.setBg}
         bgDither={p.bgDither}
-        setBgDither={p.setBgDither}
-        bgSubTab={p.bgSubTab}
-        setBgSubTab={p.setBgSubTab}
-        addToast={p.addToast}
+        playheadSecond={p.playheadSecond}
         bgLayerOn={p.bgLayerOn}
         bgOffMode={p.bgOffMode}
         setBgOffMode={p.setBgOffMode}

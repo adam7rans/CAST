@@ -187,6 +187,9 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 </>
               )}
               <span style={{ color: '#888', fontSize: 12 }}>Playhead: {fmt(playheadSecond)}</span>
+              <span title="Press C to start a skip at the playhead, C again to end it. Esc cancels." style={{ color: '#888', fontSize: 12 }}>
+                Shortcut: <kbd style={{ padding: '0 4px', border: '1px solid #444', borderRadius: 3, color: '#ccc' }}>C</kbd>
+              </span>
               <span style={{ color: '#888', fontSize: 12 }}>
                 {manualCuts.length > 0 ? `${manualCuts.length} manual skip${manualCuts.length === 1 ? '' : 's'}` : 'no manual skips yet'}
               </span>

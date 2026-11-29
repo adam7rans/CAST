@@ -1,6 +1,7 @@
 import { AudioSource } from '../lib/AudioSource';
 import { MusicPlayer } from '../lib/MusicPlayer';
-import { DEFAULT_AUDIO_REACTIVITY } from '../lib/types';
+import { DEFAULT_AUDIO_REACTIVITY, DEFAULT_VIDEO, normalizeVideoShaderParams } from '../lib/types';
+import { convertToPipeline } from '../lib/pipeline/legacyConversion';
 import { parseTranscript } from '../lib/transcript';
 import { snapToExportResolution } from '../lib/layoutUtils';
 import { describeMediaError } from '../lib/mediaError';
@@ -23,6 +24,10 @@ export function createHandleCreateProject(refs: ProjectHandlerRefs, setters: Pro
       resetManagedMedia(refs);
       resetProjectState(setters);
       applyProjectVisualState(seededProject, setters);
+      // New projects always start on the shader pipeline. The seed preset may still be in the
+      // legacy single-shader format, so convert it here (same look, reorderable stages).
+      const seededVideo = normalizeVideoShaderParams(seededProject.video ?? DEFAULT_VIDEO);
+      setters.setVid(seededVideo.pipeline ? seededVideo : convertToPipeline(seededVideo));
       applyProjectUiState(seededProject, setters);
       setters.setSettingsReadyId(project.id);
       setters.setProjectStatus({ kind: 'success', message: `Project "${project.name}" created`, detail: `Folder: projects/${project.id}` });

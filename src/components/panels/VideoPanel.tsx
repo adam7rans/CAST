@@ -14,7 +14,7 @@ import { VideoPositionAnimationSection } from '../VideoPositionAnimationSection'
 import { VideoDistortionAnimationSection } from '../VideoDistortionAnimationSection';
 import { TabBar } from '../Tabs';
 import { PipelineEditor } from '../pipeline/PipelineEditor';
-import { convertToPipeline, defaultPipeline, keepPipeline } from '../../lib/pipeline/legacyConversion';
+import { convertToLegacy, convertToPipeline, keepPipeline } from '../../lib/pipeline/legacyConversion';
 import type { VideoShaderSubTab, VideoSubTab } from '../../lib/constants';
 
 const MediaDropZone: React.FC<{
@@ -138,7 +138,7 @@ export const VideoPanel: React.FC<Props> = ({
                     </button>
                   </div>
                   <button
-                    onClick={() => setVid(vid.pipeline ? { ...DEFAULT_VIDEO, pipeline: defaultPipeline() } : DEFAULT_VIDEO)}
+                    onClick={() => setVid(vid.pipeline ? convertToPipeline(DEFAULT_VIDEO) : DEFAULT_VIDEO)}
                     style={{
                       padding: '2px 8px',
                       background: 'transparent',
@@ -161,6 +161,15 @@ export const VideoPanel: React.FC<Props> = ({
                   <PipelineEditor vid={vid} setVid={setVid} playheadSecond={playheadSecond} />
                 ) : (
                 <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed #333', borderRadius: 5, color: '#888', fontSize: 11 }}>
+                  <span>Fixed shader order. The pipeline lets you reorder and add shaders.</span>
+                  <button
+                    onClick={() => { if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid)); }}
+                    style={{ flexShrink: 0, padding: '3px 8px', background: '#1f6feb', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5 }}
+                  >
+                    Use pipeline
+                  </button>
+                </div>
                 <TabBar<VideoShaderSubTab>
                   tabs={[
                     { value: 'image', label: 'Image' },
@@ -228,16 +237,16 @@ export const VideoPanel: React.FC<Props> = ({
                     ? 'Pipeline: shaders run in the order you set and you can add more. Only this project uses it.'
                     : 'Legacy: one fixed shader (image → rez → distort → dither). Pipeline lets you reorder shaders and add new ones.'}
                 </div>
-                {!vid.pipeline && (
-                  <button
-                    onClick={() => {
-                      if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same; other projects are not affected. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid));
-                    }}
-                    style={{ padding: '6px 12px', background: '#222', color: '#ddd', borderRadius: 3, cursor: 'pointer', border: 'none', fontFamily: 'inherit' }}
-                  >
-                    Convert this project to pipeline…
-                  </button>
-                )}
+                <button
+                  onClick={() => {
+                    if (vid.pipeline) {
+                      if (window.confirm('Switch THIS project back to the legacy shader? Your legacy settings come back exactly as they were before converting. Pipeline changes are not carried over. Undo (Cmd+Z) reverts it.')) setVid(convertToLegacy(vid));
+                    } else if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same; other projects are not affected. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid));
+                  }}
+                  style={{ padding: '6px 12px', background: '#222', color: '#ddd', borderRadius: 3, cursor: 'pointer', border: 'none', fontFamily: 'inherit' }}
+                >
+                  {vid.pipeline ? 'Switch back to legacy shader…' : 'Convert this project to pipeline…'}
+                </button>
               </Section>
             )}
             {!audioMode && (

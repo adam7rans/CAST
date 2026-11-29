@@ -1,22 +1,19 @@
 import React from 'react';
 import {
-  DEFAULT_BACKGROUND, DEFAULT_DITHER,
+  DEFAULT_BACKGROUND,
   type BackgroundParams, type DitherParams,
 } from '../../lib/types';
-import { PRESETS } from '../../lib/presets';
-import { Section, Select, ColorInput } from '../Controls';
-import { BackgroundControls, DitherControls } from '../ParamControls';
+import { Section, ColorInput } from '../Controls';
+import { BackgroundControls } from '../ParamControls';
+import { StageListEditor } from '../pipeline/StageListEditor';
+import { backgroundStages } from '../../lib/pipeline/backgroundPipeline';
 import { TabBar } from '../Tabs';
-import type { BgSubTab } from '../../lib/constants';
 
 interface Props {
   bg: BackgroundParams;
   setBg: React.Dispatch<React.SetStateAction<BackgroundParams>>;
   bgDither: DitherParams;
-  setBgDither: React.Dispatch<React.SetStateAction<DitherParams>>;
-  bgSubTab: BgSubTab;
-  setBgSubTab: React.Dispatch<React.SetStateAction<BgSubTab>>;
-  addToast: (message: string, type?: 'info' | 'success' | 'error' | 'progress') => number;
+  playheadSecond: number;
   bgLayerOn: boolean;
   bgOffMode: 'grid' | 'color';
   setBgOffMode: React.Dispatch<React.SetStateAction<'grid' | 'color'>>;
@@ -24,10 +21,14 @@ interface Props {
   setBgOffColor: React.Dispatch<React.SetStateAction<string>>;
 }
 
+const DEFAULT_SOLID_COLOR = '#000000';
+
 export const BackgroundPanel: React.FC<Props> = ({
-  bg, setBg, bgDither, setBgDither, bgSubTab, setBgSubTab, addToast,
+  bg, setBg, bgDither, playheadSecond,
   bgLayerOn, bgOffMode, setBgOffMode, bgOffColor, setBgOffColor,
-}) => (
+}) => {
+  const mode = bg.mode === 'color' ? 'color' : 'shader';
+  return (
   <>
     {!bgLayerOn && (
       <Section title="Off state">
@@ -62,50 +63,33 @@ export const BackgroundPanel: React.FC<Props> = ({
         )}
       </Section>
     )}
-    <Section title="Preset">
-      <Select
-        label="load"
-        value={''}
-        options={[
-          { label: '— pick a preset —', value: '' },
-          ...PRESETS.map((p) => ({ label: p.name, value: p.name })),
-        ]}
-        onChange={(name) => {
-          const p = PRESETS.find((x) => x.name === name);
-          if (p) { setBg(p.background); setBgDither(p.dither); }
-        }}
-      />
-      <button
-        onClick={() => {
-          setBg(DEFAULT_BACKGROUND);
-          setBgDither(DEFAULT_DITHER);
-          addToast('Background reset to defaults', 'success');
-        }}
-        style={{
-          alignSelf: 'flex-start',
-          padding: '6px 10px',
-          background: '#222',
-          color: '#ddd',
-          border: '1px solid #333',
-          borderRadius: 3,
-          cursor: 'pointer',
-          fontFamily: 'inherit',
-          fontSize: 12,
-        }}
-      >
-        Reset to defaults
-      </button>
-    </Section>
-    <TabBar<BgSubTab>
+    <TabBar<'color' | 'shader'>
       tabs={[
-        { value: 'noise', label: 'Noise' },
-        { value: 'dither', label: 'Dither' },
+        { value: 'color', label: 'Color' },
+        { value: 'shader', label: 'Shader' },
       ]}
-      value={bgSubTab}
-      onChange={setBgSubTab}
+      value={mode}
+      onChange={(m) => setBg((cur) => ({ ...cur, mode: m }))}
       variant="sub"
     />
-    {bgSubTab === 'noise' && <BackgroundControls value={bg} onChange={setBg} onReset={() => setBg(DEFAULT_BACKGROUND)} />}
-    {bgSubTab === 'dither' && <DitherControls value={bgDither} onChange={setBgDither} onReset={() => setBgDither(DEFAULT_DITHER)} />}
+    {mode === 'color' && (
+      <Section title="Solid color">
+        <ColorInput
+          label="color"
+          value={bg.solidColor ?? DEFAULT_SOLID_COLOR}
+          onChange={(c) => setBg((cur) => ({ ...cur, solidColor: c }))}
+        />
+      </Section>
+    )}
+    {mode === 'shader' && (
+      <StageListEditor
+        stages={backgroundStages(bg, bgDither)}
+        setStages={(next) => setBg((cur) => ({ ...cur, pipeline: next }))}
+        sourceLabel="Source · noise"
+        playheadSecond={playheadSecond}
+        sourceControls={<BackgroundControls value={bg} onChange={setBg} onReset={() => setBg((cur) => ({ ...cur, ...DEFAULT_BACKGROUND }))} />}
+      />
+    )}
   </>
-);
+  );
+};

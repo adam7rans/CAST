@@ -1,9 +1,11 @@
 import { DEFAULT_LIMITER } from '../lib/AudioSource';
+import { normalizeBackground } from '../lib/pipeline/backgroundPipeline';
 import { MOUTH_SOUND_CLASSES } from '../lib/skipTypes';
 import { DEFAULT_FILLER_CATEGORIES } from '../lib/fillerDetector';
 import { DEFAULT_MUSIC_PARAMS } from '../lib/MusicPlayer';
 import { DEFAULT_AUDIO_REACTIVITY, DEFAULT_AUDIO_VISUALIZER, DEFAULT_BACKGROUND, DEFAULT_CAPTION_SHADER, DEFAULT_CAPTION_STYLE, DEFAULT_DITHER, DEFAULT_EXPORT, DEFAULT_VIDEO, normalizeCaptionShaderParams, normalizeVideoShaderParams } from '../lib/types';
 import { seedGuideMap, type GuideKey } from '../lib/constants';
+import { convertToPipeline } from '../lib/pipeline/legacyConversion';
 import type { CaptionShaderParams, CaptionStyle } from '../lib/types';
 import type { ProjectData } from '../lib/projectApi';
 import type { ProjectHandlerRefs, ProjectHandlerSetters } from './useProjectHandlers.types';
@@ -48,7 +50,7 @@ export function resetProjectState(setters: ProjectHandlerSetters) {
   setters.setEditorMode('clips');
   setters.setBg(DEFAULT_BACKGROUND);
   setters.setBgDither(DEFAULT_DITHER);
-  setters.setVid(DEFAULT_VIDEO);
+  setters.setVid(convertToPipeline(DEFAULT_VIDEO));
   setters.setBgExport({ ...DEFAULT_EXPORT, filenamePrefix: 'bg' });
   setters.setVidExport({ ...DEFAULT_EXPORT, filenamePrefix: 'talking' });
   setters.setActiveGuide(null);
@@ -108,7 +110,7 @@ export function resetProjectState(setters: ProjectHandlerSetters) {
 }
 
 export function applyProjectVisualState(proj: ProjectData, setters: ProjectHandlerSetters) {
-  if (proj.background) setters.setBg(proj.background);
+  if (proj.background) setters.setBg(normalizeBackground(proj.background));
   if (proj.backgroundDither) setters.setBgDither(proj.backgroundDither);
   if (proj.video) setters.setVid(normalizeVideoShaderParams(proj.video));
   setters.setAudioReactivity(proj.audioReactivity ? { ...DEFAULT_AUDIO_REACTIVITY, ...proj.audioReactivity } : DEFAULT_AUDIO_REACTIVITY);

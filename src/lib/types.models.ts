@@ -109,6 +109,11 @@ export interface VideoShaderParams {
   pipeline?: PipelineStage[];
   /** 2 = gradient is a pipeline stage (1 = gradient was drawn in the source pass). */
   pipelineVersion?: number;
+  /**
+   * Set when a legacy setup was converted: the distort rotation (radians) and scale that were
+   * moved into the source position so the framing matched. Switching back to legacy undoes it.
+   */
+  legacyFold?: { rotation: number; scale: number };
 }
 
 export interface BackgroundParams {
@@ -124,6 +129,11 @@ export interface BackgroundParams {
   autoRotateSpeed: number;
   colorA: string;
   colorB: string;
+  /** 'color' paints a flat solidColor; 'shader' (default, also when missing in older saves) runs noise + dither. */
+  mode?: 'shader' | 'color';
+  solidColor?: string;
+  /** Stages run after the noise source. Missing = derived from the legacy dither params (see backgroundPipeline.ts). */
+  pipeline?: PipelineStage[];
 }
 
 export interface AudioReactivityParams {

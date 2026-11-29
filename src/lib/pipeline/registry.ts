@@ -5,10 +5,11 @@ import { distortStage } from './stages/distort';
 import { ditherStage } from './stages/dither';
 import { posterizeStage } from './stages/posterize';
 import { gradientStage } from './stages/gradient';
+import { toneDitherStage } from './stages/toneDither';
 
 /** Every shader the pipeline can run. To add a new shader: create stages/<name>.ts and list it here. */
 export const SHADER_DEFINITIONS: ShaderDefinition[] = [
-  imageStage, rezStage, distortStage, ditherStage, posterizeStage, gradientStage,
+  imageStage, rezStage, distortStage, ditherStage, toneDitherStage, posterizeStage, gradientStage,
 ];
 
 export function getShaderDefinition(type: string): ShaderDefinition | undefined {

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { normalizeBackground } from '../../lib/pipeline/backgroundPipeline';
 import type React from 'react';
 import { DEFAULT_AUDIO_REACTIVITY, DEFAULT_BACKGROUND, DEFAULT_CAPTION_SHADER, DEFAULT_CAPTION_STYLE, DEFAULT_DITHER, DEFAULT_VIDEO, normalizeCaptionShaderParams, normalizeVideoShaderParams } from '../../lib/types';
 import { DEFAULT_LIMITER } from '../../lib/AudioSource';
@@ -81,7 +82,7 @@ export function usePresetSettings({ state, setters }: Args) {
   );
 
   const applyPresetSettings = (data: Record<string, any>) => {
-    if (data.background) setters.setBg(data.background);
+    if (data.background) setters.setBg(normalizeBackground(data.background));
     if (data.backgroundDither) setters.setBgDither(data.backgroundDither);
     if (data.video) setters.setVid((cur) => keepPipeline(cur, normalizeVideoShaderParams(data.video)));
     if (data.audioReactivity) setters.setAudioReactivity({ ...DEFAULT_AUDIO_REACTIVITY, ...data.audioReactivity });
