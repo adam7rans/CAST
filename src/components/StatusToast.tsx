@@ -25,7 +25,8 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!toast.sticky && toast.type !== 'progress') {
+    // Errors stay until closed (×) so a long message can be read in full.
+    if (!toast.sticky && toast.type !== 'progress' && toast.type !== 'error') {
       timerRef.current = setTimeout(onDismiss, toast.type === 'success' ? 4000 : 6000);
     }
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };

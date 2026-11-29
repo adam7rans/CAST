@@ -162,8 +162,10 @@ export function registerLinkRoute(router: Router) {
     } catch {
       return void res.status(404).json({ notFound: true });
     }
-    // Transcription scratch plus the compressed copy, with the usual free-space reserve.
-    const space = checkSpace(PROJECTS_DIR, Number(size) * COMPRESSED_ESTIMATE, 'import this video');
+    // Linking writes nothing; the compressed copy is the first thing written, so
+    // use the same reserve the compression step itself checks against.
+    // (Transcription runs its own check with the full reserve.)
+    const space = checkSpace(PROJECTS_DIR, Number(size) * COMPRESSED_ESTIMATE, 'import this video', WRITE_RESERVE_BYTES);
     if (!space.ok) return void res.status(507).json({ error: space.message });
     try {
       linkVideo(id, project, sourcePath);
