@@ -8,6 +8,7 @@ import { ProjectDashboard } from '../dashboard/ProjectDashboard';
 import { DashboardContext, useDashboard } from './useDashboard';
 import { useProjectSnapshot } from './useProjectSnapshot';
 import { useSkipHotkey } from './useSkipHotkey';
+import { useClipHotkey } from './useClipHotkey';
 
 interface Props {
   previewAreaProps: React.ComponentProps<typeof PreviewArea>;
@@ -50,6 +51,15 @@ export const AppLayout: React.FC<Props> = ({ previewAreaProps, timelineProps, si
     onStart: sidebarProps.onStartCustomCut,
     onFinish: sidebarProps.onFinishCustomCut,
     onCancel: sidebarProps.onCancelPendingCustomCut,
+    addToast: sidebarProps.addToast,
+  });
+  useClipHotkey({
+    enabled: !dashboard.visible && !!(p.videoInfo || p.audioInfo),
+    playheadSecond: timelineProps.playhead,
+    pendingStartSecond: timelineProps.pendingClipStart ?? null,
+    onStart: timelineProps.onAddStart,
+    onEnd: timelineProps.onAddEnd,
+    onCancel: timelineProps.onCancelPending,
     addToast: sidebarProps.addToast,
   });
 

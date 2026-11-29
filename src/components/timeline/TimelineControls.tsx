@@ -117,13 +117,13 @@ export const TimelineControls: React.FC<Props> = ({
         {clipEditingEnabled && onAddStart && onAddEnd && onCancelPending && (
           <>
             {pendingClipStart === null ? (
-              <button style={btnPrimary} onClick={onAddStart} title="Mark clip start at the current playhead">+ Start</button>
+              <button style={btnPrimary} onClick={onAddStart} title="Mark clip start at the current playhead (I)">+ Start</button>
             ) : (
               <>
                 <button style={{ ...btn, background: '#ffd60a22', borderColor: '#ffd60a', color: '#ffd60a' }} disabled>
                   Start @ {fmt(pendingClipStart)}
                 </button>
-                <button style={btnPrimary} onClick={onAddEnd} title="Mark clip end at the current playhead">+ End</button>
+                <button style={btnPrimary} onClick={onAddEnd} title="Mark clip end at the current playhead (O)">+ End</button>
                 <button style={btn} onClick={onCancelPending}>Cancel</button>
               </>
             )}

@@ -4,8 +4,8 @@ import { C } from '../lib/designTokens';
 /**
  * Keyboard shortcuts window, opened with Shift + ? (like Gmail).
  * Keep this list in step with the key handlers: usePlayback (playback),
- * usePreviewTimelineState / useTimelineGestures (timeline), useSkipHotkey and
- * useWordSelection (cuts), useJumpCuts (Delete), useAppUndoRedo (undo).
+ * usePreviewTimelineState / useTimelineGestures (timeline), useClipHotkey (clips),
+ * useSkipHotkey and useWordSelection (cuts), useJumpCuts (Delete), useAppUndoRedo (undo).
  */
 type Shortcut = { keys: string[][]; what: string };
 const GROUPS: Array<{ title: string; items: Shortcut[] }> = [
@@ -27,6 +27,14 @@ const GROUPS: Array<{ title: string; items: Shortcut[] }> = [
       { keys: [['Pinch'], ['⌘', 'scroll']], what: 'Zoom around the cursor' },
       { keys: [['Two-finger swipe'], ['Scroll']], what: 'Pan' },
       { keys: [['Drag playhead']], what: 'Scrub: hear the audio forward or backward' },
+    ],
+  },
+  {
+    title: 'Clips',
+    items: [
+      { keys: [['I']], what: 'Mark a clip start at the playhead (press again to move it)' },
+      { keys: [['O']], what: 'Mark the clip end and add the clip' },
+      { keys: [['Esc']], what: 'Cancel a started clip' },
     ],
   },
   {
