@@ -57,6 +57,10 @@ const isCustomCutKey = (k: string) => CUSTOM_KEY_PREFIXES.some((p) => k.startsWi
 export interface GuardedWriteResult {
   preservedCustomCuts: boolean;
   preservedCount: number;
+  /** The revision now on disk (after this save, or the newer one that refused it). */
+  saveRev: number;
+  /** Refused: another window saved after this one loaded the project. */
+  conflict?: boolean;
 }
 
 /**
@@ -68,8 +72,16 @@ export interface GuardedWriteResult {
  *    newer than the stored one) — the stored cuts (plus their custom-keyed
  *    jumpCuts overrides/disabled entries) are preserved.
  */
-export function writeSettingsGuarded(id: string, body: Record<string, any>): GuardedWriteResult {
+export function writeSettingsGuarded(id: string, rawBody: Record<string, any>): GuardedWriteResult {
   const stored = readSettings(id);
+  // Every save bumps saveRev. A window sends the revision its copy is based on
+  // (baseRev); if another window saved since, this copy is stale and saving it
+  // would silently undo that window's newer edits, so it's refused.
+  const { baseRev, saveRev: _ignored, ...body } = rawBody;
+  const storedRev = typeof (stored as any).saveRev === 'number' ? (stored as any).saveRev : 0;
+  if (typeof baseRev === 'number' && baseRev !== storedRev) {
+    return { preservedCustomCuts: false, preservedCount: 0, conflict: true, saveRev: storedRev };
+  }
   const storedCuts = Array.isArray((stored as any).customCuts) ? (stored as any).customCuts : [];
   const incomingCuts = Array.isArray(body.customCuts) ? body.customCuts : undefined;
   const storedClearedAt = typeof (stored as any).customCutsClearedAt === 'number' ? (stored as any).customCutsClearedAt : 0;
@@ -103,7 +115,8 @@ export function writeSettingsGuarded(id: string, body: Record<string, any>): Gua
     preservedCount = storedCuts.length;
   }
 
+  next.saveRev = storedRev + 1;
   backupSettings(id);
   writeSettings(id, next as Settings);
-  return { preservedCustomCuts, preservedCount };
+  return { preservedCustomCuts, preservedCount, saveRev: next.saveRev };
 }

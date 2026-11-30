@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { ProjectMeta } from '../lib/projectApi';
 import type { SaveStatus } from '../hooks/useAutoSave';
+import { SaveConflictBanner } from './SaveConflictBanner';
 import { useDashboardControl } from './app/useDashboard';
 import { Icon } from './ui/Icon';
 
@@ -28,6 +29,8 @@ const SavePill: React.FC<{ status: SaveStatus }> = ({ status }) => {
   const conf =
     status.state === 'saved'
       ? { color: '#22c55e', label: `Saved ${formatSaveTime(status.at)}`, title: 'All settings, styles and skip edits are saved on disk.' }
+      : status.state === 'conflict'
+        ? { color: '#ef4444', label: 'Not saving', title: 'Another CAST window or tab saved this project after this one opened it. This window has stopped saving so it cannot undo those edits. Reload to get the newest version.' }
       : status.state === 'error'
         ? { color: '#ef4444', label: 'Save failed', title: 'The last autosave did NOT reach the server. Your latest edits may only exist in this tab — do not close it. Check that the server is running, then tweak any setting to retry.' }
         : { color: '#f59e0b', label: 'Saving…', title: 'Unsaved changes — writing to disk…' };
@@ -127,6 +130,7 @@ export const ProjectBar: React.FC<Props> = ({ projects, activeId, onCreate, save
           )}
 
           <SavePill status={saveStatus} />
+          {saveStatus.state === 'conflict' && <SaveConflictBanner />}
 
           <button onClick={() => setCreating(true)} style={btn('#1a1a1a', '#2a2a2a')} title="New project">
             + New

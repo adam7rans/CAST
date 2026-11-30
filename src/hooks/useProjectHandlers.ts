@@ -11,6 +11,7 @@ import { DEFAULT_FILLER_CATEGORIES, sanitizeFillerCategories } from '../lib/fill
 import type { GuideKey } from '../lib/constants';
 import type { ProjectHandlerRefs, ProjectHandlerSetters } from './useProjectHandlers.types';
 import { applyProjectUiState, applyProjectVisualState, resetManagedMedia, resetProjectState } from './useProjectHandlers.shared';
+import { rememberSettingsRev } from '../lib/settingsRev';
 
 export type { ProjectHandlerRefs, ProjectHandlerSetters } from './useProjectHandlers.types';
 
@@ -19,6 +20,7 @@ export function createHandleCreateProject(refs: ProjectHandlerRefs, setters: Pro
     try {
       const project = await createProject(name);
       const seededProject = await getProject(project.id);
+      rememberSettingsRev(project.id, (seededProject as { saveRev?: unknown }).saveRev);
       setters.setProjects(await listProjects());
       setters.setActiveProjectId(project.id);
       resetManagedMedia(refs);
@@ -45,6 +47,8 @@ export function createHandleSelectProject(refs: ProjectHandlerRefs, setters: Pro
       // so a mid-load empty state can never overwrite good data on disk.
       setters.setSettingsReadyId(null);
       const project = await getProject(id);
+      // Saves from here on are based on this copy; see settingsRev.ts.
+      rememberSettingsRev(id, (project as { saveRev?: unknown }).saveRev);
       setters.setActiveProjectId(id);
       setters.setPlaying(false);
       resetManagedMedia(refs);

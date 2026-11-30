@@ -1,5 +1,6 @@
 import type { ProjectData, ProjectMeta } from './projectApi.types';
 import { BASE, fetchJson } from './projectApi.shared';
+import { rememberSettingsRev, SaveConflictError, withBaseRev } from './settingsRev';
 
 export async function listProjects(): Promise<ProjectMeta[]> {
   const res = await fetch(`${BASE}/projects`);
@@ -23,6 +24,7 @@ export interface SaveSettingsResult {
   ok: boolean;
   preservedCustomCuts?: boolean;
   preservedCount?: number;
+  saveRev?: number;
 }
 
 export interface MouthSoundRegion {
@@ -76,10 +78,22 @@ export async function mouthSoundProgress(id: string): Promise<{ done: number; to
   return fetchJson<{ done: number; total: number } | null>(`${BASE}/projects/${id}/mouth-sounds/progress`, {}, 'Progress check failed');
 }
 
-export async function saveSettings(id: string, settings: Record<string, any>): Promise<SaveSettingsResult> {
-  return fetchJson<SaveSettingsResult>(`${BASE}/projects/${id}/settings`, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(settings),
-  }, 'Failed to save settings');
+/** Saves run one after another per project, so each sends the revision the previous one left. */
+const saveQueues = new Map<string, Promise<unknown>>();
+
+export function saveSettings(id: string, settings: Record<string, any>): Promise<SaveSettingsResult> {
+  const run = (saveQueues.get(id) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const res = await fetch(`${BASE}/projects/${id}/settings`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(withBaseRev(id, settings)),
+    });
+    if (res.status === 409) throw new SaveConflictError();
+    if (!res.ok) throw new Error('Failed to save settings');
+    const out = await res.json() as SaveSettingsResult;
+    rememberSettingsRev(id, out.saveRev);
+    return out;
+  });
+  saveQueues.set(id, run);
+  return run;
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { saveSettings } from '../lib/projectApi';
+import { SaveConflictError, withBaseRev } from '../lib/settingsRev';
 import type { ProjectTaskStatus, MainTab, BgSubTab, VideoSubTab, VideoShaderSubTab, AudioSubTab, GuideKey, CaptionsSubTab, EditorMode, EditorSubTab } from '../lib/constants';
 import type {
   BackgroundParams, DitherParams, VideoShaderParams, ExportParams,
@@ -11,7 +12,8 @@ import type { CaptionMode, ClipCaptionEdits } from '../lib/transcript';
 import type { LimiterParams } from '../lib/AudioSource';
 import type { MusicParams } from '../lib/MusicPlayer';
 
-export type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
+/** 'conflict': another window saved this project after this one opened it, so this one no longer saves. */
+export type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'conflict';
 
 export interface SaveStatus {
   state: SaveState;
@@ -158,7 +160,7 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
     pendingPayloadRef.current = null;
     // Use sendBeacon so the save survives page unload.
     const url = `/api/projects/${encodeURIComponent(pending.projectId)}/settings`;
-    navigator.sendBeacon(url, new Blob([JSON.stringify(pending.payload)], { type: 'application/json' }));
+    navigator.sendBeacon(url, new Blob([JSON.stringify(withBaseRev(pending.projectId, pending.payload))], { type: 'application/json' }));
   }, []);
 
   // Flush pending saves on page close / refresh / navigate away.
@@ -201,9 +203,9 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
           guardedCount: res?.preservedCustomCuts ? prev.guardedCount + 1 : prev.guardedCount,
           guardedProtected: res?.preservedCustomCuts ? (res?.preservedCount ?? 0) : prev.guardedProtected,
         }));
-      }).catch(() => {
-        // Surfaced in the header pill — never silently dropped.
-        setStatus((prev) => ({ ...prev, state: 'error' }));
+      }).catch((e) => {
+        // Surfaced in the header — never silently dropped.
+        setStatus((prev) => ({ ...prev, state: e instanceof SaveConflictError ? 'conflict' : 'error' }));
       });
     }, 800);
     return () => {

@@ -75,10 +75,14 @@ function settingsHandler(req: import('express').Request, res: import('express').
     return;
   }
   const result = writeSettingsGuarded(id, (req.body as any) ?? {});
+  if (result.conflict) {
+    res.status(409).json({ error: 'This project was saved from another window after this one opened it', saveRev: result.saveRev });
+    return;
+  }
   writeProject(id, { ...proj, updatedAt: new Date().toISOString() });
   // Permanent copy outside the deletable project folder (never throws).
   writeLatest(id);
-  res.json({ ok: true, preservedCustomCuts: result.preservedCustomCuts, preservedCount: result.preservedCount });
+  res.json({ ok: true, preservedCustomCuts: result.preservedCustomCuts, preservedCount: result.preservedCount, saveRev: result.saveRev });
 }
 
 // Get transcript JSON
