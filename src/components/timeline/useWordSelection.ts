@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TranscriptWord } from '../../lib/transcript';
+import { shortcutsBlocked } from '../../lib/shortcutsBlocked';
 
 const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
@@ -48,7 +49,7 @@ export function useWordSelection(
   useEffect(() => {
     if (lo < 0) return;
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('.cdash-root')) return;
+      if (shortcutsBlocked()) return;
       if (isEditable(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 's' || e.key === 'S') { e.preventDefault(); skip(); }
       else if (e.key === 'Escape') clear();

@@ -20,6 +20,15 @@ button.action { gap:6px; white-space:nowrap; display:inline-flex }
 .action.quiet:hover,.tabs button:enabled:hover { background:var(--hover); color:var(--text) }
 .action.primary { background:var(--text); color:var(--on-text); font-weight:600; min-height:var(--control-h-lg) }
 .action.danger,.error { color:var(--danger) }
+.action.danger-solid { background:var(--danger); color:var(--on-text); font-weight:600 }
+/* Dialog: the one window for confirm, rename and error messages (ui/Dialog.tsx). */
+.dialog-scrim { position:fixed; inset:0; z-index:2000; background:var(--scrim); display:grid; place-items:center; padding:var(--sp-4) }
+.dialog { width:min(420px,100%); background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow); padding:20px; display:flex; flex-direction:column; gap:var(--sp-2) }
+.dialog h2 { font-size:var(--fs-lg); font-weight:600; margin:0; letter-spacing:-.2px }
+.dialog p { margin:0; color:var(--muted); line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere }
+.dialog input { min-height:var(--control-h); padding:5px 10px; border:0; border-radius:var(--radius); background:var(--raised); color:var(--text); margin-top:var(--sp-1) }
+.dialog-actions { display:flex; justify-content:flex-end; gap:var(--sp-2); margin-top:var(--sp-2) }
 .action[aria-pressed=true],.tabs button[aria-pressed=true],.action[aria-expanded=true] {
   background:var(--selected); color:var(--text); font-weight:500;
 }

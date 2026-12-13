@@ -4,6 +4,7 @@ import type { AudioSource } from '../lib/AudioSource';
 import type { MusicPlayer, MusicParams } from '../lib/MusicPlayer';
 import type { MicroTimeline } from '../lib/types';
 import { clamp } from '../lib/layoutUtils';
+import { shortcutsBlocked } from '../lib/shortcutsBlocked';
 
 export interface PlaybackRefs {
   exportingRef: React.MutableRefObject<boolean>;
@@ -208,7 +209,7 @@ export function usePlaybackKeyboard(
       scheduleArrowSeekReset(direction, nextTapCount);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (document.querySelector('.cdash-root')) return;
+      if (shortcutsBlocked()) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (handlesKey(e)) return;
       if (e.code === 'Space') {
@@ -242,7 +243,7 @@ export function usePlaybackKeyboard(
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (document.querySelector('.cdash-root')) return;
+      if (shortcutsBlocked()) return;
       if (e.code !== 'Space') return;
       if (handlesKey(e)) return;
       // Prevent buttons/links from firing their click on Space keyup.

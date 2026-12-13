@@ -5,6 +5,7 @@ import { MIN_VIEW_SEC, OUTRO_DUR, clamp, type DragKind, type PreviewTimelineProp
 
 import { useTimelineWorkspace } from './useTimelineWorkspace';
 import { buildExportTiming } from '../../hooks/useExporter.shared';
+import { shortcutsBlocked } from '../../lib/shortcutsBlocked';
 
 function clipEnd(clip: { startSecond: number; durationSecond: number }) {
   return clip.startSecond + clip.durationSecond;
@@ -168,7 +169,7 @@ export function usePreviewTimelineState(props: PreviewTimelineProps) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (document.querySelector('.cdash-root')) return;
+      if (shortcutsBlocked()) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const active = document.activeElement as HTMLElement | null;
       if (active?.tagName === 'INPUT' || active?.tagName === 'TEXTAREA' || active?.tagName === 'SELECT' || active?.isContentEditable) return;

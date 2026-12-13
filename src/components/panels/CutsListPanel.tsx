@@ -4,6 +4,7 @@ import { buildCutRows, removedSeconds, type CutGap, type CutRow } from '../../li
 import { type SkipType } from '../../lib/skipTypes';
 import { fmt } from '../timeline/timelineUtils';
 import { Icon } from '../ui/Icon';
+import { confirmDialog } from '../ui/Dialog';
 
 interface Props {
   gaps: CutGap[];
@@ -65,8 +66,11 @@ export const CutsListPanel: React.FC<Props> = (p) => {
   const changed = new Set([...Object.keys(p.overrides), ...Object.keys(p.disabled)]);
   const filtered = shown.map(row => row.key).filter(key => changed.has(key));
   const reset = (keys: string[], scope: string) => {
-    const message = 'Restore original timing and re-enable ' + keys.length + ' adjusted cuts ' + scope + '?';
-    if (window.confirm(message)) p.onReset(keys);
+    void confirmDialog({
+      title: `Reset ${keys.length} adjusted cut${keys.length === 1 ? '' : 's'}?`,
+      message: `Restores the original timing and turns back on every adjusted cut ${scope}.`,
+      confirmLabel: 'Reset',
+    }).then((ok) => ok && p.onReset(keys));
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

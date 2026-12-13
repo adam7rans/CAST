@@ -4,6 +4,7 @@ import { Popover } from '../ui/Popover';
 import { MenuItem } from '../ui/Menu';
 import { fmt, type PreviewTimelineProps } from './timelineUtils';
 import type { usePreviewTimelineState } from './usePreviewTimelineState';
+import { confirmDialog, promptDialog } from '../ui/Dialog';
 
 interface Props {
   controls: PreviewTimelineProps;
@@ -55,8 +56,8 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
               <MenuItem onClick={() => p.onSelectClip(null)}>Deselect clip</MenuItem>
               <MenuItem
                 onClick={() => {
-                  const name = window.prompt('Clip name', clip.name)?.trim();
-                  if (name) p.onRenameClip?.(clip.id, name);
+                  void promptDialog({ title: 'Rename clip', label: 'Clip name', defaultValue: clip.name, confirmLabel: 'Rename' })
+                    .then((name) => name && p.onRenameClip?.(clip.id, name));
                 }}
               >
                 Rename clip
@@ -64,7 +65,8 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
               <MenuItem
                 danger
                 onClick={() => {
-                  if (window.confirm('Delete “' + clip.name + '” from this project?')) p.onDeleteClip?.(clip.id);
+                  void confirmDialog({ title: `Delete “${clip.name}”?`, message: 'Removes this clip from the project. Undo (Cmd+Z) brings it back.', confirmLabel: 'Delete clip', danger: true })
+                    .then((ok) => ok && p.onDeleteClip?.(clip.id));
                 }}
               >
                 Delete clip

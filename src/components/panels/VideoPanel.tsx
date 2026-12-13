@@ -16,6 +16,7 @@ import { TabBar } from '../Tabs';
 import { PipelineEditor } from '../pipeline/PipelineEditor';
 import { convertToLegacy, convertToPipeline, keepPipeline } from '../../lib/pipeline/legacyConversion';
 import type { VideoShaderSubTab, VideoSubTab } from '../../lib/constants';
+import { confirmDialog } from '../ui/Dialog';
 
 const MediaDropZone: React.FC<{
   onDrop: React.DragEventHandler<HTMLDivElement>;
@@ -116,7 +117,7 @@ export const VideoPanel: React.FC<Props> = ({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed var(--edge)', borderRadius: 5, color: 'var(--muted)', fontSize: 11 }}>
                   <span>Fixed shader order. The pipeline lets you reorder and add shaders.</span>
                   <button
-                    onClick={() => { if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid)); }}
+                    onClick={() => { void confirmDialog({ title: 'Switch to the shader pipeline?', message: 'The look stays the same, and only this project changes. The pipeline lets you reorder shaders and add new ones. Undo (Cmd+Z) reverts it.', confirmLabel: 'Use pipeline' }).then((ok) => ok && setVid(convertToPipeline(vid))); }}
                     style={{ flexShrink: 0, padding: '3px 8px', background: 'var(--selected)', color: 'var(--text)', border: 'none', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5 }}
                   >
                     Use pipeline
@@ -192,8 +193,10 @@ export const VideoPanel: React.FC<Props> = ({
                 <button
                   onClick={() => {
                     if (vid.pipeline) {
-                      if (window.confirm('Switch THIS project back to the legacy shader? Your legacy settings come back exactly as they were before converting. Pipeline changes are not carried over. Undo (Cmd+Z) reverts it.')) setVid(convertToLegacy(vid));
-                    } else if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same; other projects are not affected. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid));
+                      void confirmDialog({ title: 'Switch back to the legacy shader?', message: 'Your legacy settings come back exactly as they were before converting. Changes made in the pipeline are not carried over. Undo (Cmd+Z) reverts it.', confirmLabel: 'Switch back' }).then((ok) => ok && setVid(convertToLegacy(vid)));
+                    } else {
+                      void confirmDialog({ title: 'Switch to the shader pipeline?', message: 'The look stays the same, and only this project changes. The pipeline lets you reorder shaders and add new ones. Undo (Cmd+Z) reverts it.', confirmLabel: 'Use pipeline' }).then((ok) => ok && setVid(convertToPipeline(vid)));
+                    }
                   }}
                   style={{ padding: '6px 12px', background: 'var(--surface)', color: 'var(--text)', borderRadius: 3, cursor: 'pointer', border: 'none', fontFamily: 'inherit' }}
                 >

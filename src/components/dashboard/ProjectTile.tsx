@@ -28,7 +28,7 @@ export const FactChips: React.FC<{ project: ProjectSummary }> = ({ project }) =>
       return (
         <span key={fact.label} style={{
           fontSize: 10, lineHeight: '16px', padding: '0 6px', borderRadius: 4, whiteSpace: 'nowrap',
-          color, background: `${color}14`, border: `1px solid ${color}33`,
+          color, background: `color-mix(in srgb, ${color} 8%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 20%, transparent)`,
         }}>{fact.label}</span>
       );
     })}

@@ -2,6 +2,8 @@
 
 CAST is dark, compact and monochrome. The footage is the most colorful thing on screen. The interface stays grey, except for red, which only means something failed or will be destroyed.
 
+**See it live:** open `http://127.0.0.1:4312/design-system`, or choose Tools › Design system in CAST. That page is built from the real components and tokens.
+
 Everything below lives in code:
 
 | File | What it holds |
@@ -11,6 +13,7 @@ Everything below lives in code:
 | `src/components/ui/workspace.css` | Shared classes: buttons, tabs, fields, switches, popovers, menus. |
 | `src/components/ui/Menu.tsx` | `Select` (every dropdown) and `MenuItem` (every menu row). |
 | `src/components/ui/Popover.tsx` | Click-to-open panels: Layers, Frame, Tracks, Tools, info. |
+| `src/components/designSystem/` | The live design system page at `/design-system`. |
 
 To change how something looks everywhere, change the token or the class, not the component.
 
@@ -111,6 +114,7 @@ A toggle chip is `action quiet` with `aria-pressed`. When pressed, it fills with
 | Section | `Section` from `Controls.tsx`: title, optional switch, ⓘ help, reset. |
 | Slider row | `Slider` from `Controls.tsx`: label, track, number box. |
 | Help | A small ⓘ `Popover`. Never hide a consequence inside help. |
+| Dialog | `confirmDialog`, `promptDialog`, `alertDialog` from `ui/Dialog.tsx`. Never the browser's `confirm` / `prompt` / `alert`. Pass `danger` for destructive actions: red button, Cancel focused first. |
 | Toasts | Routine success stays quiet. Errors use the danger tokens and stay until closed. |
 
 ## States
@@ -140,6 +144,18 @@ A dry run of the color script lists 27 of these intentional hex values. Any othe
 2. If it needs a color, size or radius, use a token. If no token fits, add one to `tokens.css` and to this page. Don't add a raw value.
 3. Check it with the keyboard: Tab reaches it, the ring is thin and grey, and Escape closes it.
 4. Run `npm run build` so the dock app picks it up.
+
+## Not on the system yet
+
+A full sweep of the app (also shown at the bottom of the live page):
+
+| What | Where | Problem |
+| --- | --- | --- |
+| Two label styles | Inspector fields vs. slider and color rows | Field labels are white 13px; slider and color labels are grey 12px. |
+| Crash screen buttons | `ErrorBoundary` | Plain browser buttons. |
+| Hand-built buttons | Music, Video source, Import presets, Export tests | Inline styles that only roughly match `action`. |
+| Delete-project dialog | Project library | Built before the shared dialog; should move onto it. |
+| Timeline marks | Clips, cuts, music lanes, waveform | Their own translucent greys, on purpose. |
 
 ## What's next
 

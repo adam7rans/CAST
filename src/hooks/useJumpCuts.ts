@@ -10,6 +10,7 @@ import {
   applyPadding, buildCustomCutGaps, buildSilenceGaps, filterByVisibility,
   mergeAndOverride, removeDisabled, type SkipGap,
 } from './useSkipGaps';
+import { shortcutsBlocked } from '../lib/shortcutsBlocked';
 
 /** @deprecated Prefer `SkipGap` from ./useSkipGaps. Kept as an alias for existing importers. */
 export type JumpCutGap = SkipGap;
@@ -224,7 +225,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
   useEffect(() => {
     if (!jumpCutsEnabled || !selectedGapKey) return;
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('.cdash-root')) return;
+      if (shortcutsBlocked()) return;
       if (e.key !== 'Delete' && e.key !== 'Backspace') return;
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || (ae as HTMLElement).isContentEditable)) return;

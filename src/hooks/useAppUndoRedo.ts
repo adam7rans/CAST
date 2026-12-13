@@ -10,6 +10,7 @@ import type { MusicParams } from '../lib/MusicPlayer';
 import type { GuideKey } from '../lib/constants';
 import type { CustomCut } from '../lib/fillerDetector';
 import type React from 'react';
+import { shortcutsBlocked } from '../lib/shortcutsBlocked';
 
 export type SettingsSnapshot = {
   bg: BackgroundParams; bgDither: DitherParams; vid: VideoShaderParams;
@@ -151,7 +152,7 @@ export function useAppUndoRedo(
   // Keyboard: Cmd/Ctrl+Z = undo, Cmd/Ctrl+Shift+Z = redo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('.cdash-root')) return;
+      if (shortcutsBlocked()) return;
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
       const ae = document.activeElement as HTMLElement | null;
       const isTextEntry =

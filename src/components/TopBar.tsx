@@ -42,6 +42,7 @@ export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
         <MenuItem checked={p.mainTab === 'metal'} onClick={() => p.setMainTab('metal')}>
           OBS camera
         </MenuItem>
+        <MenuItem onClick={() => { window.location.href = '/design-system'; }}>Design system</MenuItem>
         <span className="muted">Press ? for keyboard shortcuts</span>
       </Popover>
     </header>

@@ -1,6 +1,7 @@
 import React, { createContext, useRef, useState } from 'react';
 import { openExportFolder } from '../../lib/projectApi';
 import type { SidebarPanelProps } from '../panels/SidebarPanel.types';
+import { alertDialog } from '../ui/Dialog';
 
 type Job = {
   project: string | null;
@@ -82,7 +83,7 @@ export function ExportStatus() {
                   className="action"
                   onClick={() => {
                     const [, project, , folder] = job.result!.split('/');
-                    void openExportFolder(project, folder).catch((e) => window.alert(e.message));
+                    void openExportFolder(project, folder).catch((e) => alertDialog({ title: 'Could not open the export folder', message: e.message }));
                   }}
                 >
                   Open folder

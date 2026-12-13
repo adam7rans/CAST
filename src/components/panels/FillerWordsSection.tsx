@@ -2,6 +2,7 @@ import React from 'react';
 import { FILLER_CATEGORIES } from '../../lib/fillerDetector';
 import { Section, Slider } from '../Controls';
 import type { FillerCategoryId } from '../../lib/fillerDetector';
+import { confirmDialog } from '../ui/Dialog';
 
 interface Props {
   hasTranscript: boolean;
@@ -65,7 +66,7 @@ export const FillerWordsSection: React.FC<Props> = ({
           {fillerCutCount > 0 ? `${fillerCutCount} filler skip${fillerCutCount === 1 ? '' : 's'}` : 'no filler skips yet'}
         </span>
         {fillerCutCount > 0 && (
-          <button onClick={() => { if (window.confirm("Remove all " + fillerCutCount + " filler cuts across this project?")) onClearFillerCuts(); }} className="action quiet">
+          <button onClick={() => { void confirmDialog({ title: 'Clear filler cuts?', message: `Removes all ${fillerCutCount} filler cuts across this project. Manual and mouth-sound cuts stay. Undo (Cmd+Z) brings them back.`, confirmLabel: 'Clear filler cuts', danger: true }).then((ok) => ok && onClearFillerCuts()); }} className="action quiet">
             Clear filler cuts
           </button>
         )}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { shortcutsBlocked } from '../../lib/shortcutsBlocked';
 
 interface Options {
   enabled: boolean;
@@ -33,6 +34,7 @@ export function useSkipHotkey(o: Options) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (shortcutsBlocked()) return;
       const cur = latest.current;
       if (!cur.enabled || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (isTextEntry(document.activeElement)) return;

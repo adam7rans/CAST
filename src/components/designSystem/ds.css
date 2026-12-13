@@ -1,0 +1,32 @@
+/* Layout for the design system page only. Everything shown on it uses the real tokens and classes. */
+.ds-page { height:100vh; overflow:auto; scroll-behavior:smooth; background:var(--base); display:grid; grid-template-columns:210px minmax(0,1fr) }
+.ds-nav { position:sticky; top:0; align-self:start; height:100vh; padding:var(--sp-6) var(--sp-4); border-right:1px solid var(--edge); display:flex; flex-direction:column; gap:2px }
+.ds-nav a { display:flex; align-items:center; gap:6px; color:var(--faint); text-decoration:none; padding:5px 10px; border-radius:var(--radius-sm); font-size:var(--fs-md) }
+.ds-nav a:hover { background:var(--hover); color:var(--text) }
+.ds-nav a[aria-current] { color:var(--text); font-weight:500 }
+.ds-nav .ds-group { color:var(--faint); font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.6px; margin:16px 10px 4px }
+.ds-main { padding:40px 48px 60vh; max-width:960px } /* bottom room so the last sections can reach the top */
+.ds-main > header { margin-bottom:40px }
+.ds-main h1 { font-size:28px; font-weight:600; letter-spacing:-.5px; margin:0 0 8px }
+.ds-main h2 { font-size:var(--fs-lg); font-weight:600; margin:0 0 4px; scroll-margin-top:24px }
+.ds-lede { color:var(--muted); max-width:620px; margin:0; line-height:1.55 }
+.ds-section { padding:32px 0; border-top:1px solid var(--edge) }
+.ds-section > p { color:var(--muted); margin:0 0 20px; max-width:640px; line-height:1.5 }
+.ds-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px }
+.ds-card { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:var(--sp-4) }
+.ds-specimen { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:8px }
+.ds-specimen.column { flex-direction:column; align-items:stretch }
+.ds-caption { color:var(--faint); font-size:var(--fs-sm); margin:0 0 24px; line-height:1.5 }
+.ds-caption code, .ds-main code { font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--raised); padding:1px 5px; border-radius:4px }
+.ds-swatch { height:56px; border-radius:var(--radius); border:1px solid var(--line-strong); margin-bottom:10px }
+.ds-token { font-family:var(--mono); font-size:var(--fs-sm); color:var(--text) }
+.ds-meta { color:var(--faint); font-size:var(--fs-sm); margin-top:2px }
+.ds-row { display:grid; grid-template-columns:120px 90px minmax(0,1fr); gap:16px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--edge) }
+.ds-row:last-child { border:0 }
+.ds-bar { height:12px; background:var(--muted); border-radius:2px }
+.ds-box { width:56px; height:56px; background:var(--raised); border:1px solid var(--line-strong) }
+.ds-two { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.ds-inspector { margin-bottom:8px; width:360px; background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:var(--sp-4) }
+.ds-stage { position:relative; transform:translateZ(0); overflow:hidden; background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); margin-bottom:8px }
+.ds-fake-focus { outline:1px solid var(--focus) !important; outline-offset:1px }
+@media(max-width:860px){ .ds-page { grid-template-columns:1fr } .ds-nav { display:none } .ds-main { padding:24px } .ds-two { grid-template-columns:1fr } }

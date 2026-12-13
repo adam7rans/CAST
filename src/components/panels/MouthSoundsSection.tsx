@@ -2,6 +2,7 @@ import React from 'react';
 import { MOUTH_SOUND_CLASSES } from '../../lib/skipTypes';
 import { Section } from '../Controls';
 import { useMouthDetectProgress } from '../../hooks/useMouthSoundDetect';
+import { confirmDialog } from '../ui/Dialog';
 
 interface Props {
   mouthCutCount: number;
@@ -68,7 +69,7 @@ export const MouthSoundsSection: React.FC<Props> = ({
             : 'no mouth sounds yet'}
       </span>
       {mouthCutCount > 0 && !mouthDetecting && (
-        <button onClick={() => { if (window.confirm("Remove all mouth sound cuts across this project?")) onClearMouthCuts(); }} className="action quiet">
+        <button onClick={() => { void confirmDialog({ title: 'Clear mouth sound cuts?', message: 'Removes all mouth sound cuts across this project. Undo (Cmd+Z) brings them back.', confirmLabel: 'Clear cuts', danger: true }).then((ok) => ok && onClearMouthCuts()); }} className="action quiet">
           Clear mouth sounds
         </button>
       )}

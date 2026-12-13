@@ -22,7 +22,7 @@ export const SaveConflictBanner: React.FC = () => (
     </span>
     <button
       onClick={() => window.location.reload()}
-      style={{ background: 'var(--danger)', color: 'var(--text)', border: 'none', borderRadius: 4, padding: '6px 12px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
+      style={{ background: 'var(--danger)', color: 'var(--on-text)', border: 'none', borderRadius: 4, padding: '6px 12px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
     >
       Reload
     </button>
