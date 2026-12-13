@@ -211,7 +211,6 @@ export function createHandleSelectProject(refs: ProjectHandlerRefs, setters: Pro
         message: `Loaded "${project.name}"`,
         detail: project.hasTranscript ? 'Caption JSON is ready' : project.hasVideo ? 'Video imported; captions not ready yet' : `Folder: projects/${id}`,
       });
-      setters.addToast(`Loaded "${project.name}"`, 'success');
     } catch {
       setters.addToast('Failed to load project', 'error');
     }

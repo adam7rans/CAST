@@ -75,7 +75,7 @@ export const DeleteProjectDialog: React.FC<Props> = ({ project, onCancel, onDele
             <span>The original video in {project.linkedFrom} is not touched.</span>
           )}
           {project.processing && (
-            <span style={{ color: C.orange }}>Background processing for this project will be stopped.</span>
+            <span style={{ color: C.red }}>Background processing for this project will be stopped.</span>
           )}
         </div>
         {error && <div role="alert" style={{ fontSize: 12, color: C.red }}>{error}</div>}

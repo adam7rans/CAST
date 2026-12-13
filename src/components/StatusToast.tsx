@@ -13,15 +13,10 @@ interface Props {
   onDismiss: (id: number) => void;
 }
 
-const COLORS: Record<Toast['type'], { bg: string; border: string; text: string; dot: string }> = {
-  info:     { bg: '#0f1117', border: '#2a3a5c', text: '#93b4e8', dot: '#4a90d9' },
-  success:  { bg: '#0a1a0f', border: '#1a4a2a', text: '#86efac', dot: '#22c55e' },
-  error:    { bg: '#1a0a0a', border: '#5c1f1f', text: '#fca5a5', dot: '#ef4444' },
-  progress: { bg: '#0f1117', border: '#2a3a5c', text: '#b0c8f0', dot: '#4a90d9' },
-};
-
 const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, onDismiss }) => {
-  const c = COLORS[toast.type];
+  const c = toast.type === 'error'
+    ? {bg:'#281c1d',border:'#724747',text:'#ffcaca',dot:'var(--danger)'}
+    : {bg:'var(--raised)',border:'var(--edge)',text:'var(--text)',dot:'var(--muted)'};
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -57,7 +52,6 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
         <div style={{
           width: 8, height: 8, borderRadius: '50%',
           background: c.dot, marginTop: 4, flexShrink: 0,
-          boxShadow: `0 0 6px ${c.dot}88`,
         }} />
       )}
       <span style={{ flex: 1, fontSize: 12, color: c.text, lineHeight: 1.5 }}>{toast.message}</span>

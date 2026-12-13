@@ -132,6 +132,8 @@ export interface BackgroundParams {
   /** 'color' paints a flat solidColor; 'shader' (default, also when missing in older saves) runs noise + dither. */
   mode?: 'shader' | 'color';
   solidColor?: string;
+  /** Shader mode with the noise source switched off: the stages below run on a flat solidColor instead. */
+  noiseOff?: boolean;
   /** Stages run after the noise source. Missing = derived from the legacy dither params (see backgroundPipeline.ts). */
   pipeline?: PipelineStage[];
 }

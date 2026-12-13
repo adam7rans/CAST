@@ -168,16 +168,10 @@ export const PreviewArea: React.FC<Props> = ({
           key={g.key}
           style={{
             position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h,
-            border: '1px solid #1f6feb', boxShadow: '0 0 0 1px rgba(0,0,0,0.5)',
+            border: '1px solid #ffffffb0', boxShadow: '0 0 0 1px rgba(0,0,0,0.5)',
             pointerEvents: 'none',
           }}
-        >
-          <div style={{
-            position: 'absolute', top: -18, left: 0,
-            fontSize: 10, color: '#1f6feb', background: 'rgba(0,0,0,0.6)',
-            padding: '1px 5px', borderRadius: 2, letterSpacing: 0.5,
-          }}>{g.label}</div>
-        </div>
+        />
       );
     })()}
 

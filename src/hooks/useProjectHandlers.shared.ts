@@ -152,39 +152,41 @@ export function applyProjectVisualState(proj: ProjectData, setters: ProjectHandl
 }
 
 export function applyProjectUiState(proj: ProjectData, setters: ProjectHandlerSetters) {
-  if (!proj.ui) {
-    setters.setEditorSubTab('edits');
-    setters.setEditorMode('clips');
-    setters.setSelectedFullSegmentId(null);
-    setters.setFullChunkOverrides({});
-    setters.setShowAudioTracks(true);
-    setters.setCurrentPresetId(null);
-    return;
+  let saved: Record<string, string> = {};
+  try { saved = JSON.parse(localStorage.getItem('cast.panels.' + proj.id) ?? '{}') || {}; } catch {}
+  const ui = {...proj.ui};
+  const panels = {
+    mainTab:['editor','video','background','captions','audio','export','metal'], bgSubTab:['noise','dither'],
+    videoSubTab:['shader','gradient','settings'], videoShaderSubTab:['image','rez','distortion','dither','position'],
+    audioSubTab:['mixer','music','reactivity'], captionsSubTab:['editor','type','font','shader'], editorSubTab:['edits','cuts'],
+  };
+  for (const [key, choices] of Object.entries(panels)) {
+    if (choices.includes(saved[key])) ui[key] = saved[key];
   }
-  if (proj.ui.mainTab === 'reactivity') {
-    setters.setMainTab('audio');
-    setters.setAudioSubTab('reactivity');
-  } else if (proj.ui.mainTab === 'music') {
-    setters.setMainTab('audio');
-    setters.setAudioSubTab('music');
-  } else if (proj.ui.mainTab) setters.setMainTab(proj.ui.mainTab);
-  if (proj.ui.bgSubTab) setters.setBgSubTab(proj.ui.bgSubTab);
-  if (proj.ui.videoSubTab) {
-    if (['levels', 'tone', 'color', 'image', 'rez', 'distortion', 'dither', 'position'].includes(proj.ui.videoSubTab)) {
+  if (ui.mainTab === 'reactivity' || ui.mainTab === 'music') {
+    ui.audioSubTab = ui.mainTab;
+    ui.mainTab = 'audio';
+  }
+  if (!ui.audioSubTab || (ui.audioSubTab === 'music' && !saved.audioSubTab && !proj.hasMusic)) ui.audioSubTab = 'mixer';
+  if (ui.editorSubTab === 'mode') ui.editorSubTab = 'edits';
+  setters.setMainTab(ui.mainTab ?? 'editor');
+  if (ui.bgSubTab) setters.setBgSubTab(ui.bgSubTab);
+  if (ui.videoSubTab) {
+    if (['levels', 'tone', 'color', 'image', 'rez', 'distortion', 'dither', 'position'].includes(ui.videoSubTab)) {
       setters.setVideoSubTab('shader');
-      setters.setVideoShaderSubTab(['levels', 'tone', 'color'].includes(proj.ui.videoSubTab) ? 'image' : proj.ui.videoSubTab);
-    } else setters.setVideoSubTab(proj.ui.videoSubTab);
+      setters.setVideoShaderSubTab(['levels', 'tone', 'color'].includes(ui.videoSubTab) ? 'image' : ui.videoSubTab);
+    } else setters.setVideoSubTab(ui.videoSubTab);
   }
-  if (proj.ui.videoShaderSubTab) setters.setVideoShaderSubTab(['levels', 'tone', 'color'].includes(proj.ui.videoShaderSubTab) ? 'image' : proj.ui.videoShaderSubTab);
-  if (proj.ui.audioSubTab) setters.setAudioSubTab(proj.ui.audioSubTab === 'music' ? 'mixer' : proj.ui.audioSubTab);
-  if (proj.ui.captionsSubTab) setters.setCaptionsSubTab(proj.ui.captionsSubTab === 'captions' ? 'editor' : proj.ui.captionsSubTab);
-  setters.setEditorSubTab(proj.ui.editorSubTab ?? 'edits');
-  setters.setEditorMode(proj.ui.editorMode ?? 'clips');
-  setters.setSelectedFullSegmentId(typeof proj.ui.selectedFullSegmentId === 'string' || proj.ui.selectedFullSegmentId === null ? proj.ui.selectedFullSegmentId : null);
-  setters.setFullChunkOverrides(proj.ui.fullChunkOverrides && typeof proj.ui.fullChunkOverrides === 'object' ? proj.ui.fullChunkOverrides : {});
-  setters.setShowAudioTracks(typeof proj.ui.showAudioTracks === 'boolean' ? proj.ui.showAudioTracks : true);
-  if (typeof proj.ui.muted === 'boolean') setters.setMuted(proj.ui.muted);
-  if (typeof proj.ui.mediaVolume === 'number') setters.setMediaVolume(proj.ui.mediaVolume);
-  if (typeof proj.ui.outroVolume === 'number') setters.setOutroVolume(proj.ui.outroVolume);
-  setters.setCurrentPresetId(typeof proj.ui.presetId === 'string' && proj.ui.presetId.trim() ? proj.ui.presetId : null);
+  if (ui.videoShaderSubTab) setters.setVideoShaderSubTab(['levels', 'tone', 'color'].includes(ui.videoShaderSubTab) ? 'image' : ui.videoShaderSubTab);
+  if (ui.audioSubTab) setters.setAudioSubTab(ui.audioSubTab);
+  if (ui.captionsSubTab) setters.setCaptionsSubTab(ui.captionsSubTab === 'captions' ? 'editor' : ui.captionsSubTab);
+  setters.setEditorSubTab(ui.editorSubTab ?? 'edits');
+  setters.setEditorMode(ui.editorMode ?? 'clips');
+  setters.setSelectedFullSegmentId(typeof ui.selectedFullSegmentId === 'string' || ui.selectedFullSegmentId === null ? ui.selectedFullSegmentId : null);
+  setters.setFullChunkOverrides(ui.fullChunkOverrides && typeof ui.fullChunkOverrides === 'object' ? ui.fullChunkOverrides : {});
+  setters.setShowAudioTracks(typeof ui.showAudioTracks === 'boolean' ? ui.showAudioTracks : true);
+  if (typeof ui.muted === 'boolean') setters.setMuted(ui.muted);
+  if (typeof ui.mediaVolume === 'number') setters.setMediaVolume(ui.mediaVolume);
+  if (typeof ui.outroVolume === 'number') setters.setOutroVolume(ui.outroVolume);
+  setters.setCurrentPresetId(typeof ui.presetId === 'string' && ui.presetId.trim() ? ui.presetId : null);
 }

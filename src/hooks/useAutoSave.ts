@@ -78,7 +78,7 @@ export interface AutoSaveSettings {
   editorMode: EditorMode;
   selectedFullSegmentId: string | null;
   fullChunkOverrides: Record<string, { startSecond?: number; endSecond?: number }>;
-  showAudioTracks: boolean;
+
   muted: boolean;
   mediaVolume: number;
   outroVolume: number;
@@ -99,7 +99,7 @@ function buildSavePayload(settings: AutoSaveSettings) {
     microTimelines, selectedClipId, captionClipEdits,
     customCuts, customCutsClearedAt, jumpCutGapOverrides, jumpCutGapDisabled, jumpCutsEnabled, jumpCutGapMs, jumpCutPaddingMs, customCutPaddingMs,
     showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, mouthDetectClasses, fillerCategories,
-    mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab, editorMode, selectedFullSegmentId, fullChunkOverrides, showAudioTracks, muted, mediaVolume, outroVolume, currentPresetId,
+    editorMode, selectedFullSegmentId, fullChunkOverrides, muted, mediaVolume, outroVolume, currentPresetId,
   } = settings;
   return {
     background: bg, backgroundDither: bgDither, video: vid,
@@ -123,7 +123,7 @@ function buildSavePayload(settings: AutoSaveSettings) {
       overrides: jumpCutGapOverrides,
       disabled: jumpCutGapDisabled,
     },
-    ui: { mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab, editorMode, selectedFullSegmentId, fullChunkOverrides, showAudioTracks, muted, mediaVolume, outroVolume, presetId: currentPresetId },
+    ui: { editorMode, selectedFullSegmentId, fullChunkOverrides, muted, mediaVolume, outroVolume, presetId: currentPresetId },
   };
 }
 
@@ -149,9 +149,20 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
     microTimelines, selectedClipId, captionClipEdits,
     customCuts, customCutsClearedAt, jumpCutGapOverrides, jumpCutGapDisabled, jumpCutsEnabled, jumpCutGapMs, jumpCutPaddingMs, customCutPaddingMs,
     showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, mouthDetectClasses, fillerCategories,
-    mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab, editorMode, selectedFullSegmentId, fullChunkOverrides, showAudioTracks, muted, mediaVolume, outroVolume, currentPresetId,
+    editorMode, selectedFullSegmentId, fullChunkOverrides, muted, mediaVolume, outroVolume, currentPresetId,
     projectHasVideo, projectHasAudio, videoInfoLoaded, audioInfoLoaded,
   } = settings;
+
+  // Inspector navigation belongs to this workspace, outside the project revision.
+  const { mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab } = settings;
+  useEffect(() => {
+    if (!activeProjectId || !ready) return;
+    try {
+      localStorage.setItem('cast.panels.' + activeProjectId, JSON.stringify({
+        mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab,
+      }));
+    } catch {}
+  }, [activeProjectId, ready, mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab]);
 
   const flushPending = useCallback(() => {
     const pending = pendingPayloadRef.current;
@@ -213,7 +224,7 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeProjectId, ready, bg, bgDither, vid, audioReactivity, visualizer, compositionMode, music, musicLibraryDurations, musicTimelineClips, limiter, captionMode, captionStyle, captionShader, captionStyleByGuide, captionShaderByGuide, bgLayerOn, bgOffMode, bgOffColor, videoLayerOn, captionsLayerOn, musicLayerOn, activeGuide, cropToGuide, bgExport, vidExport, microTimelines, selectedClipId, captionClipEdits,     customCuts, customCutsClearedAt, jumpCutGapOverrides, jumpCutGapDisabled, jumpCutsEnabled, jumpCutGapMs, jumpCutPaddingMs, customCutPaddingMs,
-    showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, mouthDetectClasses, fillerCategories, mainTab, bgSubTab, videoSubTab, videoShaderSubTab, audioSubTab, captionsSubTab, editorSubTab, editorMode, selectedFullSegmentId, fullChunkOverrides, showAudioTracks, muted, mediaVolume, outroVolume, currentPresetId, projectHasVideo, projectHasAudio, videoInfoLoaded, audioInfoLoaded]);
+    showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, mouthDetectClasses, fillerCategories, editorMode, selectedFullSegmentId, fullChunkOverrides, muted, mediaVolume, outroVolume, currentPresetId, projectHasVideo, projectHasAudio, videoInfoLoaded, audioInfoLoaded]);
 
   return status;
 }

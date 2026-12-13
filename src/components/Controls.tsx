@@ -1,77 +1,27 @@
 import React from 'react';
-import { C, ACCENT, ALPHA } from '../lib/designTokens';
+import { C, ACCENT } from '../lib/designTokens';
 import { Icon } from './ui/Icon';
 
-/* Shared control primitives — redesigned "Direction D" control system:
-   card sections, dark filled sliders, pill toggles, field-box selects/colors.
-   The exported API (Section/Row/Slider/Toggle/ColorInput/Select) is unchanged
-   so every existing panel picks up the new look with no call-site edits. */
+import { Popover } from './ui/Popover';
 
 export const Section: React.FC<{
-  title: string;
-  onReset?: () => void;
-  /** Optional on/off toggle rendered next to the title. */
-  enabled?: boolean;
-  onToggle?: (v: boolean) => void;
-  /** Optional color dot shown right after the title (e.g. skip-type color). */
-  colorDot?: string;
-  children: React.ReactNode;
-}> = ({ title, onReset, enabled, onToggle, colorDot, children }) => (
-  <div style={{
-    border: `1px solid ${C.line}`, borderRadius: 8, padding: '11px 13px', marginBottom: 10,
-    background: ALPHA('#ffffff', 0.012),
-    opacity: enabled === false ? 0.5 : 1, transition: 'opacity 150ms',
-  }}>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ color: C.faint, textTransform: 'uppercase', letterSpacing: 1, fontSize: 10 }}>{title}</div>
-        {colorDot && (
-          <span title="Skip-type color — matches the timeline regions" style={{
-            width: 10, height: 10, borderRadius: '50%', background: colorDot, flexShrink: 0,
-            boxShadow: `0 0 5px ${colorDot}`,
-          }} />
-        )}
-        {onToggle && (
-          <button
-            onClick={() => onToggle(!enabled)}
-            title={enabled ? 'On' : 'Off'}
-            style={{
-              width: 30, height: 16, borderRadius: 999, border: 'none', padding: 0, cursor: 'pointer',
-              background: enabled ? ACCENT : '#2c2c2c', position: 'relative', transition: 'background 150ms',
-            }}
-          >
-            <span style={{
-              position: 'absolute', top: 2, left: enabled ? 16 : 2,
-              width: 12, height: 12, borderRadius: '50%', background: enabled ? '#111' : '#fff',
-              transition: 'left 150ms',
-            }} />
-          </button>
-        )}
-      </div>
-      {onReset && (
-        <button
-          onClick={onReset}
-          style={{
-            padding: '3px 8px', background: 'transparent', color: C.faint,
-            border: `1px solid ${C.line2}`, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit',
-            fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8,
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = C.dim; e.currentTarget.style.borderColor = C.line3; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = C.faint; e.currentTarget.style.borderColor = C.line2; }}
-        >
-          Restore
-        </button>
-      )}
+  title: string; onReset?: () => void; enabled?: boolean; onToggle?: (v: boolean) => void;
+  help?: string; children: React.ReactNode;
+}> = ({ title, onReset, enabled, onToggle, help, children }) => (
+  <section className="cast-section">
+    <div className="row" style={{ marginBottom: 8 }}>
+      <span className="section-label">{title}</span>
+      {help && <Popover title={title} align="right" trigger={() => <Icon name="info" />}>{help}</Popover>}
+      {onReset && <button className="action quiet" onClick={onReset}>Restore</button>}
+      {onToggle && <button className="switch" aria-label={title} role="switch" aria-checked={!!enabled}
+        onClick={() => onToggle(!enabled)} />}
     </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{children}</div>
-  </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>{children}</div>
+  </section>
 );
 
 export const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <label style={{ display: 'grid', gridTemplateColumns: '96px 1fr 56px', alignItems: 'center', gap: 10 }}>
-    <span style={{ color: C.dim, fontSize: 11.5 }}>{label}</span>
-    {children}
-  </label>
+  <label className="control-row"><span>{label}</span>{children}</label>
 );
 
 /** Dark slider with a visible accent fill + round knob, and an editable value box. */
@@ -82,7 +32,7 @@ export const FilledTrack: React.FC<{
   const span = max - min || 1;
   const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
   return (
-    <div style={{ position: 'relative', height: 14, display: 'flex', alignItems: 'center', minWidth: 0 }}>
+    <div className="slider" style={{ position: 'relative', height: 18, display: 'flex', alignItems: 'center', minWidth: 0 }}>
       <div style={{ position: 'absolute', left: 0, right: 0, height: 4, borderRadius: 2, background: C.line2 }} />
       <div style={{ position: 'absolute', left: 0, width: `${pct}%`, height: 4, borderRadius: 2, background: ACCENT, opacity: 0.85 }} />
       <div style={{
@@ -97,7 +47,7 @@ export const FilledTrack: React.FC<{
         value={value}
         list={listId}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        aria-readonly={readOnly}
+        disabled={readOnly}
         style={{
           position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0,
           opacity: 0, cursor: readOnly ? 'default' : 'pointer',
@@ -136,7 +86,7 @@ export const Slider: React.FC<{
         </datalist>
       ) : null}
       <input
-        type="number"
+        type="number" aria-label={label}
         step={step}
         value={Number.isFinite(value) ? Number(value.toFixed(4)) : 0}
         onChange={(e) => onChange(parseFloat(e.target.value))}
@@ -144,7 +94,7 @@ export const Slider: React.FC<{
         style={{
           width: '100%', textAlign: 'center', padding: '3px 2px',
           background: C.field, color: C.text, border: `1px solid ${C.line2}`, borderRadius: 4,
-          fontFamily: 'inherit', fontSize: 11, fontVariantNumeric: 'tabular-nums',
+          fontFamily: 'inherit', fontSize: 12, fontVariantNumeric: 'tabular-nums',
         }}
       />
     </Row>
@@ -152,24 +102,10 @@ export const Slider: React.FC<{
 };
 
 export const Toggle: React.FC<{ label: string; value: boolean; onChange: (v: boolean) => void }> = ({ label, value, onChange }) => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2px 0' }}>
-    <span style={{ color: C.dim, fontSize: 11.5 }}>{label}</span>
-    <button
-      role="switch"
-      aria-checked={value}
-      onClick={() => onChange(!value)}
-      title={value ? 'On' : 'Off'}
-      style={{
-        width: 32, height: 17, borderRadius: 999, border: 'none', padding: 0, cursor: 'pointer',
-        background: value ? ACCENT : '#2c2c2c', position: 'relative', transition: 'background 150ms', flexShrink: 0,
-      }}
-    >
-      <span style={{
-        position: 'absolute', top: 2, left: value ? 17 : 2, width: 13, height: 13, borderRadius: '50%',
-        background: value ? '#111' : '#fff', transition: 'left 150ms',
-      }} />
-    </button>
-  </div>
+  <label className="field">
+    <span>{label}</span>
+    <input type="checkbox" role="switch" checked={value} onChange={(e) => onChange(e.target.checked)} />
+  </label>
 );
 
 export const ColorInput: React.FC<{ label: string; value: string; onChange: (v: string) => void }> = ({ label, value, onChange }) => (
@@ -187,7 +123,7 @@ export const ColorInput: React.FC<{ label: string; value: string; onChange: (v: 
         onChange={(e) => onChange(e.target.value)}
         style={{
           flex: 1, minWidth: 0, background: C.field, color: C.text, border: `1px solid ${C.line2}`, borderRadius: 4,
-          padding: '3px 6px', fontFamily: 'inherit', fontSize: 11, fontVariantNumeric: 'tabular-nums',
+          padding: '3px 6px', fontFamily: 'inherit', fontSize: 12, fontVariantNumeric: 'tabular-nums',
         }}
       />
     </div>
@@ -209,7 +145,7 @@ export const Select: React.FC<{
         style={{
           width: '100%', appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none',
           background: C.field, color: C.text, border: `1px solid ${C.line2}`, borderRadius: 4,
-          padding: '4px 24px 4px 8px', fontFamily: 'inherit', fontSize: 11.5, cursor: 'pointer',
+          padding: '4px 24px 4px 8px', fontFamily: 'inherit', fontSize: 12, cursor: 'pointer',
         }}
       >
         {options.map((o) => (

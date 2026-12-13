@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { FinalizeStatus } from '../../lib/projectApi.finalize';
 
-export const button: React.CSSProperties = { background: '#1e293b', border: '1px solid #486581', color: '#e9f3ff',
+export const button: React.CSSProperties = { background: '#292a2d', border: '1px solid #414347', color: '#f2f2f2',
   borderRadius: 5, padding: '7px 10px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
 export const input: React.CSSProperties = { background: '#171717', border: '1px solid #373737', color: '#eee',
   borderRadius: 5, padding: '7px 8px', fontSize: 12, fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' };

@@ -17,7 +17,6 @@ import type {
   CompositionMode,
 } from '../lib/types';
 import type { CaptionMode, TranscriptData } from '../lib/transcript';
-import type { ProjectTaskStatus } from '../lib/constants';
 import type { JumpCutGap } from './useJumpCuts';
 import type { Toast } from '../components/StatusToast';
 import type { MusicParams } from '../lib/MusicPlayer';
@@ -63,15 +62,11 @@ export interface ExporterState {
   audioInfo: { name: string; duration: number } | null;
   cropToGuide: boolean;
   activeGuide: string | null;
-  availableGuides: readonly { key: string; w: number; h: number; label: string }[];
-  previewFrame: { x: number; y: number; w: number; h: number };
 }
 
 export interface ExporterCallbacks {
   setPlaying: (v: boolean) => void;
-  setProjectStatus: (s: ProjectTaskStatus) => void;
   addToast: (message: string, type?: Toast['type'], sticky?: boolean) => number;
-  updateToast: (id: number, message: string, type: Toast['type']) => void;
   fitPreviewBack: () => void;
 }
 
@@ -137,7 +132,6 @@ export interface CreatedProjectExport {
 export interface RenderExportFramesArgs {
   refs: ExporterRefs;
   state: ExporterState;
-  callbacks: ExporterCallbacks;
   signal: AbortSignal;
   onProgress: (done: number, total: number) => void;
   projectId: string;

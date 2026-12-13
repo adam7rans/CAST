@@ -5,15 +5,15 @@ import { C } from '../../lib/designTokens';
 export const DASHBOARD_CSS = `
 .cdash-root { position: fixed; inset: 0; z-index: 900; background: ${C.bg}; color: ${C.text};
   font-family: ${C.font}; display: flex; flex-direction: column; }
-.cdash-scroll { flex: 1; overflow-y: auto; padding: 24px 28px 48px; }
+.cdash-scroll { flex: 1; overflow-y: auto; padding: 20px 16px 48px; }
 .cdash-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
   border-radius: 6px; border: 1px solid ${C.line2}; background: ${C.chip}; color: ${C.dim};
   font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .cdash-btn:hover { color: ${C.text}; border-color: ${C.line3}; background: #202020; }
 .cdash-btn:focus-visible, .cdash-card:focus-visible, .cdash-row:focus-visible, .cdash-del:focus-visible {
-  outline: 2px solid ${C.blue}; outline-offset: 2px; }
-.cdash-btn.primary { background: ${C.blue}; border-color: ${C.blue}; color: #fff; }
-.cdash-btn.primary:hover { background: #2b7bf5; }
+  outline: 2px solid ${C.focus}; outline-offset: 2px; }
+.cdash-btn.primary { background: ${C.focus}; border-color: ${C.focus}; color: #141414; }
+.cdash-btn.primary:hover { background: #ddd; }
 .cdash-btn.danger { background: ${C.red}; border-color: ${C.red}; color: #fff; }
 .cdash-btn.danger:hover { background: #ff5c53; }
 .cdash-btn:disabled { opacity: .5; cursor: default; }
@@ -26,7 +26,7 @@ export const DASHBOARD_CSS = `
   border-radius: 10px; border: 1px solid ${C.line}; background: ${C.raise}; color: inherit; font: inherit;
   cursor: pointer; overflow: hidden; transition: border-color .12s, transform .12s; }
 .cdash-card:hover { border-color: ${C.line3}; transform: translateY(-1px); }
-.cdash-card.active, .cdash-row.active { border-color: ${C.blue}; }
+.cdash-card.active, .cdash-row.active { border-color: ${C.focus}; }
 .cdash-del { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; display: grid;
   place-items: center; border-radius: 6px; border: 1px solid #ffffff22; background: #000000b0;
   color: #ddd; cursor: pointer; opacity: 0; transition: opacity .12s; }

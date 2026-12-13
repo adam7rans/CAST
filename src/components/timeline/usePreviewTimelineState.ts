@@ -1,25 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import type React from 'react';
+import React from 'react';
 import { buildCutRows } from '../../lib/cutRows';
 import { MIN_VIEW_SEC, OUTRO_DUR, clamp, type DragKind, type PreviewTimelineProps } from './timelineUtils';
 
-/** Merge overlapping [start,end) intervals so stacked cuts aren't double-counted. */
-function mergeClipOverlaps(intervals: Array<{ start: number; end: number }>): Array<{ start: number; end: number }> {
-  const sorted = [...intervals].sort((a, b) => a.start - b.start);
-  const merged: Array<{ start: number; end: number }> = [];
-  for (const iv of sorted) {
-    const last = merged[merged.length - 1];
-    if (last && iv.start <= last.end) last.end = Math.max(last.end, iv.end);
-    else merged.push({ ...iv });
-  }
-  return merged;
-}
+import { useTimelineWorkspace } from './useTimelineWorkspace';
+import { buildExportTiming } from '../../hooks/useExporter.shared';
 
 function clipEnd(clip: { startSecond: number; durationSecond: number }) {
   return clip.startSecond + clip.durationSecond;
 }
 
-export function usePreviewTimelineState({
+export function usePreviewTimelineState(props: PreviewTimelineProps) {
+  const {
   duration,
   playhead,
   onPlayheadChange,
@@ -42,11 +34,8 @@ export function usePreviewTimelineState({
   skipGapDisabled = {},
   onAdjustSkipGap,
   onSelectGap,
-}: PreviewTimelineProps) {
+  } = props;
   const [hoverGapKey, setHoverGapKey] = useState<string | null>(null);
-  const [view, setView] = useState({ s: 0, e: Math.max(0.01, duration + (outroEnabled ? OUTRO_DUR : 0), musicDuration ?? 0) });
-  // On by default so the view keeps up with playback; panning or zooming by hand turns it off.
-  const [followPlayhead, setFollowPlayhead] = useState(true);
   const [dragKind, setDragKind] = useState<DragKind>(null);
   const totalDuration = Math.max(0.01, duration);
   const projectDuration = totalDuration + (outroEnabled ? OUTRO_DUR : 0);
@@ -54,15 +43,15 @@ export function usePreviewTimelineState({
   const effectiveMusicPlayhead = musicPlayhead ?? playhead;
   const timelineDuration = Math.max(projectDuration, effectiveMusicDuration);
 
-  useEffect(() => {
-    if (timelineDuration > MIN_VIEW_SEC * 1.5) setView({ s: 0, e: timelineDuration });
-  }, [timelineDuration]);
+  const {view,setView,followPlayhead,setFollowPlayhead,lanes,tracks,setTracks} = useTimelineWorkspace(props, timelineDuration);
+  const mounted = useRef(false);
 
   const viewStart = view.s;
   const viewEnd = Math.max(view.s + MIN_VIEW_SEC, Math.min(view.e, timelineDuration));
   const viewSpan = Math.max(MIN_VIEW_SEC, viewEnd - viewStart);
 
   useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
     if (!followPlayhead || viewSpan >= timelineDuration * 0.99) return;
     const margin = viewSpan * 0.25;
     if (playhead < viewStart + margin * 0.3 || playhead > viewStart + viewSpan - margin * 0.3) {
@@ -90,31 +79,16 @@ export function usePreviewTimelineState({
     return clamp(viewStart + (clamp(clientX - rect.left, 0, rect.width) / rect.width) * viewSpan, 0, effectiveMusicDuration);
   };
 
-  const skippedSec = skipGapsEnabled
-    ? mergeClipOverlaps(
-      skipGapsEffective
-        .filter((gap) => !skipGapDisabled?.[gap.key])
-        .map((gap) => {
-          const clipStart = selectedClip ? selectedClip.startSecond : 0;
-          const clipEnd = selectedClip ? selectedClip.endSecond : projectDuration;
-          return {
-            start: Math.max(clipStart, gap.startMs / 1000),
-            end: Math.min(clipEnd, gap.endMs / 1000),
-          };
-        })
-        .filter((iv) => iv.end > iv.start),
-    ).reduce((total, iv) => total + (iv.end - iv.start), 0)
-    : 0;
-  const baseDur = selectedClip ? selectedClip.endSecond - selectedClip.startSecond : projectDuration;
-  const finalDur = baseDur - skippedSec;
-
-  /** Active cuts inside the selected clip (or the whole project), for the summary line. */
-  const clipCuts = skipGapsEnabled
-    ? buildCutRows(skipGapsEffective, skipGapDisabled, {
-      start: selectedClip ? selectedClip.startSecond : 0,
-      end: selectedClip ? selectedClip.endSecond : projectDuration,
-    })
-    : [];
+  const start = selectedClip?.startSecond ?? 0;
+  const end = selectedClip?.endSecond ?? totalDuration;
+  const {contentDuration, duration:finalDur} = React.useMemo(() =>
+    buildExportTiming({start,end,outroDuration:outroEnabled ? OUTRO_DUR : 0}, 1, skipGapsEnabled,
+      skipGapsEffective.filter(gap => !skipGapDisabled[gap.key])),
+    [start,end,outroEnabled,skipGapsEnabled,skipGapsEffective,skipGapDisabled]);
+  const skippedSec = end - start - contentDuration;
+  const clipCuts = React.useMemo(() => skipGapsEnabled
+    ? buildCutRows(skipGapsEffective, skipGapDisabled, {start,end}) : [],
+    [start,end,skipGapsEnabled,skipGapsEffective,skipGapDisabled]);
 
   useEffect(() => {
     if (!dragKind) return;
@@ -148,7 +122,7 @@ export function usePreviewTimelineState({
       if (dragKind.kind === 'music-move' && onMoveMusicClip) {
         const musicTime = musicTimeAtClientX(event.clientX);
         const trackRect = musicTrackRef.current?.getBoundingClientRect();
-        const nextTrackIndex = trackRect
+        const nextTrackIndex = lanes.length === 1 ? lanes[0] : trackRect
           ? (clamp(Math.floor((event.clientY - trackRect.top) / Math.max(1, trackRect.height / 2)), 0, 1) as 0 | 1)
           : undefined;
         return void onMoveMusicClip(dragKind.id, Math.max(0, musicTime - dragKind.offset), nextTrackIndex);
@@ -194,6 +168,7 @@ export function usePreviewTimelineState({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const active = document.activeElement as HTMLElement | null;
       if (active?.tagName === 'INPUT' || active?.tagName === 'TEXTAREA' || active?.tagName === 'SELECT' || active?.isContentEditable) return;
@@ -205,6 +180,7 @@ export function usePreviewTimelineState({
   }, [playhead, timelineDuration, viewSpan]);
 
   return {
+    tracks, setTracks, lanes,
     hoverGapKey,
     setHoverGapKey,
     viewStart,
@@ -226,7 +202,12 @@ export function usePreviewTimelineState({
     skippedSec,
     finalDur,
     clipCuts,
-    focusClip: () => selectedClip && setViewClamped((selectedClip.startSecond + selectedClip.endSecond) / 2 - Math.min(timelineDuration, Math.max(MIN_VIEW_SEC, selectedClip.endSecond - selectedClip.startSecond) / 0.9) / 2, (selectedClip.startSecond + selectedClip.endSecond) / 2 + Math.min(timelineDuration, Math.max(MIN_VIEW_SEC, selectedClip.endSecond - selectedClip.startSecond) / 0.9) / 2),
+    focusClip: (clip: typeof selectedClip) => {
+      if (!clip) return;
+      const pad = (clip.endSecond-clip.startSecond)*0.1;
+      if (playhead < clip.startSecond || playhead > clip.endSecond) onPlayheadChange(clip.startSecond);
+      setViewClamped(clip.startSecond-pad,clip.endSecond+pad);
+    },
     zoomIn,
     zoomOut,
     resetView: () => setView({ s: 0, e: timelineDuration }),

@@ -1,211 +1,142 @@
-import React, { useState } from 'react';
-import type { MicroTimeline } from '../../lib/types';
-import { btn, btnPrimary, btnDanger, fmt } from './timelineUtils';
+import React from 'react';
 import { Icon } from '../ui/Icon';
-
-/** Button style with a leading icon (inline-flex so the icon+label align). */
-const iconBtn = (base: React.CSSProperties): React.CSSProperties => ({
-  ...base, display: 'inline-flex', alignItems: 'center', gap: 5,
-});
+import { Popover } from '../ui/Popover';
+import { fmt, type PreviewTimelineProps } from './timelineUtils';
+import type { usePreviewTimelineState } from './usePreviewTimelineState';
 
 interface Props {
-  microTimelines: MicroTimeline[];
-  timelineItemLabel: 'clip' | 'chunk';
-  clipEditingEnabled: boolean;
-  selectedClip: MicroTimeline | null;
-  onSelectClip: (id: string | null) => void;
-  onPlayheadChange: (playhead: number) => void;
-  onRenameClip?: (id: string, name: string) => void;
-  pendingClipStart: number | null;
-  onAddStart?: () => void;
-  onAddEnd?: () => void;
-  onCancelPending?: () => void;
-  onDeleteClip?: (id: string) => void;
-  onFocusClip: () => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onResetView: () => void;
-  followPlayhead: boolean;
-  onToggleFollow: () => void;
-  showAudioTracks?: boolean;
-  onToggleAudioTracks?: (() => void) | undefined;
-  skipGapsEnabled: boolean;
-  selectedGapKey: string | null;
-  skipGapDisabled: Record<string, true>;
-  skipGapOverrides: Record<string, { startMs: number; endMs: number }>;
-  onToggleGapDisabled: ((key: string) => void) | undefined;
-  onResetAllSkipGaps: (() => void) | undefined;
-  outroEnabled: boolean | undefined;
-  onToggleOutro: (() => void) | undefined;
+  controls: PreviewTimelineProps;
+  timeline: ReturnType<typeof usePreviewTimelineState>;
 }
 
-export const TimelineControls: React.FC<Props> = ({
-  microTimelines, timelineItemLabel, clipEditingEnabled, selectedClip, onSelectClip, onPlayheadChange, onRenameClip,
-  pendingClipStart, onAddStart, onAddEnd, onCancelPending, onDeleteClip,
-  onFocusClip, onZoomIn, onZoomOut, onResetView, followPlayhead, onToggleFollow,
-  showAudioTracks, onToggleAudioTracks,
-  skipGapsEnabled, selectedGapKey, skipGapDisabled, skipGapOverrides,
-  onToggleGapDisabled, onResetAllSkipGaps,
-  outroEnabled, onToggleOutro,
-}) => {
-  const [editingName, setEditingName] = useState<string | null>(null);
+export function TimelineControls({ controls: p, timeline: t }: Props) {
+  const clip = t.selectedClip;
+  const item = p.timelineItemLabel ?? 'clip';
+  const gap =
+    p.skipGapsEnabled && p.selectedGapKey && p.skipGaps?.some((g) => g.key === p.selectedGapKey)
+      ? p.selectedGapKey
+      : null;
+  const marking = p.pendingSkip != null;
+  const canFinish = !marking || Math.abs(p.playhead * 1000 - p.pendingSkip!) >= 20;
 
   return (
-    <>
-      {/* clip list — clicking empty space deselects */}
-      {microTimelines.length > 0 && (
-        <div
-          style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2, minHeight: 28 }}
-          onClick={() => onSelectClip(null)}
-          title={`Click empty space to deselect ${timelineItemLabel}`}
+    <div className="timeline-tools">
+      {p.microTimelines.length > 0 && (
+        <Popover
+          title={item === 'clip' ? 'Clips' : 'Parts'}
+          above
+          trigger={() => (
+            <>
+              <span className="truncate" style={{ maxWidth: 135 }}>
+                {clip?.name ?? 'Select clip'}
+              </span>
+              <Icon name="chev" />
+            </>
+          )}
         >
-          {microTimelines.map((mt) => {
-            const isSel = mt.id === selectedClip?.id;
-            return (
+          {p.microTimelines.map((c) => (
+            <button
+              key={c.id}
+              data-dismiss
+              className="action quiet"
+              aria-pressed={clip?.id === c.id}
+              onClick={() => {
+                p.onSelectClip(c.id);
+                p.onPlayheadChange(c.startSecond);
+                t.focusClip(c);
+              }}
+            >
+              {c.name} <span className="muted push">{fmt(c.endSecond - c.startSecond)}</span>
+            </button>
+          ))}
+          {clip && item === 'clip' && (
+            <>
+              <button className="action quiet" data-dismiss onClick={() => p.onSelectClip(null)}>
+                Deselect clip
+              </button>
               <button
-                key={mt.id}
-                onClick={(e) => { e.stopPropagation(); if (isSel) onPlayheadChange(mt.startSecond); else onSelectClip(mt.id); }}
-                onDoubleClick={() => {
-                  if (clipEditingEnabled && onRenameClip) setEditingName(mt.id);
-                }}
-                style={{
-                  ...btn,
-                  background: isSel ? mt.color + '33' : '#1a1a1a',
-                  borderColor: isSel ? mt.color : '#2a2a2a',
-                  color: isSel ? '#fff' : '#aaa',
-                  position: 'relative',
-                  paddingLeft: 14,
+                className="action quiet"
+                data-dismiss
+                onClick={() => {
+                  const name = window.prompt('Clip name', clip.name)?.trim();
+                  if (name) p.onRenameClip?.(clip.id, name);
                 }}
               >
-                <span style={{
-                  position: 'absolute', left: 4, top: '50%', transform: 'translateY(-50%)',
-                  width: 6, height: 6, borderRadius: '50%', background: mt.color,
-                }} />
-                {editingName === mt.id ? (
-                  <input
-                    autoFocus
-                    defaultValue={mt.name}
-                    onClick={(e) => e.stopPropagation()}
-                    onBlur={(e) => {
-                      onRenameClip?.(mt.id, e.target.value || mt.name);
-                      setEditingName(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        onRenameClip?.(mt.id, (e.target as HTMLInputElement).value || mt.name);
-                        setEditingName(null);
-                      }
-                      if (e.key === 'Escape') setEditingName(null);
-                    }}
-                    style={{
-                      background: 'transparent', border: 'none', color: 'inherit',
-                      fontSize: 'inherit', fontFamily: 'inherit', width: 60, outline: 'none',
-                      borderBottom: '1px solid #888',
-                    }}
-                  />
-                ) : (
-                  <span>{mt.name}</span>
-                )}
+                Rename clip
               </button>
-            );
-          })}
-        </div>
+              <button
+                className="action danger"
+                data-dismiss
+                onClick={() => {
+                  if (window.confirm('Delete “' + clip.name + '” from this project?')) p.onDeleteClip?.(clip.id);
+                }}
+              >
+                <Icon name="trash" />
+                Delete clip
+              </button>
+            </>
+          )}
+        </Popover>
       )}
-
-      {/* control buttons */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
-        {clipEditingEnabled && onAddStart && onAddEnd && onCancelPending && (
+      {p.onAddStart &&
+        (p.pendingClipStart == null ? (
+          <button className="action" onClick={p.onAddStart} title="Start clip (I)">
+            <Icon name="plus" />
+            Start clip
+          </button>
+        ) : (
           <>
-            {pendingClipStart === null ? (
-              <button style={btnPrimary} onClick={onAddStart} title="Mark clip start at the current playhead (I)">+ Start</button>
-            ) : (
-              <>
-                <button style={{ ...btn, background: '#ffd60a22', borderColor: '#ffd60a', color: '#ffd60a' }} disabled>
-                  Start @ {fmt(pendingClipStart)}
-                </button>
-                <button style={btnPrimary} onClick={onAddEnd} title="Mark clip end at the current playhead (O)">+ End</button>
-                <button style={btn} onClick={onCancelPending}>Cancel</button>
-              </>
-            )}
-            <span style={{ width: 1, background: '#333', margin: '0 2px' }} />
-          </>
-        )}
-
-        {selectedClip && (
-          <>
-            <button
-              style={btnPrimary}
-              onClick={onFocusClip}
-              title={`Zoom so the selected ${timelineItemLabel} fills ~90% of the timeline`}
-            >
-              {timelineItemLabel === 'clip' ? 'Focus Clip' : 'Focus Chunk'}
+            <span className="muted">{fmt(p.pendingClipStart)}</span>
+            <button className="action" onClick={p.onAddEnd} title="End clip (O)">
+              End clip
             </button>
-            {clipEditingEnabled && onDeleteClip && (
-              <button style={btnDanger} onClick={() => onDeleteClip(selectedClip.id)} title="Delete the selected clip">Delete</button>
-            )}
+            <button className="action quiet" onClick={p.onCancelPending}>
+              Cancel
+            </button>
           </>
-        )}
-
-        <button style={btn} onClick={onZoomIn} title="Zoom in">Zoom In</button>
-        <button style={btn} onClick={onZoomOut} title="Zoom out">Zoom Out</button>
-        <button style={btn} onClick={onResetView} title="Show the full duration">Reset</button>
-        <button
-          style={{
-            ...iconBtn(btn),
-            background: followPlayhead ? '#1f6feb33' : '#1a1a1a',
-            borderColor: followPlayhead ? '#1f6feb' : '#2a2a2a',
-            color: followPlayhead ? '#fff' : '#aaa',
-          }}
-          onClick={onToggleFollow}
-          title={followPlayhead ? 'Following playhead — click to stop' : 'Auto-scroll the timeline to follow the playhead when zoomed in'}
-        >
-          <Icon name="follow" size={12} />{followPlayhead ? 'Following' : 'Follow'}
+        ))}
+      {p.mediaKey && (
+        <button className="action" onClick={p.onMarkSkip} disabled={!canFinish} title="Mark skip start or end (C)">
+          <Icon name="scissors" />
+          {marking ? 'End skip' : 'Skip'}
         </button>
-
-        {skipGapsEnabled && selectedGapKey && onToggleGapDisabled && (() => {
-          const isDisabled = !!skipGapDisabled[selectedGapKey];
-          return (
-            <button
-              style={{
-                ...iconBtn(btn),
-                borderColor: isDisabled ? '#9aa' : '#ff453a',
-                color: isDisabled ? '#ddd' : '#ff453a',
-                background: isDisabled ? '#9aa1' : '#ff453a22',
-              }}
-              onClick={() => onToggleGapDisabled(selectedGapKey)}
-              title={isDisabled ? 'Restore this silence block (will be skipped again)' : 'Delete this silence block (no longer skipped)'}
-            >
-              <Icon name={isDisabled ? 'reset' : 'close'} size={12} />{isDisabled ? 'Restore silence' : 'Delete silence'}
-            </button>
-          );
-        })()}
-
-        {skipGapsEnabled && (Object.keys(skipGapOverrides).length > 0 || Object.keys(skipGapDisabled).length > 0) && onResetAllSkipGaps && (
-          <button
-            style={{ ...btn, borderColor: '#5ac8fa', color: '#5ac8fa', background: '#5ac8fa18' }}
-            onClick={onResetAllSkipGaps}
-            title="Revert all manual silence-gap edits and restore all deleted silence blocks"
-          >
-            Reset silence edits ({Object.keys(skipGapOverrides).length + Object.keys(skipGapDisabled).length})
+      )}
+      {marking && (
+        <button className="action quiet" onClick={p.onCancelSkip}>
+          Cancel skip
+        </button>
+      )}
+      {gap && (
+        <button className="action" onClick={() => p.onToggleGapDisabled?.(gap)}>
+          {p.skipGapDisabled?.[gap] ? 'Skip in video' : 'Keep in video'}
+        </button>
+      )}
+      <div className="row push" style={{ gap: 2 }}>
+        {clip && (
+          <button className="action quiet" onClick={() => t.focusClip(clip)} title={'Focus ' + item}>
+            <Icon name="target" />
+            Focus
           </button>
         )}
-
-        {onToggleOutro && (
-          <button
-            style={{
-              ...iconBtn(btn),
-              marginLeft: 'auto',
-              background: outroEnabled ? '#eb6f1f44' : '#1a1a1a',
-              borderColor: outroEnabled ? '#eb6f1f' : '#2a2a2a',
-              color: outroEnabled ? '#fff' : '#aaa'
-            }}
-            onClick={onToggleOutro}
-            title="Add a 5-second frozen-frame extension at the end of the video"
-          >
-            <Icon name={outroEnabled ? 'check' : 'plus'} size={12} />{outroEnabled ? 'Outro (5s)' : 'Outro'}
-          </button>
-        )}
+        <button className="action quiet" onClick={t.zoomOut} title="Zoom out (−)">
+          <Icon name="zoomOut" size={16} />
+        </button>
+        <button className="action quiet" onClick={t.zoomIn} title="Zoom in (+)">
+          <Icon name="zoomIn" size={16} />
+        </button>
+        <button className="action quiet" onClick={t.resetView} title="Fit full timeline">
+          Fit
+        </button>
+        <button
+          className="action quiet"
+          aria-pressed={t.followPlayhead}
+          onClick={() => t.setFollowPlayhead((v) => !v)}
+          title="Follow playhead"
+        >
+          <Icon name="follow" />
+          Follow
+        </button>
       </div>
-    </>
+    </div>
   );
-};
+}

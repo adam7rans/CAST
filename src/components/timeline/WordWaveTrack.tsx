@@ -17,6 +17,7 @@ interface Props {
   cuts: Array<{ startMs: number; endMs: number; key: string }>;
   cutDisabled: Record<string, true>;
   cutsEnabled: boolean;
+  onShowWords: () => void;
   onSeek: (sec: number) => void;
   onSkipWords?: (startMs: number, endMs: number, label: string) => void;
 }
@@ -41,8 +42,8 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   // Callbacks through refs: the playhead updates ~60×/s and must not rebuild the word layer.
-  const handlers = useRef({ onSeek: p.onSeek, onSkipWords: p.onSkipWords });
-  handlers.current = { onSeek: p.onSeek, onSkipWords: p.onSkipWords };
+  const handlers = useRef({ onSeek: p.onSeek, onShowWords: p.onShowWords, onSkipWords: p.onSkipWords });
+  handlers.current = { onSeek: p.onSeek, onShowWords: p.onShowWords, onSkipWords: p.onSkipWords };
   const skipWords = useCallback((s: number, e: number, label: string) => handlers.current.onSkipWords?.(s, e, label), []);
   const selection = useWordSelection(words, skipWords);
 
@@ -72,16 +73,17 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
   // Rebuilt only when the words, zoom, cuts or selection change — not on playhead ticks.
   const { isSelected, press } = selection;
   const wordLayer = useMemo(() => (dense ? (
-    <div style={{ position: 'absolute', left: 8, top: WAVE_H + 6, fontSize: 10, color: '#666' }}>
-      {placed.length.toLocaleString()} words in view. Zoom in to see and select words.
-    </div>
+    <button className="action quiet" style={{position:'absolute', left:4, top:WAVE_H, fontSize:12}}
+      title="Zoom to the playhead" onClick={() => handlers.current.onShowWords()}>
+      Show words
+    </button>
   ) : placed.map(({ index, word, leftPx, widthPx, slotPx, textRow }) => {
     const cut = insideCut(word.start, word.end, activeCuts);
     const selected = isSelected(index);
     const textStyle: React.CSSProperties = {
       fontSize: WORD_FONT_PX, lineHeight: `${ROW_H}px`, whiteSpace: 'nowrap', paddingLeft: 3,
-      color: cut ? '#ff6b61' : selected ? '#fff' : '#c8c8c8',
-      textDecoration: cut ? 'line-through' : 'none', textDecorationColor: '#ff453a', textDecorationThickness: 2,
+      color: cut ? '#a6a6a6' : selected ? '#fff' : '#c8c8c8',
+      textDecoration: cut ? 'line-through' : 'none', textDecorationColor: '#ddd', textDecorationThickness: 2,
     };
     return (
       <div
@@ -93,10 +95,10 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
         {/* the box is as long as the word is spoken; the slot behind it runs to the next word */}
         <div style={{
           position: 'absolute', left: 0, top: 0, width: widthPx, height: ROW_H, borderLeft: '1px solid #3a3a3a',
-          background: selected ? 'rgba(31,111,235,0.5)' : cut ? 'rgba(255,69,58,0.14)' : 'rgba(255,255,255,0.05)',
+          background: selected ? 'rgba(156,156,156,0.5)' : cut ? 'rgba(140,140,140,0.14)' : 'rgba(255,255,255,0.05)',
         }} />
         {textRow === 0 && <div style={{ position: 'relative', height: ROW_H, overflow: 'hidden' }}><span style={textStyle}>{word.text}</span></div>}
-        {textRow === 1 && <div style={{ ...textStyle, position: 'absolute', top: ROW_H, color: selected ? '#9bc1ff' : cut ? '#ff6b61' : '#8a8a8a' }}>{word.text}</div>}
+        {textRow === 1 && <div style={{ ...textStyle, position: 'absolute', top: ROW_H, color: selected ? '#fff' : cut ? '#a6a6a6' : '#8a8a8a' }}>{word.text}</div>}
       </div>
     );
   })), [dense, placed, activeCuts, isSelected, press]);
@@ -125,15 +127,10 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
       {selection.count > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 10, color: '#aaa' }}>
           <span>{selection.count} word{selection.count === 1 ? '' : 's'} selected</span>
-          <button onClick={selection.skip} title="Skip the selected words (S)" style={btn('#ff453a')}>Skip (S)</button>
-          <button onClick={selection.clear} title="Clear the selection (Esc)" style={btn('#777777')}>Clear</button>
+          <button onClick={selection.skip} title="Skip the selected words (S)" className="action">Skip (S)</button>
+          <button onClick={selection.clear} title="Clear the selection (Esc)" className="action quiet">Clear</button>
         </div>
       )}
     </div>
   );
 };
-
-const btn = (color: string): React.CSSProperties => ({
-  background: `${color}22`, border: `1px solid ${color}88`, color: '#eee', borderRadius: 4,
-  padding: '2px 8px', fontSize: 10, cursor: 'pointer', fontFamily: 'inherit',
-});

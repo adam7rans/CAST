@@ -1,3 +1,4 @@
+const clipTone = '#c9cbcf';
 import React, { useState } from 'react';
 import type { MicroTimeline } from '../../lib/types';
 import { OUTRO_DUR, clamp, fmt, type DragKind } from './timelineUtils';
@@ -51,9 +52,9 @@ export const ClipTrackOverlay: React.FC<Props> = ({
               style={{
                 position: 'absolute', left: `${l}%`, width: `${r - l}%`,
                 top: 0, bottom: 0,
-                background: mt.color + (isSel ? '44' : '22'),
-                borderLeft: `2px solid ${mt.color}${isSel ? 'ff' : '99'}`,
-                borderRight: `2px solid ${mt.color}${isSel ? 'ff' : '99'}`,
+                background: clipTone + (isSel ? '44' : '22'),
+                borderLeft: `2px solid ${clipTone}${isSel ? 'ff' : '99'}`,
+                borderRight: `2px solid ${clipTone}${isSel ? 'ff' : '99'}`,
                 cursor: 'pointer', zIndex: isSel ? 2 : 1,
               }}
             />
@@ -81,10 +82,10 @@ export const ClipTrackOverlay: React.FC<Props> = ({
               >
                 <div style={{
                   width: 4, height: '70%',
-                  background: mt.color,
+                  background: clipTone,
                   borderRadius: 2,
                   opacity: (hoverStart || isSel) ? 1 : 0.45,
-                  boxShadow: (hoverStart || isSel) ? `0 0 6px ${mt.color}cc` : 'none',
+                  boxShadow: (hoverStart || isSel) ? `0 0 6px ${clipTone}cc` : 'none',
                   transition: 'opacity 0.1s, box-shadow 0.1s',
                 }} />
               </div>
@@ -113,10 +114,10 @@ export const ClipTrackOverlay: React.FC<Props> = ({
               >
                 <div style={{
                   width: 4, height: '70%',
-                  background: mt.color,
+                  background: clipTone,
                   borderRadius: 2,
                   opacity: (hoverEnd || isSel) ? 1 : 0.45,
-                  boxShadow: (hoverEnd || isSel) ? `0 0 6px ${mt.color}cc` : 'none',
+                  boxShadow: (hoverEnd || isSel) ? `0 0 6px ${clipTone}cc` : 'none',
                   transition: 'opacity 0.1s, box-shadow 0.1s',
                 }} />
               </div>
@@ -138,9 +139,9 @@ export const ClipTrackOverlay: React.FC<Props> = ({
             style={{
               position: 'absolute', left: `${oL}%`, width: `${oR - oL}%`,
               top: 0, bottom: 0,
-              background: '#eb6f1f44',
-              borderLeft: '1px solid #eb6f1f',
-              borderRight: oR < 100 ? '1px solid #eb6f1f' : 'none',
+              background: '#b0b2b644',
+              borderLeft: '1px solid #b0b2b6',
+              borderRight: oR < 100 ? '1px solid #b0b2b6' : 'none',
               pointerEvents: 'none', zIndex: 1,
             }}
           />
@@ -155,7 +156,7 @@ export const ClipTrackOverlay: React.FC<Props> = ({
           <div style={{
             position: 'absolute', left: `calc(${pVis}% - 1px)`,
             top: 0, bottom: 0, width: 2,
-            background: '#ffd60a', borderStyle: 'dashed',
+            background: '#fff', borderStyle: 'dashed',
             pointerEvents: 'none', zIndex: 4,
           }} />
         );

@@ -1,12 +1,12 @@
 import React from 'react';
-import { SKIP_TYPE_META, formatGapKind, isMouthCutKey } from '../../lib/skipTypes';
+import { formatGapKind, isMouthCutKey } from '../../lib/skipTypes';
 import { TabBar } from '../Tabs';
 import { Section, Slider } from '../Controls';
 import { MouthSoundsSection } from './MouthSoundsSection';
 import { FillerWordsSection } from './FillerWordsSection';
 import { fmt } from '../timeline/timelineUtils';
 import type { EditorPanelProps } from './EditorPanel.types';
-import type { EditorMode, EditorSubTab } from '../../lib/constants';
+import type { EditorSubTab } from '../../lib/constants';
 
 const fieldStyle: React.CSSProperties = {
   width: '100%',
@@ -19,42 +19,10 @@ const fieldStyle: React.CSSProperties = {
   fontSize: 12,
 };
 
-const buttonStyle: React.CSSProperties = {
-  background: '#1a1a1a',
-  color: '#ddd',
-  border: '1px solid #2a2a2a',
-  padding: '6px 10px',
-  borderRadius: 3,
-  cursor: 'pointer',
-  fontFamily: 'inherit',
-  fontSize: 12,
-};
-
-const primaryButtonStyle: React.CSSProperties = {
-  ...buttonStyle,
-  background: '#1f6feb22',
-  borderColor: '#1f6feb',
-  color: '#fff',
-};
-
-const dangerButtonStyle: React.CSSProperties = {
-  ...buttonStyle,
-  background: '#ff453a22',
-  borderColor: '#ff453a',
-  color: '#ff8b84',
-};
-
 export const EditorPanel: React.FC<EditorPanelProps> = ({
   editorSubTab,
   setEditorSubTab,
-  editorMode,
-  setEditorMode,
-  clipCount,
-  fullChunkCount,
-  fullChunkSpanSec,
-  mediaDuration,
-  transcript, hasMedia, playheadSecond,
-  jumpCutsEnabled, setJumpCutsEnabled,
+  transcript, hasMedia,
   jumpCutGapMs, setJumpCutGapMs,
   jumpCutPaddingMs, setJumpCutPaddingMs,
   customCuts, customCutPaddingMs, setCustomCutPaddingMs,
@@ -64,9 +32,9 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
   showMouthCuts, setShowMouthCuts,
   mouthDetectClasses, setMouthDetectClasses,
   fillerCategories, setFillerCategories,
-  onDetectFillers, onClearCustomCuts,
+  onDetectFillers, onClearFillerCuts,
   mouthDetecting, mouthDetectError, onDetectMouthSounds, onClearMouthCuts,
-  pendingCustomCutStartMs, onStartCustomCut, onFinishCustomCut, onCancelPendingCustomCut,
+  pendingCustomCutStartMs,
   selectedGap, selectedGapDisabled, selectedGapHasOverride,
   onAdjustSelectedGap, onToggleSelectedGapDisabled, onResetSelectedGap, onRemoveSelectedCustomCut,
 }) => {
@@ -82,55 +50,17 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
         tabs={[
           { value: 'edits', label: 'Edits' },
           { value: 'cuts', label: 'Cuts' },
-          { value: 'mode', label: 'Mode' },
         ]}
-        value={editorSubTab}
+        value={editorSubTab === 'mode' ? 'edits' : editorSubTab}
         onChange={setEditorSubTab}
         variant="sub"
       />
 
-      {editorSubTab === 'cuts' ? null /* rendered by SidebarContent: CutsListPanel */ : editorSubTab === 'mode' ? (
+      {editorSubTab === 'cuts' ? null /* rendered by SidebarContent: CutsListPanel */ : (
         <>
-          <TabBar<EditorMode>
-            tabs={[
-              { value: 'clips', label: 'Clips' },
-              { value: 'full', label: 'Full' },
-            ]}
-            value={editorMode}
-            onChange={setEditorMode}
-            variant="sub"
-          />
-
-          <Section title="Export mode">
-            <div style={{ color: '#aaa', fontSize: 12, lineHeight: 1.5 }}>
-              {editorMode === 'clips'
-                ? 'Timeline pills and export range follow your saved colored clips.'
-                : 'Timeline pills and export range follow back-to-back full-video chunks for safer long-form rendering.'}
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
-              <div style={{ padding: '8px 10px', border: '1px solid #2a2a2a', borderRadius: 4, background: '#121212' }}>
-                <div style={{ color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1 }}>Clips</div>
-                <div style={{ color: '#fff', fontSize: 18, marginTop: 4 }}>{clipCount}</div>
-                <div style={{ color: '#888', fontSize: 11, marginTop: 2 }}>saved project clips</div>
-              </div>
-              <div style={{ padding: '8px 10px', border: '1px solid #2a2a2a', borderRadius: 4, background: '#121212' }}>
-                <div style={{ color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1 }}>Full</div>
-                <div style={{ color: '#fff', fontSize: 18, marginTop: 4 }}>{fullChunkCount}</div>
-                <div style={{ color: '#888', fontSize: 11, marginTop: 2 }}>
-                  back-to-back {Math.max(1, Math.round(fullChunkSpanSec / 60))} min chunks
-                </div>
-              </div>
-            </div>
-            <div style={{ color: '#777', fontSize: 11, marginTop: 8 }}>
-              Full runtime: {fmt(mediaDuration)}
-            </div>
-          </Section>
-        </>
-      ) : (
-        <>
-          <Section title="Skip silence" colorDot={SKIP_TYPE_META.silence.hex} enabled={showSilenceGaps} onToggle={transcript ? setShowSilenceGaps : undefined}>
+          <Section title="Skip silence" help="Skip pauses longer than the minimum gap. Trim keeps a little sound on each side." enabled={showSilenceGaps} onToggle={transcript ? setShowSilenceGaps : undefined}>
             <Slider
-              label="min gap ms"
+              label="Min gap (ms)"
               value={jumpCutGapMs}
               min={50}
               max={2000}
@@ -139,7 +69,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
               onChange={(value) => setJumpCutGapMs(Math.max(50, Math.round(value)))}
             />
             <Slider
-              label="tighten ms"
+              label="Trim (ms)"
               value={jumpCutPaddingMs}
               min={0}
               max={1000}
@@ -158,42 +88,15 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
             fillerCategories={fillerCategories}
             setFillerCategories={setFillerCategories}
             onDetectFillers={onDetectFillers}
-            onClearCustomCuts={onClearCustomCuts}
+            onClearFillerCuts={onClearFillerCuts}
             customPaddingMs={customCutPaddingMs}
             setCustomPaddingMs={setCustomCutPaddingMs}
           />
 
-          <Section title="Manual skip areas" colorDot={SKIP_TYPE_META.manual.hex} enabled={showManualCuts} onToggle={customCuts.length > 0 || hasMedia ? setShowManualCuts : undefined}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              {pendingCustomCutStartMs === null ? (
-                <button
-                  onClick={() => onStartCustomCut(playheadSecond * 1000)}
-                  disabled={!hasMedia}
-                  style={{ ...primaryButtonStyle, opacity: hasMedia ? 1 : 0.5, cursor: hasMedia ? 'pointer' : 'not-allowed' }}
-                >
-                  + Skip start
-                </button>
-              ) : (
-                <>
-                  <button style={{ ...buttonStyle, borderColor: '#ffd60a', color: '#ffd60a', background: '#ffd60a22', cursor: 'default' }} disabled>
-                    Start @ {fmt(pendingCustomCutStartMs / 1000)}
-                  </button>
-                  <button onClick={() => onFinishCustomCut(playheadSecond * 1000)} style={primaryButtonStyle}>
-                    + Skip end
-                  </button>
-                  <button onClick={onCancelPendingCustomCut} style={buttonStyle}>
-                    Cancel
-                  </button>
-                </>
-              )}
-              <span style={{ color: '#888', fontSize: 12 }}>Playhead: {fmt(playheadSecond)}</span>
-              <span title="Press C to start a skip at the playhead, C again to end it. Esc cancels." style={{ color: '#888', fontSize: 12 }}>
-                Shortcut: <kbd style={{ padding: '0 4px', border: '1px solid #444', borderRadius: 3, color: '#ccc' }}>C</kbd>
-              </span>
-              <span style={{ color: '#888', fontSize: 12 }}>
-                {manualCuts.length > 0 ? `${manualCuts.length} manual skip${manualCuts.length === 1 ? '' : 's'}` : 'no manual skips yet'}
-              </span>
-            </div>
+          <Section title={'Manual skips · ' + manualCuts.length} enabled={showManualCuts}
+            help="Use Skip below the timeline or press C twice to mark the region. Escape cancels."
+            onToggle={customCuts.length > 0 || hasMedia ? setShowManualCuts : undefined}>
+            {pendingCustomCutStartMs !== null && <span>Started at {fmt(pendingCustomCutStartMs / 1000)}</span>}
           </Section>
 
           <MouthSoundsSection
@@ -209,9 +112,8 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
             onClearMouthCuts={onClearMouthCuts}
           />
 
-          <Section title="Selected skip area">
-            {selectedGap ? (
-              <>
+          {selectedGap && <Section title="Selected cut">
+
                 <div style={{ color: '#aaa', fontSize: 12, lineHeight: 1.45 }}>
                   {formatGapKind(selectedGap)}
                   {selectedGap.label ? ` · ${selectedGap.label}` : ''}
@@ -250,31 +152,25 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                     />
                   </label>
                 </div>
-                <div style={{ color: '#888', fontSize: 11 }}>
+                <div style={{ color: 'var(--muted)', fontSize: 11 }}>
                   {fmt(selectedStartSec)} → {fmt(selectedEndSec)} ({((selectedGap.endMs - selectedGap.startMs) / 1000).toFixed(2)}s)
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button onClick={() => onToggleSelectedGapDisabled(selectedGap.key)} style={buttonStyle}>
-                    {selectedGapDisabled ? 'Restore skip' : 'Disable skip'}
+                  <button onClick={() => onToggleSelectedGapDisabled(selectedGap.key)} className="action">
+                    {selectedGapDisabled ? 'Skip in video' : 'Keep in video'}
                   </button>
                   {selectedGapHasOverride && (
-                    <button onClick={() => onResetSelectedGap(selectedGap.key)} style={buttonStyle}>
+                    <button onClick={() => onResetSelectedGap(selectedGap.key)} className="action">
                       Reset edit
                     </button>
                   )}
                   {selectedGap.kind === 'custom' && (
-                    <button onClick={() => onRemoveSelectedCustomCut(selectedGap.key)} style={dangerButtonStyle}>
+                    <button onClick={() => onRemoveSelectedCustomCut(selectedGap.key)} className="action danger">
                       Delete custom skip
                     </button>
                   )}
                 </div>
-              </>
-            ) : (
-              <div style={{ color: '#777', fontSize: 12, lineHeight: 1.45 }}>
-                Select a skip area on the timeline to edit its start and end timestamps here.
-              </div>
-            )}
-          </Section>
+          </Section>}
         </>
       )}
     </>

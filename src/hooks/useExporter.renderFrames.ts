@@ -12,7 +12,6 @@ import type { RenderExportFramesArgs } from './useExporter.types';
 export async function renderExportFrames({
   refs,
   state,
-  callbacks,
   signal,
   onProgress,
   projectId,
@@ -47,9 +46,6 @@ export async function renderExportFrames({
     captionShader,
     transcript,
   } = state;
-  const {
-    setProjectStatus,
-  } = callbacks;
   const {
     canvas,
     ctx,
@@ -213,22 +209,9 @@ export async function renderExportFrames({
     );
     onProgress(i + 1, timing.total);
     if (i % 2 === 0) {
-      const pct = Math.round(((i + 1) / timing.total) * 100);
-      setProjectStatus({
-        kind: 'progress',
-        message: 'Rendering export frames',
-        detail: created.folder,
-        progress: pct,
-      });
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
   }
-
-  setProjectStatus({
-    kind: 'progress',
-    message: 'Stitching video with FFMPEG…',
-    detail: created.folder,
-  });
 }
 
 export async function finishRenderedExport(

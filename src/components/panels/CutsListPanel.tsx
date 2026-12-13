@@ -1,12 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { C } from '../../lib/designTokens';
 import { buildCutRows, removedSeconds, type CutGap, type CutRow } from '../../lib/cutRows';
-import { SKIP_TYPE_META, type SkipType } from '../../lib/skipTypes';
+import { type SkipType } from '../../lib/skipTypes';
 import { fmt } from '../timeline/timelineUtils';
 import { Icon } from '../ui/Icon';
 
 interface Props {
   gaps: CutGap[];
+  clipName?: string;
+  range: {startSecond: number; endSecond?: number};
+  overrides: Record<string, unknown>;
+  onReset: (keys: string[]) => void;
   disabled: Record<string, true>;
   mediaDuration: number;
   cutsEnabled: boolean;
@@ -22,9 +26,13 @@ const TYPE_NAME: Record<SkipType, string> = { manual: 'Manual', filler: 'Filler'
 
 /** Every cut in the project, filterable by type: jump to, turn off, or delete each one. */
 export const CutsListPanel: React.FC<Props> = (p) => {
+  const [whole, setWhole] = useState(false);
+  const local = !whole && !!p.clipName;
+  const start = local ? p.range.startSecond : 0;
+  const end = local ? p.range.endSecond ?? p.mediaDuration : p.mediaDuration;
   const rows = useMemo(
-    () => buildCutRows(p.gaps, p.disabled, { start: 0, end: Math.max(p.mediaDuration, 0) || Infinity }, true),
-    [p.gaps, p.disabled, p.mediaDuration],
+    () => buildCutRows(p.gaps, p.disabled, { start, end }, true),
+    [p.gaps, p.disabled, start, end],
   );
   const counts = useMemo(() => {
     const c: Partial<Record<SkipType, number>> = {};
@@ -54,21 +62,39 @@ export const CutsListPanel: React.FC<Props> = (p) => {
     />
   )), [shown, p.selectedKey]);
 
-  if (rows.length === 0) {
-    return <div style={{ fontSize: 12, color: C.faint, padding: '16px 4px' }}>No cuts yet. Cuts you add on the timeline or with the Edits tools show up here.</div>;
-  }
-
+  const changed = new Set([...Object.keys(p.overrides), ...Object.keys(p.disabled)]);
+  const filtered = shown.map(row => row.key).filter(key => changed.has(key));
+  const reset = (keys: string[], scope: string) => {
+    const message = 'Restore original timing and re-enable ' + keys.length + ' adjusted cuts ' + scope + '?';
+    if (window.confirm(message)) p.onReset(keys);
+  };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ fontSize: 12, color: C.dim }}>
-        {shown.length} cut{shown.length === 1 ? '' : 's'} · <span style={{ color: C.orange }}>−{fmt(removed)}</span> removed
-        {!p.cutsEnabled && <div style={{ color: C.orange, fontSize: 11, marginTop: 4 }}>Cuts are switched off, so none are applied right now.</div>}
+      {p.clipName && <div className="tabs">
+        <button aria-pressed={local} onClick={() => {setWhole(false);setFilter('all');}}>{p.clipName}</button>
+        <button aria-pressed={!local} onClick={() => {setWhole(true);setFilter('all');}}>Project</button>
+      </div>}
+      <div className="muted">
+        {shown.filter(r => !r.disabled).length} active · {fmt(removed)} removed
+        {shown.some(r => r.disabled) && ' · ' + shown.filter(r => r.disabled).length + ' kept'}
       </div>
-
+      {changed.size > 0 && <details>
+        <summary>Reset adjustments</summary>
+        <div className="row">
+          {filtered.length > 0 && <button className="action" onClick={() =>
+            reset(filtered, 'in ' + (local ? p.clipName : 'this project') + (filter === 'all' ? '' : ' · ' + TYPE_NAME[filter]))}>
+            Reset filtered cuts ({filtered.length})
+          </button>}
+          <button className="action quiet" onClick={() => reset([...changed], 'across the entire project, including hidden categories')}>
+            Reset entire project’s cut adjustments ({changed.size})
+          </button>
+        </div>
+      </details>}
+      {!rows.length && <span className="muted">No cuts in this range.</span>}
       <div role="group" aria-label="Filter cuts" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')} label={`All ${rows.length}`} />
         {TYPE_ORDER.filter((t) => counts[t]).map((t) => (
-          <FilterChip key={t} active={filter === t} color={SKIP_TYPE_META[t].hex} onClick={() => setFilter(t)} label={`${TYPE_NAME[t]} ${counts[t]}`} />
+          <FilterChip key={t} active={filter === t} onClick={() => setFilter(t)} label={`${TYPE_NAME[t]} ${counts[t]}`} />
         ))}
       </div>
 
@@ -79,20 +105,8 @@ export const CutsListPanel: React.FC<Props> = (p) => {
   );
 };
 
-const FilterChip: React.FC<{ active: boolean; label: string; color?: string; onClick: () => void }> = ({ active, label, color, onClick }) => (
-  <button
-    type="button"
-    aria-pressed={active}
-    onClick={onClick}
-    style={{
-      display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, padding: '3px 8px', borderRadius: 4,
-      border: `1px solid ${active ? C.line3 : C.line2}`, background: active ? '#262626' : C.chip,
-      color: active ? C.text : C.faint, cursor: 'pointer', fontFamily: 'inherit',
-    }}
-  >
-    {color && <span style={{ width: 7, height: 7, borderRadius: '50%', background: color }} />}
-    {label}
-  </button>
+const FilterChip: React.FC<{ active: boolean; label: string; onClick: () => void }> = ({ active, label, onClick }) => (
+  <button className="action quiet" aria-pressed={active} onClick={onClick}>{label}</button>
 );
 
 const CutListRow: React.FC<{
@@ -107,22 +121,21 @@ const CutListRow: React.FC<{
     onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(); } }}
     title={`Jump to ${fmt(row.startSec)}`}
     style={{
-      display: 'grid', gridTemplateColumns: '10px 64px 58px 1fr auto', alignItems: 'center', gap: 8,
+      display: 'grid', gridTemplateColumns: '58px 54px minmax(0,1fr) auto', alignItems: 'center', gap: 8,
       padding: '6px 8px', borderBottom: `1px solid ${C.line}`, cursor: 'pointer', fontSize: 11,
-      background: selected ? '#1b2a44' : 'transparent', opacity: row.disabled ? 0.45 : 1,
+      background: selected ? C.line2 : 'transparent', opacity: row.disabled ? 0.75 : 1,
       fontVariantNumeric: 'tabular-nums',
     }}
   >
-    <span style={{ width: 8, height: 8, borderRadius: '50%', background: SKIP_TYPE_META[row.type].hex }} />
     <span style={{ color: C.text }}>{fmt(row.startSec)}</span>
-    <span style={{ color: C.orange, textDecoration: row.disabled ? 'line-through' : 'none' }}>−{fmt(row.durSec)}</span>
+    <span style={{ color: C.dim, textDecoration: row.disabled ? 'line-through' : 'none' }}>−{fmt(row.durSec)}</span>
     <span style={{ color: C.dim, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-      {row.label}{row.disabled ? ' (off)' : ''}
+      {row.label}{row.disabled ? ' (kept)' : ''}
     </span>
     <span style={{ display: 'flex', gap: 2 }} onClick={(e) => e.stopPropagation()}>
-      {(row.disabled || !row.removable) && (
-        <RowAction label={row.disabled ? 'Turn this cut back on' : 'Turn this cut off'} onClick={onToggle}>
-          <Icon name={row.disabled ? 'eye' : 'eyeOff'} size={13} />
+      {(
+        <RowAction label={row.disabled ? 'Skip in video' : 'Keep in video'} onClick={onToggle}>
+          <Icon name={row.disabled ? 'scissors' : 'reset'} size={13} />
         </RowAction>
       )}
       {row.removable && (

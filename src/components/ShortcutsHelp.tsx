@@ -77,6 +77,7 @@ export const ShortcutsHelp: React.FC = () => {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       // "?" on any layout; Shift + the "/" key as a fallback where "?" isn't reported directly.
       const question = e.key === '?' || (e.shiftKey && (e.key === '/' || e.code === 'Slash'));
       if (question && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(document.activeElement)) {

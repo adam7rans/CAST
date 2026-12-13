@@ -20,13 +20,16 @@ interface Props {
   /** Controls shown when the source row is selected. */
   sourceControls: React.ReactNode;
   playheadSecond: number;
+  /** When given, the source row gets an on/off dot like the stages. */
+  sourceEnabled?: boolean;
+  onToggleSource?: () => void;
 }
 
 /**
  * Vertical, reorderable shader list shared by the Video and Background pipelines:
  * a fixed source row, then stages that run top to bottom. Selecting a row shows its controls below.
  */
-export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabel, sourceControls, playheadSecond }) => {
+export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabel, sourceControls, playheadSecond, sourceEnabled, onToggleSource }) => {
   const [selected, setSelected] = useState<string>(stages[0]?.id ?? SOURCE);
   const [dragId, setDragId] = useState<string | null>(null);
   const move = (from: number, to: number) => {
@@ -47,8 +50,8 @@ export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabe
   const update = (stage: PipelineStage) => setStages(stages.map((s) => (s.id === stage.id ? stage : s)));
 
   const rowStyle = (active: boolean, dragging: boolean): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 5, cursor: 'pointer',
-    border: `1px solid ${active ? C.blue : C.line2}`, background: active ? 'rgba(31,111,235,0.10)' : C.field,
+    display: 'flex', alignItems: 'center', gap: 6, padding: '2px 6px', borderRadius: 5, cursor: 'pointer',
+    border: `1px solid ${active ? C.faint : C.line2}`, background: active ? C.line : C.field,
     opacity: dragging ? 0.4 : 1, marginBottom: 4,
   });
 
@@ -61,13 +64,22 @@ export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabe
 
   return (
     <>
-      <Section title="Pipeline">
-        <div style={{ color: C.faint, fontSize: 11, marginBottom: 6 }}>
-          Runs top to bottom. Drag rows or use the arrows to reorder.
-        </div>
+      <Section title="Effects" help="Effects run from top to bottom. Drag a row or use its arrows to reorder.">
         <div onClick={() => setSelected(SOURCE)} style={rowStyle(selected === SOURCE || !selectedStage, false)}>
-          <span style={{ width: 20, textAlign: 'center', color: C.faint }}>▸</span>
-          <span style={{ flex: 1, color: C.text, fontSize: 12 }}>{sourceLabel}</span>
+          {onToggleSource ? (
+            <>
+              <span style={{ width: 14 }} />
+              <button
+                aria-pressed={sourceEnabled} aria-label="Enable source noise"
+                title={sourceEnabled ? 'On — click to turn off (flat color instead)' : 'Off — click to turn on'}
+                onClick={(e) => { e.stopPropagation(); onToggleSource(); }}
+                style={{ ...iconButton, color: sourceEnabled ? C.text : C.fainter, fontSize: 14 }}
+              >{sourceEnabled ? '●' : '○'}</button>
+            </>
+          ) : (
+            <span style={{ width: 20, textAlign: 'center', color: C.faint }}>▸</span>
+          )}
+          <button className="action quiet" style={{ flex: 1, justifyContent:"start", color: sourceEnabled === false ? C.faint : C.text, fontSize: 12 }}>{sourceLabel}</button>
         </div>
         {stages.map((stage, i) => (
           <div
@@ -82,13 +94,14 @@ export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabe
           >
             <span title="Drag to reorder" style={{ color: C.fainter, cursor: 'grab', width: 14 }}>⠿</span>
             <button
+              aria-pressed={stage.enabled} aria-label={"Enable " + stage.type}
               title={stage.enabled ? 'On — click to bypass' : 'Off — click to enable'}
               onClick={(e) => { e.stopPropagation(); update({ ...stage, enabled: !stage.enabled }); }}
-              style={{ ...iconButton, color: stage.enabled ? C.green : C.fainter, fontSize: 14 }}
-            >●</button>
-            <span style={{ flex: 1, color: stage.enabled ? C.text : C.faint, fontSize: 12 }}>
+              style={{ ...iconButton, color: stage.enabled ? C.text : C.fainter, fontSize: 14 }}
+            >{stage.enabled ? '●' : '○'}</button>
+            <button className="action quiet" style={{ flex: 1, justifyContent:"start", color: stage.enabled ? C.text : C.faint, fontSize: 12 }}>
               {(getShaderDefinition(stage.type)?.label ?? stage.type) + instanceCount(stage.type, stage.id)}
-            </span>
+            </button>
             <button title="Move up" disabled={i === 0} onClick={(e) => { e.stopPropagation(); move(i, i - 1); }} style={{ ...iconButton, opacity: i === 0 ? 0.3 : 1 }}>▲</button>
             <button title="Move down" disabled={i === stages.length - 1} onClick={(e) => { e.stopPropagation(); move(i, i + 1); }} style={{ ...iconButton, opacity: i === stages.length - 1 ? 0.3 : 1 }}>▼</button>
             <button title="Remove" onClick={(e) => { e.stopPropagation(); remove(stage.id); }} style={iconButton}>✕</button>
@@ -99,7 +112,7 @@ export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabe
           onChange={(e) => { if (e.target.value) add(e.target.value); }}
           style={{
             marginTop: 4, width: '100%', background: C.field, color: C.dim, border: `1px dashed ${C.line3}`, borderRadius: 5,
-            padding: '6px 8px', fontFamily: 'inherit', fontSize: 11.5, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: 0.8,
+            padding: '6px 8px', fontFamily: 'inherit', fontSize: 11.5, cursor: 'pointer',
           }}
         >
           <option value="">+ Add shader…</option>

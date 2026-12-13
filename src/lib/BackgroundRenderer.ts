@@ -106,24 +106,32 @@ export class BackgroundRenderer {
 
   /** Draw a single frame at time t (seconds). */
   renderFrame(timeSeconds: number) {
-    if (this.params.mode === 'color') {
+    const all = backgroundStages(this.params, this.ditherParams);
+    const stages = all.filter((st) => st.enabled && getShaderDefinition(st.type));
+    if (this.params.mode === 'color' || (this.params.noiseOff && stages.length === 0)) {
       this.renderer.setRenderTarget(null);
       this.renderer.setClearColor(this.params.solidColor ?? '#000000', 1);
       this.renderer.clear();
       this.renderer.setClearColor(0x000000, 0);
       return;
     }
-    const u = this.material.uniforms;
-    u.u_time.value = timeSeconds;
-    if (this.params.autoRotate) {
-      u.u_rotation.value =
-        ((this.params.rotation + timeSeconds * this.params.autoRotateSpeed) * Math.PI) / 180.0;
-    }
     this.renderer.setRenderTarget(this.chain.sourceTarget);
-    this.renderer.render(this.scene, this.camera);
+    if (this.params.noiseOff) {
+      // Noise switched off: the stages work on a flat color instead.
+      this.renderer.setClearColor(this.params.solidColor ?? '#000000', 1);
+      this.renderer.clear();
+      this.renderer.setClearColor(0x000000, 0);
+    } else {
+      const u = this.material.uniforms;
+      u.u_time.value = timeSeconds;
+      if (this.params.autoRotate) {
+        u.u_rotation.value =
+          ((this.params.rotation + timeSeconds * this.params.autoRotateSpeed) * Math.PI) / 180.0;
+      }
+      this.renderer.render(this.scene, this.camera);
+    }
     this.renderer.setRenderTarget(null);
-    const all = backgroundStages(this.params, this.ditherParams);
-    this.chain.run(all.filter((st) => st.enabled && getShaderDefinition(st.type)), all, timeSeconds);
+    this.chain.run(stages, all, timeSeconds);
   }
 
   dispose() {

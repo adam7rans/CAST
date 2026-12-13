@@ -7,6 +7,7 @@ function clipEnd(clip: MusicTimelineClip) {
 }
 
 interface Props {
+  lanes: (0 | 1)[];
   clips: MusicTimelineClip[];
   clipLabels?: Record<string, string>;
   selectedMusicClipId: string | null;
@@ -19,7 +20,7 @@ interface Props {
 }
 
 export const MusicTrackOverlay: React.FC<Props> = ({
-  clips,
+  clips, lanes,
   clipLabels = {},
   selectedMusicClipId,
   dragKind,
@@ -32,7 +33,7 @@ export const MusicTrackOverlay: React.FC<Props> = ({
   const HANDLE_W = 10;
   return (
     <>
-      {[0, 1].map((lane) => (
+      {lanes.map((lane) => (
         <div
           key={lane}
           onPointerDown={(e) => {
@@ -78,8 +79,8 @@ export const MusicTrackOverlay: React.FC<Props> = ({
                   top: 3,
                   bottom: 3,
                   borderRadius: 4,
-                  background: selected ? `${clip.color}55` : `${clip.color}33`,
-                  border: `1px solid ${selected ? clip.color : `${clip.color}aa`}`,
+                  background: selected ? `${'#bcbec2'}55` : `${'#bcbec2'}33`,
+                  border: `1px solid ${selected ? '#bcbec2' : `${'#bcbec2'}aa`}`,
                   overflow: 'hidden',
                   minWidth: 18,
                   cursor: dragging ? 'grabbing' : 'grab',

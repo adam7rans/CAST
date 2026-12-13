@@ -74,6 +74,7 @@ export function useProjectMediaControls({ refs, state, setters, toasts }: Args) 
       musicElRef: refs.musicElRef,
       musicPlayerRef: refs.musicPlayerRef,
       playingInClipRef: refs.playingInClipRef,
+      exportingRef: refs.exportingRef,
     },
     {
       music: state.music,
@@ -102,6 +103,7 @@ export function useProjectMediaControls({ refs, state, setters, toasts }: Args) 
       musicElRef: refs.musicElRef,
       musicPlayerRef: refs.musicPlayerRef,
       playingInClipRef: refs.playingInClipRef,
+      exportingRef: refs.exportingRef,
     },
     {
       music: state.music,
@@ -193,14 +195,10 @@ export function useProjectMediaControls({ refs, state, setters, toasts }: Args) 
       audioInfo: state.audioInfo,
       cropToGuide: state.cropToGuide,
       activeGuide: state.activeGuide,
-      availableGuides: state.availableGuides,
-      previewFrame: state.previewFrame,
     },
     {
       setPlaying: setters.setPlaying,
-      setProjectStatus: setters.setProjectStatus,
       addToast: toasts.addToast,
-      updateToast: toasts.updateToast,
       fitPreviewBack,
     },
   );

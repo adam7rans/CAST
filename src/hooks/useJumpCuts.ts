@@ -111,16 +111,10 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     });
   }, []);
 
-  const handleResetAllGaps = useCallback(() => {
-    setJumpCutGapOverrides({});
-    setJumpCutGapDisabled({});
-  }, []);
-
-  const handleAddCustomCuts = useCallback((cuts: CustomCut[]) => {
-    if (!cuts.length) return;
-    setCustomCuts(prev => mergeCutsByKey(prev, cuts));
-    // Auto-enable skip so the user immediately hears the result.
-    setShowFillerCuts(true);
+  const handleResetGaps = useCallback((keys: string[]) => {
+    const affected = new Set(keys);
+    setJumpCutGapOverrides(prev => Object.fromEntries(Object.entries(prev).filter(([key]) => !affected.has(key))));
+    setJumpCutGapDisabled(prev => Object.fromEntries(Object.entries(prev).filter(([key]) => !affected.has(key))));
   }, []);
 
   // A new detection run replaces the previous run's cuts of that kind (and the
@@ -142,24 +136,10 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     if (cuts.length) setShowFillerCuts(true);
   }, [replaceCuts]);
 
-  const handleClearCustomCuts = useCallback(() => {
-    // Clears filler + manual skips but spares detected mouth sounds, which have
-    // their own section and clear button.
-    setCustomCuts(prev => prev.filter(c => isMouthCutKey(c.key)));
-    setCustomCutsClearedAt(Date.now());
-    setPendingCustomCutStartMs(null);
-    // Drop disabled/override state that was anchored to cleared custom-cut keys.
-    setJumpCutGapDisabled(prev => {
-      const next: Record<string, true> = {};
-      for (const k of Object.keys(prev)) if (!isCustomKey(k) || isMouthCutKey(k)) next[k] = true;
-      return next;
-    });
-    setJumpCutGapOverrides(prev => {
-      const next: typeof prev = {};
-      for (const k of Object.keys(prev)) if (!isCustomKey(k) || isMouthCutKey(k)) next[k] = prev[k];
-      return next;
-    });
-  }, []);
+  const handleClearFillerCuts = useCallback(() => {
+    replaceCuts(isFillerCutKey, []);
+    setSelectedGapKey(key => key && isFillerCutKey(key) ? null : key);
+  }, [replaceCuts]);
 
   const handleClearMouthCuts = useCallback(() => {
     setCustomCuts(prev => prev.filter(c => !isMouthCutKey(c.key)));
@@ -244,6 +224,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
   useEffect(() => {
     if (!jumpCutsEnabled || !selectedGapKey) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       if (e.key !== 'Delete' && e.key !== 'Backspace') return;
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || (ae as HTMLElement).isContentEditable)) return;
@@ -280,9 +261,8 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     pendingCustomCutStartMs,
     handleAdjustGap,
     handleResetGap,
-    handleResetAllGaps,
-    handleAddCustomCuts,
-    handleClearCustomCuts,
+    handleResetGaps,
+    handleClearFillerCuts,
     handleReplaceMouthCuts,
     handleReplaceFillerCuts,
     handleClearMouthCuts,

@@ -70,29 +70,28 @@ export const CaptionsPanel: React.FC<Props> = ({
     <>
     <TabBar<CaptionsSubTab>
       tabs={[
-        { value: 'editor', label: 'Editor' },
-        { value: 'type',   label: 'Type' },
-        { value: 'font',   label: 'Font' },
-        { value: 'shader', label: 'Shader' },
+        { value: 'editor', label: 'Transcript' },
+        { value: 'type',   label: 'Style' },
+        { value: 'shader', label: 'Effects' },
       ]}
-      value={captionsSubTab}
+      value={captionsSubTab === 'font' ? 'type' : captionsSubTab}
       onChange={setCaptionsSubTab}
       variant="sub"
     />
 
     {captionsSubTab === 'editor' && (
       <>
-        <Section title="Editor">
+
           <EditorViewSwitch
             transcript={transcript} captionStyle={captionStyle} playheadSecond={playheadSecond}
             cutGaps={cutGaps} cutGapDisabled={cutGapDisabled} cutsEnabled={cutsEnabled}
             onEditorUpdate={onEditorUpdate} onSearchMatchNavigate={onSearchMatchNavigate}
           />
-        </Section>
+
       </>
     )}
 
-    {captionsSubTab === 'type' && (
+    {(captionsSubTab === 'type' || captionsSubTab === 'font') && (
       <>
         <Section title="Caption type">
           <div style={{ display: 'flex', gap: 6 }}>
@@ -104,7 +103,7 @@ export const CaptionsPanel: React.FC<Props> = ({
       </>
     )}
 
-    {captionsSubTab === 'font' && (
+    {(captionsSubTab === 'type' || captionsSubTab === 'font') && (
       <CaptionFontControls value={captionStyle} onChange={setCaptionStyle} onReset={() => setCaptionStyle(DEFAULT_CAPTION_STYLE)} />
     )}
 
@@ -213,7 +212,7 @@ const EditorViewSwitch: React.FC<Pick<Props, 'transcript' | 'captionStyle' | 'pl
         <PillToggle label="JSON" on={view === 'json'} onClick={() => setView('json')} />
       </div>
       {!p.transcript ? (
-        <div style={{ color: '#888', fontSize: 12, lineHeight: 1.6 }}>
+        <div style={{ color: 'var(--muted)', fontSize: 12, lineHeight: 1.6 }}>
           No captions yet. They're created automatically when you import a video or audio file.
         </div>
       ) : view === 'lines' ? (

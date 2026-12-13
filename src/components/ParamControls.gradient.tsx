@@ -82,7 +82,7 @@ export const VideoGradientSection: React.FC<{ value: VideoShaderParams; onChange
             <div>
               <div style={{ position: 'relative', height: 28, borderRadius: 6, border: '1px solid #333', background: gradientPreviewCss(value.gradientStops), boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.04)' }}>
                 {value.gradientStops.map((stop) => (
-                  <button key={stop.id} onClick={() => setSelectedStopId(stop.id)} title={`${Math.round(stop.position * 100)}%`} style={{ position: 'absolute', left: `calc(${stop.position * 100}% - 7px)`, top: '50%', width: 14, height: 14, transform: 'translateY(-50%)', borderRadius: 999, border: stop.id === selectedStop?.id ? '2px solid #fff' : '1px solid rgba(255,255,255,0.7)', background: stop.color, opacity: Math.max(0.2, stop.opacity), boxShadow: stop.id === selectedStop?.id ? '0 0 0 2px rgba(31,111,235,0.45)' : '0 1px 4px rgba(0,0,0,0.5)', cursor: 'pointer' }} />
+                  <button key={stop.id} onClick={() => setSelectedStopId(stop.id)} title={`${Math.round(stop.position * 100)}%`} style={{ position: 'absolute', left: `calc(${stop.position * 100}% - 7px)`, top: '50%', width: 14, height: 14, transform: 'translateY(-50%)', borderRadius: 999, border: stop.id === selectedStop?.id ? '2px solid #fff' : '1px solid rgba(255,255,255,0.7)', background: stop.color, opacity: Math.max(0.2, stop.opacity), boxShadow: stop.id === selectedStop?.id ? '0 0 0 2px rgba(200,202,206,0.45)' : '0 1px 4px rgba(0,0,0,0.5)', cursor: 'pointer' }} />
                 ))}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, color: '#666', fontSize: 10 }}>
@@ -92,7 +92,7 @@ export const VideoGradientSection: React.FC<{ value: VideoShaderParams; onChange
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <button onClick={addStop} disabled={value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS} style={{ background: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? '#222' : '#1f6feb', color: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? '#666' : '#fff', border: 'none', borderRadius: 3, padding: '3px 0', cursor: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontSize: 11 }}>Add</button>
+              <button onClick={addStop} disabled={value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS} style={{ background: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? '#222' : '#46484d', color: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? '#666' : '#fff', border: 'none', borderRadius: 3, padding: '3px 0', cursor: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontSize: 11 }}>Add</button>
               <button onClick={removeSelectedStop} disabled={value.gradientStops.length <= 2} style={{ background: value.gradientStops.length <= 2 ? '#181818' : '#2a1616', color: value.gradientStops.length <= 2 ? '#666' : '#f29b9b', border: '1px solid #333', borderRadius: 3, padding: '3px 0', cursor: value.gradientStops.length <= 2 ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontSize: 11 }}>Remove</button>
             </div>
           </div>

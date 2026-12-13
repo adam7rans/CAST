@@ -112,9 +112,9 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
             left: `${startPct}%`,
             width: `${Math.max(0, endPct - startPct)}%`,
             top: 0, bottom: 0,
-            background: '#1f6feb55',
-            borderTop: '1px solid #1f6feb',
-            borderBottom: '1px solid #1f6feb',
+            background: '#ffffff33',
+            borderTop: '1px solid #46484d',
+            borderBottom: '1px solid #46484d',
           }} />
           {/* start handle */}
           <div
@@ -124,8 +124,8 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
               position: 'absolute',
               left: `calc(${startPct}% - ${HANDLE_W / 2}px)`,
               top: -3, width: HANDLE_W, height: 14,
-              background: '#1f6feb', borderRadius: 2, cursor: 'ew-resize',
-              boxShadow: '0 0 4px rgba(31,111,235,0.6)',
+              background: '#46484d', borderRadius: 2, cursor: 'ew-resize',
+              boxShadow: '0 0 4px rgba(200,202,206,0.6)',
             }}
           />
           {/* end handle */}
@@ -136,8 +136,8 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
               position: 'absolute',
               left: `calc(${endPct}% - ${HANDLE_W / 2}px)`,
               top: -3, width: HANDLE_W, height: 14,
-              background: '#1f6feb', borderRadius: 2, cursor: 'ew-resize',
-              boxShadow: '0 0 4px rgba(31,111,235,0.6)',
+              background: '#46484d', borderRadius: 2, cursor: 'ew-resize',
+              boxShadow: '0 0 4px rgba(200,202,206,0.6)',
             }}
           />
         </div>

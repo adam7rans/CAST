@@ -42,7 +42,7 @@ export function useClipHotkey(o: Options) {
       if (key === 'i' || key === 'o') {
         e.preventDefault();
         if (!cur.onStart || !cur.onEnd) {
-          cur.addToast('Clips are made in Editor › Clips mode.', 'error');
+          cur.addToast('Choose Clips in Export to create clips.', 'error');
           return;
         }
         if (key === 'i') {

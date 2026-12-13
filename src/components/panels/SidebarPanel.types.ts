@@ -56,13 +56,10 @@ export interface SidebarPanelProps {
   setEditorSubTab: React.Dispatch<React.SetStateAction<EditorSubTab>>;
   editorMode: EditorMode;
   setEditorMode: React.Dispatch<React.SetStateAction<EditorMode>>;
-  clipCount: number;
   fullChunkCount: number;
-  fullChunkSpanSec: number;
   transcript: TranscriptData | null;
   transcriptName: string | null;
   jumpCutsEnabled: boolean;
-  setJumpCutsEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   jumpCutGapMs: number;
   setJumpCutGapMs: React.Dispatch<React.SetStateAction<number>>;
   jumpCutPaddingMs: number;
@@ -83,8 +80,7 @@ export interface SidebarPanelProps {
   fillerCategories: import('../../lib/fillerDetector').FillerCategoryId[];
   setFillerCategories: React.Dispatch<React.SetStateAction<import('../../lib/fillerDetector').FillerCategoryId[]>>;
   onDetectFillers: () => void;
-  onAddCustomCuts: (cuts: CustomCut[]) => void;
-  onClearCustomCuts: () => void;
+  onClearFillerCuts: () => void;
   mouthDetecting: boolean;
   mouthDetectError: string | null;
   onDetectMouthSounds: () => void;
@@ -100,6 +96,8 @@ export interface SidebarPanelProps {
   onToggleSelectedGapDisabled: (key: string) => void;
   /** Every cut (effective ranges) and which are turned off, for the full Cuts list. */
   cutGaps: import('../../lib/cutRows').CutGap[];
+  onResetGaps: (keys: string[]) => void;
+  cutOverrides: Record<string, { startMs: number; endMs: number }>;
   cutGapDisabled: Record<string, true>;
   selectedCutKey: string | null;
   onSelectCut: (key: string | null) => void;
@@ -170,8 +168,8 @@ export interface SidebarPanelProps {
   musicTimelineClips: MusicTimelineClip[];
   selectedMusicClip: MusicTimelineClip | null;
   selectedMusicClipName: string | null;
-  showAudioTracks: boolean;
-  setShowAudioTracks: React.Dispatch<React.SetStateAction<boolean>>;
+
+
   onPickMusicFiles: (files: File[]) => void;
   onDeleteMusicAsset: (assetId: string) => void;
   onAutoArrangeSelectedMusic: () => void;
@@ -191,7 +189,7 @@ export interface SidebarPanelProps {
   setOutroVolume: React.Dispatch<React.SetStateAction<number>>;
   activeExportParams: ExportParams;
   setActiveExportParams: React.Dispatch<React.SetStateAction<ExportParams>>;
-  exportComposition: (onProgress: (done: number, total: number) => void, signal: AbortSignal) => Promise<string>;
+  exportComposition: (onProgress: (done: number, total: number, stage?: string) => void, signal: AbortSignal) => Promise<string>;
   exportLayerSummary: string;
   selectedClipName: string | undefined;
   currentPresetId: string | null;

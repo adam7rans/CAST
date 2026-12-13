@@ -6,6 +6,7 @@ import type { MicroTimeline } from '../lib/types';
 import { clamp } from '../lib/layoutUtils';
 
 export interface PlaybackRefs {
+  exportingRef: React.MutableRefObject<boolean>;
   mediaElRef: React.MutableRefObject<HTMLMediaElement | null>;
   audioSourceRef: React.MutableRefObject<AudioSource | null>;
   musicElRef: React.MutableRefObject<HTMLAudioElement | null>;
@@ -31,6 +32,7 @@ export interface PlaybackSetters {
 
 export function createTogglePlay(refs: PlaybackRefs, state: PlaybackState, setters: PlaybackSetters) {
   return () => {
+    if (refs.exportingRef.current) return;
     const { mediaElRef, audioSourceRef, musicElRef, musicPlayerRef, playingInClipRef } = refs;
     const { music, musicLayerOn, hasTimelineMusic, videoInfo, audioInfo, selectedClip } = state;
     const { setPlaying, setPlayheadSecond, setPlaybackStartMs } = setters;
@@ -103,6 +105,7 @@ export function createTogglePlay(refs: PlaybackRefs, state: PlaybackState, sette
 
 export function createHandleSeekPlayhead(refs: PlaybackRefs, state: PlaybackState, setters: PlaybackSetters) {
   return (second: number) => {
+    if (refs.exportingRef.current) return;
     const v = refs.mediaElRef.current;
     if (!v) return;
     const totalDuration = state.videoInfo?.duration ?? state.audioInfo?.duration ?? v.duration;
@@ -146,26 +149,34 @@ export function usePlaybackKeyboard(
   const arrowSeekStateRef = useRef<{ direction: -1 | 1; tapCount: number; resetId: number | null } | null>(null);
 
   useEffect(() => {
-    // Only treat *text-entry* fields as editable. Range sliders, checkboxes,
-    // buttons, etc. should NOT swallow the Space shortcut.
+    // Text fields always keep their keys. Other controls (buttons, sliders,
+    // checkboxes) keep Space and arrows only when reached with the keyboard;
+    // after a mouse click, Space still plays and arrows still seek.
+    // Chrome can switch a clicked control to :focus-visible on the next key,
+    // so remember how focus arrived instead of checking at key time.
     const TEXT_INPUT_TYPES = new Set([
       'text', 'search', 'url', 'tel', 'email', 'password',
       'number', 'date', 'datetime-local', 'month', 'week', 'time',
     ]);
-    const isEditableTarget = (el: EventTarget | null) => {
-      if (!(el instanceof HTMLElement)) return false;
-      const tag = el.tagName;
-      if (tag === 'TEXTAREA') return true;
-      if (tag === 'INPUT') {
-        const type = (el as HTMLInputElement).type.toLowerCase();
-        return TEXT_INPUT_TYPES.has(type);
-      }
-      if (el.isContentEditable) return true;
-      return false;
+    const isTextEntry = (el: HTMLElement) =>
+      el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ||
+      (el instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(el.type.toLowerCase()));
+    let keyboardFocused: EventTarget | null = null;
+    const onFocus = (e: FocusEvent) => {
+      keyboardFocused = e.target instanceof Element && e.target.matches(':focus-visible') ? e.target : null;
     };
-    // Capture-phase handler so we intercept Space before any focused
-    // button/link/etc. can activate it. Also stop propagation + prevent
-    // default on both keydown and keyup (buttons activate Space on keyup).
+    const onPointer = () => { keyboardFocused = null; };
+    // macOS opens a focused native <select> on Space before JS sees it.
+    const onSelectChange = (e: Event) => {
+      if (e.target instanceof HTMLSelectElement) e.target.blur();
+    };
+    const handlesKey = (e: KeyboardEvent) => {
+      const el = e.target;
+      if (!(el instanceof HTMLElement)) return false;
+      if (isTextEntry(el)) return true;
+      const navKey = e.code === 'Space' || e.code === 'ArrowLeft' || e.code === 'ArrowRight';
+      return navKey && el === keyboardFocused;
+    };
     const clearArrowSeekState = () => {
       const active = arrowSeekStateRef.current;
       if (active?.resetId) window.clearTimeout(active.resetId);
@@ -195,8 +206,9 @@ export function usePlaybackKeyboard(
       scheduleArrowSeekReset(direction, nextTapCount);
     };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isEditableTarget(e.target)) return;
+      if (handlesKey(e)) return;
       if (e.code === 'Space') {
         e.preventDefault();
         e.stopPropagation();
@@ -228,44 +240,26 @@ export function usePlaybackKeyboard(
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       if (e.code !== 'Space') return;
-      if (isEditableTarget(e.target)) return;
+      if (handlesKey(e)) return;
       // Prevent buttons/links from firing their click on Space keyup.
       e.preventDefault();
       e.stopPropagation();
     };
-    // Auto-blur non-text-input controls after interaction so they can't
-    // capture Space. On macOS, native <select> widgets handle Space at the
-    // OS level before JS events fire, so preventing default isn't enough —
-    // the element must not be focused when Space is pressed.
-    const blurIfNonEditable = () => {
-      const el = document.activeElement;
-      if (el instanceof HTMLElement && !isEditableTarget(el) && el !== document.body && el.tagName !== 'SELECT') {
-        el.blur();
-      }
-    };
-    const onFocusIn = (e: FocusEvent) => {
-      const el = e.target;
-      if (el instanceof HTMLElement && !isEditableTarget(el) && el.tagName !== 'SELECT') {
-        setTimeout(blurIfNonEditable, 0);
-      }
-    };
-    const onSelectChange = (e: Event) => {
-      if (e.target instanceof HTMLSelectElement) e.target.blur();
-    };
-    const onPointerUp = () => setTimeout(blurIfNonEditable, 0);
+    window.addEventListener('focusin', onFocus, true);
+    window.addEventListener('pointerdown', onPointer, true);
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('keyup', onKeyUp, true);
-    document.addEventListener('focusin', onFocusIn);
-    document.addEventListener('pointerup', onPointerUp, true);
     document.addEventListener('change', onSelectChange, true);
+
     return () => {
+      document.removeEventListener('change', onSelectChange, true);
       clearArrowSeekState();
+      window.removeEventListener('focusin', onFocus, true);
+      window.removeEventListener('pointerdown', onPointer, true);
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
-      document.removeEventListener('focusin', onFocusIn);
-      document.removeEventListener('pointerup', onPointerUp, true);
-      document.removeEventListener('change', onSelectChange, true);
     };
   }, [mediaElRef, previewWrapRef, togglePlayRef, seekPlayhead, setMuted, setPlaybackRate]);
 }

@@ -9,8 +9,8 @@ import type { PipelineStage, ShaderDefinition, StageControl, StageParamValue } f
 
 const segmentStyle = (active: boolean): React.CSSProperties => ({
   flex: 1, padding: '4px 0', border: `1px solid ${C.line3}`, borderRadius: 3, cursor: 'pointer',
-  background: active ? C.blue : 'transparent', color: active ? '#fff' : '#888',
-  fontFamily: 'inherit', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5,
+  background: active ? C.line3 : 'transparent', color: active ? '#fff' : '#888',
+  fontFamily: 'inherit', fontSize: 11, letterSpacing: 0.5,
 });
 
 type SliderControl = Extract<StageControl, { kind: 'slider' }>;

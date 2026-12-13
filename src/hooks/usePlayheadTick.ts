@@ -7,6 +7,7 @@ import type { JumpCutGap } from './useJumpCuts';
 import { createSkipPlayer } from './skipPlayback';
 
 export interface PlayheadTickRefs {
+  exportingRef: React.MutableRefObject<boolean>;
   mediaElRef: React.MutableRefObject<HTMLMediaElement | null>;
   audioSourceRef: React.MutableRefObject<AudioSource | null>;
   musicPlayerRef: React.MutableRefObject<MusicPlayer | null>;
@@ -105,7 +106,7 @@ export function usePlayheadTick(
         }
       } else {
         skipper.reset();
-        if (!v.seeking && Math.abs(vTime - playheadRef.current) > 0.02) {
+        if (!refs.exportingRef.current && !v.seeking && Math.abs(vTime - playheadRef.current) > 0.02) {
           setPlayheadSecond(vTime);
         }
       }

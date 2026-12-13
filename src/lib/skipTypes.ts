@@ -1,8 +1,7 @@
 import type { CustomCut } from './fillerDetector';
 
 /**
- * Shared skip-type taxonomy: every skip region belongs to exactly one type,
- * each with its own timeline color and Editor section dot.
+ * Shared skip-type taxonomy: every skip region belongs to exactly one type.
  *
  * - silence: auto-detected transcript gaps (`start|end` keys)
  * - filler:  transcript filler/stutter cuts (`filler:` / `stutter:` keys)
@@ -12,11 +11,11 @@ import type { CustomCut } from './fillerDetector';
 
 export type SkipType = 'silence' | 'filler' | 'manual' | 'mouth';
 
-export const SKIP_TYPE_META: Record<SkipType, { hex: string; rgb: string; label: string }> = {
-  silence: { hex: '#ffb450', rgb: '255,180,80', label: 'Skip silence' },
-  filler: { hex: '#30d158', rgb: '48,209,88', label: 'Filler cut' },
-  manual: { hex: '#9678ff', rgb: '150,120,255', label: 'Manual skip' },
-  mouth: { hex: '#ff6e82', rgb: '255,110,130', label: 'Mouth sound' },
+export const SKIP_TYPE_META: Record<SkipType, { label: string }> = {
+  silence: { label: 'Skip silence' },
+  filler: { label: 'Filler cut' },
+  manual: { label: 'Manual skip' },
+  mouth: { label: 'Mouth sound' },
 };
 
 const CUSTOM_KEY_PREFIXES = ['custom:', 'filler:', 'stutter:', 'editorial:', 'mouth:'];

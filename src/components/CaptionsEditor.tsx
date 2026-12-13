@@ -78,12 +78,12 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
         matchIdx++;
         const isCurrent = matchIdx === currentMatchIndex;
         return (
-          <mark 
-            key={i} 
+          <mark
+            key={i}
             id={isCurrent ? 'current-search-match' : undefined}
-            style={{ 
-              background: isCurrent ? '#1f6feb' : '#1a3d6e', 
-              color: '#fff', 
+            style={{
+              background: isCurrent ? '#46484d' : '#33363a',
+              color: '#fff',
               borderRadius: 2,
               boxShadow: isCurrent ? '0 0 0 1px #fff' : 'none',
               zIndex: isCurrent ? 1 : 0,
@@ -118,10 +118,10 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
         // We need to scroll BOTH the highlight div and the textarea
         const rect = matchEl.getBoundingClientRect();
         const containerRect = highlightRef.current.getBoundingClientRect();
-        
+
         const relativeTop = rect.top - containerRect.top + highlightRef.current.scrollTop;
         const targetScroll = relativeTop - containerRect.height / 2;
-        
+
         highlightRef.current.scrollTo({ top: targetScroll, behavior: 'smooth' });
         textareaRef.current.scrollTo({ top: targetScroll, behavior: 'smooth' });
       }
@@ -169,22 +169,22 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
           )}
         </div>
         <div style={{ display: 'flex', gap: 2 }}>
-          <button 
+          <button
             onClick={() => navigateMatch(-1)}
             disabled={matchCount === 0}
-            style={{ 
-              background: '#222', border: '1px solid #333', color: '#ccc', 
+            style={{
+              background: '#222', border: '1px solid #333', color: '#ccc',
               padding: '4px 8px', borderRadius: 4, cursor: matchCount > 0 ? 'pointer' : 'default',
               opacity: matchCount > 0 ? 1 : 0.5
             }}
           >
             ↑
           </button>
-          <button 
+          <button
             onClick={() => navigateMatch(1)}
             disabled={matchCount === 0}
-            style={{ 
-              background: '#222', border: '1px solid #333', color: '#ccc', 
+            style={{
+              background: '#222', border: '1px solid #333', color: '#ccc',
               padding: '4px 8px', borderRadius: 4, cursor: matchCount > 0 ? 'pointer' : 'default',
               opacity: matchCount > 0 ? 1 : 0.5
             }}

@@ -67,7 +67,7 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
   return (
     <Section title="Export tests">
       {sources.length === 0 ? (
-        <div style={{ color: '#777', fontSize: 12, lineHeight: 1.5 }}>
+        <div style={{ color: 'var(--muted)', fontSize: 12, lineHeight: 1.5 }}>
           Export a clip first — tests run on finished videos.
         </div>
       ) : (
@@ -83,7 +83,7 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
                 <option key={`${s.exportId}/${s.name}`} value={s.name}>{s.name}</option>
               ))}
             </select>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#888', fontSize: 11 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
               @
               <input
                 type="number"
@@ -109,7 +109,7 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
               onClick={run}
               disabled={running || !sourceName}
               style={{
-                background: '#1f6feb22', border: '1px solid #1f6feb', color: '#fff',
+                background: '#35373a', border: '1px solid #46484d', color: '#fff',
                 borderRadius: 4, padding: '4px 12px', fontSize: 12, fontFamily: 'inherit',
                 cursor: running || !sourceName ? 'default' : 'pointer',
                 opacity: running || !sourceName ? 0.5 : 1,
@@ -119,18 +119,18 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
             </button>
           </div>
           {running && (
-            <div style={{ color: '#888', fontSize: 12 }}>
+            <div style={{ color: 'var(--muted)', fontSize: 12 }}>
               Cutting segment + encoding 4 variants + scoring… takes a few minutes.
             </div>
           )}
           {results && (
             <>
-              <div style={{ color: '#777', fontSize: 11 }}>
+              <div style={{ color: 'var(--muted)', fontSize: 11 }}>
                 {testedSource} · GB/hour = extrapolated file size for one hour · SSIM closer to 1 = cleaner
               </div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
-                  <tr style={{ color: '#666', textAlign: 'left', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+                  <tr style={{ color: 'var(--muted)', textAlign: 'left', fontSize: 10, letterSpacing: 0.8 }}>
                     <th style={{ padding: '4px 6px' }}>Profile</th>
                     <th style={{ padding: '4px 6px', textAlign: 'right' }}>Size</th>
                     <th style={{ padding: '4px 6px', textAlign: 'right' }}>GB/hr</th>
@@ -144,10 +144,10 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
                       title={r.detail}
                       style={{
                         borderTop: '1px solid #1f1f1f',
-                        background: best?.key === r.key ? '#22c55e11' : 'transparent',
+                        background: best?.key === r.key ? '#35373a' : 'transparent',
                       }}
                     >
-                      <td style={{ padding: '5px 6px', color: best?.key === r.key ? '#86efac' : '#ddd' }}>
+                      <td style={{ padding: '5px 6px', color: best?.key === r.key ? '#eeeeee' : '#ddd' }}>
                         {r.label}{best?.key === r.key ? ' ★' : ''}
                       </td>
                       <td style={{ padding: '5px 6px', textAlign: 'right', color: '#aaa', fontVariantNumeric: 'tabular-nums' }}>

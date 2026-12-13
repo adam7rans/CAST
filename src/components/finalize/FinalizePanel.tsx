@@ -97,7 +97,7 @@ export function FinalizePanel({ projectId, onSeek }: Props) {
       onDisconnect={() => perform('disconnect', async () => { await disconnectYoutube(); setYoutube(await getYoutubeStatus()); })}
       onUpload={() => perform('upload', async () => { setUpload(await startYoutubeUpload(projectId)); })} />
     {error && <div role="alert" style={{ color: '#ff9b9b', fontSize: 12, padding: 8 }}>{error}</div>}
-    {message && <div style={{ color: '#85d8a0', fontSize: 12, padding: 8 }}>{message}</div>}
+    {message && <div style={{ color: '#eeeeee', fontSize: 12, padding: 8 }}>{message}</div>}
     {versions && <ChapterPickerModal initial={versions} currentVersion={currentVersion} onClose={() => setVersions(null)} onSeek={onSeek} busy={busy === 'choose'}
       onContinue={(version: ChapterVersion, chapters: Chapter[]) => perform('choose', async () => {
         const result = await chooseChapterVersion(projectId, version, chapters);

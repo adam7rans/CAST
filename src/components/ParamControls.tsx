@@ -208,7 +208,7 @@ export const VideoDitherSection: React.FC<{ value: VideoShaderParams; onChange: 
           onClick={() => set({ ditherGradient: false })}
           style={{
             flex: 1, padding: '4px 0', border: '1px solid #333', borderRadius: 3,
-            background: !value.ditherGradient ? '#1f6feb' : 'transparent',
+            background: !value.ditherGradient ? '#46484d' : 'transparent',
             color: !value.ditherGradient ? '#fff' : '#888',
             cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5,
           }}
@@ -219,7 +219,7 @@ export const VideoDitherSection: React.FC<{ value: VideoShaderParams; onChange: 
           onClick={() => set({ ditherGradient: true })}
           style={{
             flex: 1, padding: '4px 0', border: '1px solid #333', borderRadius: 3,
-            background: value.ditherGradient ? '#1f6feb' : 'transparent',
+            background: value.ditherGradient ? '#46484d' : 'transparent',
             color: value.ditherGradient ? '#fff' : '#888',
             cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5,
           }}

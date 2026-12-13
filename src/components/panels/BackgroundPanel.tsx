@@ -32,32 +32,8 @@ export const BackgroundPanel: React.FC<Props> = ({
   <>
     {!bgLayerOn && (
       <Section title="Off state">
-        <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
-          <button
-            onClick={() => setBgOffMode('grid')}
-            style={{
-              flex: 1, padding: '4px 0', border: '1px solid #333', borderRadius: 3,
-              background: bgOffMode === 'grid' ? '#1f6feb' : 'transparent',
-              color: bgOffMode === 'grid' ? '#fff' : '#888',
-              cursor: 'pointer', fontFamily: 'inherit', fontSize: 11,
-              textTransform: 'uppercase', letterSpacing: 0.5,
-            }}
-          >
-            Transparency
-          </button>
-          <button
-            onClick={() => setBgOffMode('color')}
-            style={{
-              flex: 1, padding: '4px 0', border: '1px solid #333', borderRadius: 3,
-              background: bgOffMode === 'color' ? '#1f6feb' : 'transparent',
-              color: bgOffMode === 'color' ? '#fff' : '#888',
-              cursor: 'pointer', fontFamily: 'inherit', fontSize: 11,
-              textTransform: 'uppercase', letterSpacing: 0.5,
-            }}
-          >
-            Solid Color
-          </button>
-        </div>
+        <TabBar<'grid'|'color'> tabs={[{value:'grid',label:'Transparency'},{value:'color',label:'Solid color'}]}
+          value={bgOffMode} onChange={setBgOffMode} />
         {bgOffMode === 'color' && (
           <ColorInput label="color" value={bgOffColor} onChange={setBgOffColor} />
         )}
@@ -85,9 +61,19 @@ export const BackgroundPanel: React.FC<Props> = ({
       <StageListEditor
         stages={backgroundStages(bg, bgDither)}
         setStages={(next) => setBg((cur) => ({ ...cur, pipeline: next }))}
-        sourceLabel="Source · noise"
+        sourceLabel={bg.noiseOff ? 'Source · flat color' : 'Source · noise'}
         playheadSecond={playheadSecond}
-        sourceControls={<BackgroundControls value={bg} onChange={setBg} onReset={() => setBg((cur) => ({ ...cur, ...DEFAULT_BACKGROUND }))} />}
+        sourceEnabled={!bg.noiseOff}
+        onToggleSource={() => setBg((cur) => ({ ...cur, noiseOff: !cur.noiseOff }))}
+        sourceControls={bg.noiseOff ? (
+          <Section title="Flat color" help="Effects still apply to this color. Disable the effects for a plain background.">
+            <ColorInput
+              label="color"
+              value={bg.solidColor ?? DEFAULT_SOLID_COLOR}
+              onChange={(c) => setBg((cur) => ({ ...cur, solidColor: c }))}
+            />
+          </Section>
+        ) : <BackgroundControls value={bg} onChange={setBg} onReset={() => setBg((cur) => ({ ...cur, ...DEFAULT_BACKGROUND }))} />}
       />
     )}
   </>

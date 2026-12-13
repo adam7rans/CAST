@@ -1,49 +1,7 @@
 import React from 'react';
 import { SKIP_TYPE_META, skipTypeOfGap, type SkipType } from '../../lib/skipTypes';
-import { subtypeColor } from '../../lib/skipSubtypes';
 import { clamp, fmt, type DragKind } from './timelineUtils';
-import { removedSeconds, type CutRow } from '../../lib/cutRows';
-
-/** One line under the timeline: how many cuts, how much they remove, and a link to the full list. */
-export const CutsSummary: React.FC<{
-  cuts: CutRow[];
-  scopeName: string | null;
-  onShowAll?: () => void;
-}> = ({ cuts, scopeName, onShowAll }) => {
-  if (cuts.length === 0) return null;
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 8, fontSize: 10, color: '#888',
-      background: '#111', border: '1px solid #242424', borderRadius: 4, padding: '4px 8px',
-    }}>
-      <span>
-        {cuts.length} cut{cuts.length !== 1 ? 's' : ''} in {scopeName ?? 'project'}
-        {' · '}<span style={{ color: '#eb6f1f' }}>−{fmt(removedSeconds(cuts))}</span>
-      </span>
-      {onShowAll && (
-        <button
-          onClick={onShowAll}
-          title="Open the full list of cuts in the Editor panel"
-          style={{ background: 'none', border: 'none', color: '#5ac8fa', cursor: 'pointer', fontSize: 10, padding: 0, fontFamily: 'inherit' }}
-        >
-          View all ›
-        </button>
-      )}
-    </div>
-  );
-};
-
 interface SkipGap { startMs: number; endMs: number; key: string; kind?: 'silence' | 'custom'; label?: string }
-
-/** Bar color: the sub-type's (um, like, cough…) where there is one, else the type's. */
-function gapBaseColor(g: SkipGap): string {
-  return subtypeColor(g)?.rgb ?? SKIP_TYPE_META[skipTypeOfGap(g)].rgb;
-}
-
-/** Edge handles keep the type's color (filler green, mouth pink…). */
-function gapTypeColor(g: SkipGap): string {
-  return SKIP_TYPE_META[skipTypeOfGap(g)].rgb;
-}
 
 function gapType(g: SkipGap): SkipType {
   return skipTypeOfGap(g);
@@ -86,12 +44,12 @@ export const SkipGapOverlay: React.FC<Props> = ({
       const isDraggingThis = !!dragKind && typeof dragKind === 'object'
         && (dragKind.kind === 'gap-start' || dragKind.kind === 'gap-end')
         && dragKind.key === g.key;
-      const baseCol = gapBaseColor(g);
-      const stripeColor = isDisabled ? '140,140,140' : isOverridden ? '120,200,255' : baseCol;
+      const baseCol = '180,183,187';
+      const stripeColor = isDisabled ? '140,140,140' : isOverridden ? '250,250,250' : baseCol;
       const baseAlpha = isDisabled ? 0.18 : (isHover || isDraggingThis || isSelected) ? 0.5 : 0.28;
       const handleColor = isDisabled
         ? 'rgba(140,140,140,0.6)'
-        : isOverridden ? 'rgba(120,200,255,0.95)' : `rgba(${gapTypeColor(g)},0.9)`;
+        : isOverridden ? 'rgba(250,250,250,0.95)' : `rgba(228,230,232,0.9)`;
       const isCustom = g.kind === 'custom';
       const meta = SKIP_TYPE_META[gapType(g)];
       const typeLabel = isCustom && g.label && gapType(g) !== 'manual' ? `${meta.label} (${g.label})` : meta.label;
@@ -187,8 +145,8 @@ export const SkipGapOverlay: React.FC<Props> = ({
       const r = clamp(secToPct(endSec), 0, 100);
       if (r <= l) return null;
       const isOverridden = !!skipGapOverrides[g.key];
-      const baseCol = gapBaseColor(g);
-      const stripeColor = isOverridden ? '120,200,255' : baseCol;
+      const baseCol = '180,183,187';
+      const stripeColor = isOverridden ? '250,250,250' : baseCol;
       return (
         <div
           key={`eff-${g.key}`}
@@ -198,7 +156,7 @@ export const SkipGapOverlay: React.FC<Props> = ({
             left: `${l}%`,
             width: `${r - l}%`,
             top: '35%', bottom: '35%',
-            background: `rgba(${stripeColor},0.55)`,
+            background: `repeating-linear-gradient(120deg,rgba(${stripeColor},0.85) 0 2px,#1119 2px 5px)`,
             borderRadius: 2,
             pointerEvents: 'none',
             zIndex: 4,

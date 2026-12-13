@@ -88,7 +88,7 @@ export const CaptionLinesView: React.FC<Props> = (p) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div style={{ fontSize: 11, color: '#777' }}>{lines.length.toLocaleString()} caption lines · click a line to jump to it</div>
+      <div style={{ fontSize: 11, color: 'var(--muted)' }}>{lines.length.toLocaleString()} caption lines</div>
       <div
         ref={listRef}
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
@@ -116,15 +116,15 @@ const LineRow = memo(function LineRow({ line, top, active, cuts, onSeekMs }: {
       style={{
         position: 'absolute', top, left: 0, right: 0, height: ROW_H, boxSizing: 'border-box', overflow: 'hidden',
         display: 'grid', gridTemplateColumns: '58px 1fr', gap: 8, padding: '5px 8px', cursor: 'pointer',
-        borderBottom: '1px solid #1c1c1c', background: active ? '#1b2a44' : 'transparent', fontSize: 12, lineHeight: 1.5,
+        borderBottom: '1px solid #1c1c1c', background: active ? '#35373a' : 'transparent', fontSize: 12, lineHeight: 1.5,
       }}
     >
-      <span style={{ color: active ? '#9bc1ff' : '#666', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{fmt(line.start / 1000)}</span>
+      <span style={{ color: active ? '#eeeeee' : '#666', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{fmt(line.start / 1000)}</span>
       <span style={{ color: active ? '#fff' : '#cfcfcf', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {line.words.length === 0 ? line.text : line.words.map((w, j) => {
           const cut = inCut(w.start, w.end, cuts);
           return (
-            <span key={j} style={cut ? { color: '#ff6b61', textDecoration: 'line-through', textDecorationColor: '#ff453a', textDecorationThickness: 2 } : undefined}>
+            <span key={j} style={cut ? { color: 'var(--muted)', textDecoration: 'line-through', textDecorationColor: 'var(--muted)', textDecorationThickness: 2 } : undefined}>
               {j > 0 ? ' ' : ''}{w.text}
             </span>
           );

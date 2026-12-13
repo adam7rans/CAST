@@ -87,12 +87,12 @@ export const MetalCameraPanel: React.FC = () => {
         color: 'var(--muted-foreground, #999)', padding: '2px 0 6px',
         borderBottom: '1px solid #1f1f1f', marginBottom: 4,
       }}>
-        <span style={{ color: '#4ade80' }}>●</span>
+        <span style={{ color: '#eeeeee' }}>●</span>
         <span>OBS live</span>
         <span style={{
           marginLeft: 'auto', padding: '1px 7px', borderRadius: 4,
-          background: virtualCamActive ? '#14532d' : '#27272a',
-          color: virtualCamActive ? '#4ade80' : '#a1a1aa',
+          background: virtualCamActive ? '#44464a' : '#27272a',
+          color: virtualCamActive ? '#eeeeee' : '#a1a1aa',
           cursor: 'pointer', border: 'none', fontFamily: 'inherit', fontSize: 10.5,
         }}
           onClick={() => (virtualCamActive ? stopVirtualCam() : startVirtualCam())}

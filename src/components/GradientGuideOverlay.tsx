@@ -110,9 +110,9 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
           top: 12,
           padding: '4px 8px',
           borderRadius: 999,
-          background: 'rgba(5, 8, 14, 0.7)',
-          border: '1px solid rgba(109, 168, 255, 0.35)',
-          color: '#9ec5ff',
+          background: 'rgba(16, 17, 18, 0.7)',
+          border: '1px solid rgba(210, 210, 210, 0.35)',
+          color: '#eee',
           fontSize: 10,
           letterSpacing: 0.8,
           textTransform: 'uppercase',
@@ -133,7 +133,7 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
             y1={startY}
             x2={endX}
             y2={endY}
-            stroke="rgba(164, 205, 255, 0.9)"
+            stroke="rgba(238, 238, 238, 0.9)"
             strokeWidth="1.5"
             strokeDasharray="6 5"
           />
@@ -162,7 +162,7 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
                   x={px}
                   y={py - 14}
                   textAnchor="middle"
-                  fill="#d3e7ff"
+                  fill="#eee"
                   fontSize="10"
                   style={{ pointerEvents: 'none' }}
                 >
@@ -183,7 +183,7 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
             y1={centerY}
             x2={centerX + radialPixelsPerUnit}
             y2={centerY}
-            stroke="rgba(164, 205, 255, 0.75)"
+            stroke="rgba(238, 238, 238, 0.75)"
             strokeWidth="1.5"
             strokeDasharray="6 5"
           />
@@ -197,7 +197,7 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
                   cy={centerY}
                   r={radius}
                   fill="none"
-                  stroke={index === value.gradientStops.length - 1 ? 'rgba(164, 205, 255, 0.9)' : 'rgba(164, 205, 255, 0.4)'}
+                  stroke={index === value.gradientStops.length - 1 ? 'rgba(238, 238, 238, 0.9)' : 'rgba(238, 238, 238, 0.4)'}
                   strokeWidth={1.5}
                   strokeDasharray={index === value.gradientStops.length - 1 ? '6 5' : '3 5'}
                 />
@@ -220,7 +220,7 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
                   x={centerX + radius}
                   y={centerY - 14}
                   textAnchor="middle"
-                  fill="#d3e7ff"
+                  fill="#eee"
                   fontSize="10"
                   style={{ pointerEvents: 'none' }}
                 >
@@ -246,8 +246,8 @@ export const GradientGuideOverlay: React.FC<Props> = ({ frame, value, onChange }
           height: 20,
           borderRadius: 999,
           border: '2px solid #fff',
-          background: 'rgba(31, 111, 235, 0.85)',
-          boxShadow: '0 0 0 3px rgba(31,111,235,0.25)',
+          background: 'rgba(200, 202, 206, 0.85)',
+          boxShadow: '0 0 0 3px rgba(200,202,206,0.25)',
           cursor: 'move',
           pointerEvents: 'auto',
         }}

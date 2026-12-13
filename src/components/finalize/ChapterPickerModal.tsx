@@ -28,7 +28,7 @@ export function ChapterPickerModal({ initial, currentVersion, onClose, onContinu
       </header>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10, padding: 12 }}>
         {names.map(version => <section key={version} style={{ minWidth: 0, border: selected === version ? '1px solid #74aeef' : '1px solid #31343a', borderRadius: 7,
-          display: 'flex', flexDirection: 'column', background: selected === version ? '#15202b' : '#17191d' }}>
+          display: 'flex', flexDirection: 'column', background: selected === version ? '#35373a' : '#17191d' }}>
           <div style={{ position: 'sticky', top: 0, zIndex: 1, background: '#1d2025', padding: 10, borderBottom: '1px solid #333' }}>
             <strong style={{ textTransform: 'capitalize' }}>{version} ({versions[version].length}){currentVersion === version ? ' · Saved chapters' : ' · Alternative'}</strong>
             <button onClick={() => setSelected(version)} style={{ ...button, float: 'right', padding: '4px 7px' }}>

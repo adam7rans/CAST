@@ -20,13 +20,7 @@ import { FinalizePanel } from '../finalize/FinalizePanel';
 export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
   const [exportSubTab, setExportSubTab] = useState<ExportSubTab>('export');
   return (
-  <div className="cast-scroll" style={{ overflowY: 'auto', padding: 10, flex: '1 1 0', minHeight: 0, scrollbarWidth: 'thin', scrollbarColor: '#2e2e2e transparent' }}>
-    <style>{`
-      .cast-scroll::-webkit-scrollbar { width: 8px; }
-      .cast-scroll::-webkit-scrollbar-track { background: transparent; }
-      .cast-scroll::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 4px; }
-      .cast-scroll::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
-    `}</style>
+  <div className="cast-scroll" key={p.mainTab}>
     {p.mainTab === 'background' && (
       <BackgroundPanel
         bg={p.bg}
@@ -108,8 +102,8 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
             onDeleteAsset={p.onDeleteMusicAsset}
             onAutoArrangeSelected={p.onAutoArrangeSelectedMusic}
             arrangedClipCount={p.musicTimelineClips.length}
-            showAudioTracks={p.showAudioTracks}
-            onToggleShowAudioTracks={p.setShowAudioTracks}
+
+
             onClearTimeline={p.onClearMusicTimeline}
             selectedMusicClip={p.selectedMusicClip}
             selectedMusicClipName={p.selectedMusicClipName}
@@ -137,8 +131,6 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
             limiter={p.limiter}
             onLimiterChange={p.setLimiter}
             limiterReductionRef={p.limiterReductionRef}
-            outroVolume={p.outroVolume}
-            onOutroVolumeChange={p.setOutroVolume}
             showFileSection={false}
           />
         )}
@@ -146,62 +138,14 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
     )}
 
     {p.mainTab === 'editor' && (
-      <EditorPanel
-        editorSubTab={p.editorSubTab}
-        setEditorSubTab={p.setEditorSubTab}
-        editorMode={p.editorMode}
-        setEditorMode={p.setEditorMode}
-        clipCount={p.clipCount}
-        fullChunkCount={p.fullChunkCount}
-        fullChunkSpanSec={p.fullChunkSpanSec}
-        mediaDuration={p.mediaDuration}
-        transcript={p.transcript}
-        hasMedia={!!(p.videoInfo || p.audioInfo)}
-        playheadSecond={p.playheadSecond}
-        jumpCutsEnabled={p.jumpCutsEnabled}
-        setJumpCutsEnabled={p.setJumpCutsEnabled}
-        jumpCutGapMs={p.jumpCutGapMs}
-        setJumpCutGapMs={p.setJumpCutGapMs}
-        jumpCutPaddingMs={p.jumpCutPaddingMs}
-        setJumpCutPaddingMs={p.setJumpCutPaddingMs}
-        customCuts={p.customCuts}
-        customCutPaddingMs={p.customCutPaddingMs}
-        setCustomCutPaddingMs={p.setCustomCutPaddingMs}
-        showSilenceGaps={p.showSilenceGaps}
-        setShowSilenceGaps={p.setShowSilenceGaps}
-        showFillerCuts={p.showFillerCuts}
-        setShowFillerCuts={p.setShowFillerCuts}
-        showManualCuts={p.showManualCuts}
-        setShowManualCuts={p.setShowManualCuts}
-        showMouthCuts={p.showMouthCuts}
-        setShowMouthCuts={p.setShowMouthCuts}
-        mouthDetectClasses={p.mouthDetectClasses}
-        setMouthDetectClasses={p.setMouthDetectClasses}
-        fillerCategories={p.fillerCategories}
-        setFillerCategories={p.setFillerCategories}
-        onDetectFillers={p.onDetectFillers}
-        onAddCustomCuts={p.onAddCustomCuts}
-        onClearCustomCuts={p.onClearCustomCuts}
-        mouthDetecting={p.mouthDetecting}
-        mouthDetectError={p.mouthDetectError}
-        onDetectMouthSounds={p.onDetectMouthSounds}
-        onClearMouthCuts={p.onClearMouthCuts}
-        pendingCustomCutStartMs={p.pendingCustomCutStartMs}
-        onStartCustomCut={p.onStartCustomCut}
-        onFinishCustomCut={p.onFinishCustomCut}
-        onCancelPendingCustomCut={p.onCancelPendingCustomCut}
-        selectedGap={p.selectedGap}
-        selectedGapDisabled={p.selectedGapDisabled}
-        selectedGapHasOverride={p.selectedGapHasOverride}
-        onAdjustSelectedGap={p.onAdjustSelectedGap}
-        onToggleSelectedGapDisabled={p.onToggleSelectedGapDisabled}
-        onResetSelectedGap={p.onResetSelectedGap}
-        onRemoveSelectedCustomCut={p.onRemoveSelectedCustomCut}
-      />
+      <EditorPanel {...p} hasMedia={!!(p.videoInfo || p.audioInfo)} />
     )}
 
     {p.mainTab === 'editor' && p.editorSubTab === 'cuts' && (
       <CutsListPanel
+        key={p.activeProjectId}
+        clipName={p.selectedClipName} range={p.activeExportParams}
+        overrides={p.cutOverrides} onReset={p.onResetGaps}
         gaps={p.cutGaps}
         disabled={p.cutGapDisabled}
         mediaDuration={p.mediaDuration}
@@ -218,7 +162,7 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
       <>
         <TabBar<ExportSubTab>
           tabs={[
-            { value: 'export', label: 'Export' },
+            { value: 'export', label: 'Output' },
             { value: 'presets', label: 'Presets' },
             { value: 'tests', label: 'Tests' },
             { value: 'finalize', label: 'Finalize' },
@@ -227,16 +171,7 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
           onChange={setExportSubTab}
           variant="sub"
         />
-        {exportSubTab === 'export' && (
-          <ExportPanel
-            params={p.activeExportParams}
-            onChange={p.setActiveExportParams}
-            onExport={p.exportComposition}
-            lockedDuration={p.videoInfo?.duration ?? p.audioInfo?.duration}
-            layerSummary={p.exportLayerSummary}
-            clipName={p.selectedClipName}
-          />
-        )}
+        {exportSubTab === 'export' && <ExportPanel {...p} />}
         {exportSubTab === 'presets' && (
           <ImportPresetPanel
             projects={p.projects}

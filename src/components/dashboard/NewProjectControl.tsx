@@ -43,7 +43,7 @@ export const NewProjectControl: React.FC<{ onCreate: (name: string) => Promise<v
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}
         placeholder="Project name"
         style={{
-          height: 30, width: 200, padding: '0 10px', borderRadius: 6, border: `1px solid ${C.blue}`,
+          height: 30, width: 200, padding: '0 10px', borderRadius: 6, border: `1px solid ${C.focus}`,
           background: C.field, color: C.text, font: 'inherit', fontSize: 12, outline: 'none',
         }}
       />

@@ -1,4 +1,6 @@
-import { guideRectInVideoFrame } from '../lib/layoutUtils';
+import { GUIDES } from '../lib/constants';
+import type { ExportParams } from '../lib/types';
+import { guideRectInVideoFrame, resolveExportRange } from '../lib/layoutUtils';
 import { sourceToOutputTime } from '../lib/timeMapping';
 import type {
   ExportGap,
@@ -150,4 +152,14 @@ export function buildExportTiming(
       return { src: range.end, inOutro: false };
     },
   };
+}
+
+export function planExport(params: ExportParams, duration: number | null, crop: string | null,
+  cutsEnabled: boolean, gaps: JumpCutGap[]) {
+  const range = resolveExportRange(params, duration);
+  const guide = GUIDES.find(g => g.key === crop) ?? null;
+  const width = guide?.w ?? Math.max(1, Math.floor(params.width));
+  const height = guide?.h ?? Math.max(1, Math.floor(params.height));
+  const timing = buildExportTiming(range, params.fps, cutsEnabled, gaps);
+  return { range, guide, width, height, timing };
 }

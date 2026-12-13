@@ -93,16 +93,14 @@ export const MusicControls: React.FC<{
   onLimiterChange: (v: LimiterParams) => void;
   /** Live limiter gain reduction (dB, ≤ 0) for the meter. */
   limiterReductionRef: React.MutableRefObject<number>;
-  outroVolume: number;
-  onOutroVolumeChange: (v: number) => void;
   showFileSection?: boolean;
-}> = ({ value, onChange, hasMusic, musicName, onPickFile, onClear, duckGainRef, speechRmsRef, videoVolume, onVideoVolumeChange, videoMuted, onVideoMutedChange, limiter, onLimiterChange, limiterReductionRef, outroVolume, onOutroVolumeChange, showFileSection = true }) => {
+}> = ({ value, onChange, hasMusic, musicName, onPickFile, onClear, duckGainRef, speechRmsRef, videoVolume, onVideoVolumeChange, videoMuted, onVideoMutedChange, limiter, onLimiterChange, limiterReductionRef, showFileSection = true }) => {
   const set = (patch: Partial<MusicParams>) => onChange({ ...value, ...patch });
   const setSc = (patch: Partial<MusicParams['sidechain']>) =>
     onChange({ ...value, sidechain: { ...value.sidechain, ...patch } });
   const setLim = (patch: Partial<LimiterParams>) =>
     onLimiterChange({ ...limiter, ...patch });
-  const [fxTab, setFxTab] = useState<FxSubTab>('sidechain');
+  const [fxTab, setFxTab] = useState<FxSubTab>(hasMusic ? 'sidechain' : 'limiter');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Re-render at ~30fps so the live meters update.
@@ -150,7 +148,7 @@ export const MusicControls: React.FC<{
         ) : (
           <button
             onClick={() => fileInputRef.current?.click()}
-            style={{ width: '100%', background: '#1f6feb', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+            style={{ width: '100%', background: '#46484d', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
           >
             Upload music…
           </button>
@@ -159,25 +157,25 @@ export const MusicControls: React.FC<{
       )}
 
       <Section title="Mixer">
-        <div style={{ color: '#888', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>Video</div>
+        <div style={{ color: 'var(--muted)', fontSize: 11, letterSpacing: 1 }}>Video</div>
         <VolumeRow
           volume={videoVolume}
           muted={videoMuted}
           onVolumeChange={onVideoVolumeChange}
           onMutedChange={onVideoMutedChange}
         />
-        <div style={{ color: '#888', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginTop: 6 }}>Music</div>
+        {hasMusic && <>
+        <div style={{ color: 'var(--muted)', fontSize: 11, letterSpacing: 1, marginTop: 6 }}>Music</div>
         <VolumeRow
           volume={value.volume}
           muted={value.muted}
           onVolumeChange={(volume) => set({ volume })}
           onMutedChange={(muted) => set({ muted })}
         />
-        <div style={{ color: '#888', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginTop: 6 }}>Outro</div>
-        <Slider label="volume" value={outroVolume} min={0} max={1} step={0.05} onChange={onOutroVolumeChange} />
+        </>}
       </Section>
 
-      <TabBar<FxSubTab>
+      {hasMusic && <TabBar<FxSubTab>
         tabs={[
           { value: 'sidechain', label: 'Sidechain' },
           { value: 'limiter',   label: 'Limiter' },
@@ -185,9 +183,9 @@ export const MusicControls: React.FC<{
         value={fxTab}
         onChange={setFxTab}
         variant="sub"
-      />
+      />}
 
-      {fxTab === 'sidechain' && (
+      {hasMusic && fxTab === 'sidechain' && (
         <Section title="Sidechain (speech ducks music)">
           <Toggle label="enabled" value={value.sidechain.enabled} onChange={(enabled) => setSc({ enabled })} />
           <Slider
@@ -222,7 +220,7 @@ export const MusicControls: React.FC<{
         </Section>
       )}
 
-      {fxTab === 'limiter' && (
+      {(!hasMusic || fxTab === 'limiter') && (
         <Section title="Limiter (boosts video/voice)">
           <Toggle label="enabled" value={limiter.enabled} onChange={(enabled) => setLim({ enabled })} />
           <Slider

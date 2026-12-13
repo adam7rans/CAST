@@ -7,11 +7,11 @@ export const BandMeter: React.FC<{ label: string; value: number }> = ({ label, v
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-      <span style={{ width: 36, color: '#888', fontSize: 11 }}>{label}</span>
+      <span style={{ width: 36, color: 'var(--muted)', fontSize: 11 }}>{label}</span>
       <div style={{ flex: 1, height: 8, background: '#1a1a1a', borderRadius: 2, overflow: 'hidden' }}>
-        <div style={{ width: `${pct.toFixed(1)}%`, height: '100%', background: '#1f6feb', transition: 'width 60ms linear' }} />
+        <div style={{ width: `${pct.toFixed(1)}%`, height: '100%', background: '#46484d', transition: 'width 60ms linear' }} />
       </div>
-      <span style={{ width: 36, color: '#666', fontSize: 10, textAlign: 'right' }}>{value.toFixed(2)}</span>
+      <span style={{ width: 36, color: 'var(--muted)', fontSize: 10, textAlign: 'right' }}>{value.toFixed(2)}</span>
     </div>
   );
 };

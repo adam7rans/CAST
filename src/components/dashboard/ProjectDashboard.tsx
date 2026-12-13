@@ -70,7 +70,6 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
   };
 
   const projects = data?.projects ?? [];
-  const activeName = projects.find((p) => p.id === control.activeProjectId)?.name;
   const disk = data?.disk;
   const lowDisk = !!disk && disk.freeBytes !== null && disk.freeBytes < disk.reserveBytes;
   const tileProps = (p: ProjectSummary) => ({ project: p, active: p.id === control.activeProjectId, onOpen: open, onDelete: setPendingDelete });
@@ -79,26 +78,19 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
     <div className="cdash-root" aria-busy={!!opening}>
       <style>{DASHBOARD_CSS}</style>
       <header style={{
-        display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '14px 28px',
-        borderBottom: `1px solid ${C.line}`, background: C.bar,
+        display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '9px 16px', minHeight: 49,
+        borderBottom: `1px solid ${C.line}`, background: C.bg,
       }}>
-        {canClose && (
-          <button type="button" className="cdash-btn" onClick={control.close} title="Back to the open project (Esc)">
-            <Icon name="chevR" size={13} style={{ transform: 'rotate(180deg)' }} />
-            {activeName ? `Back to ${activeName}` : 'Back'}
-          </button>
-        )}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginRight: 'auto' }}>
-          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: 0.2 }}>Projects</h1>
+          <h1 className="title" tabIndex={-1}>Projects</h1>
           {data && <span style={{ fontSize: 12, color: C.faint }}>{projects.length}</span>}
         </div>
-        {notice && <span role="status" style={{ fontSize: 12, color: C.green }}>{notice}</span>}
-        {disk && disk.freeBytes !== null && (
+        {notice && <span role="status" style={{ fontSize: 12, color: C.dim }}>{notice}</span>}
+        {disk && disk.freeBytes !== null && (lowDisk || view === 'list') && (
           <span
             title={lowDisk ? `Imports and processing need at least ${formatBytes(disk.reserveBytes)} free. Delete a project or free up space.` : 'Free space on this disk'}
-            style={{ fontSize: 12, color: lowDisk ? C.orange : C.faint, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            style={{ fontSize: 12, color: lowDisk ? C.red : C.faint, display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: lowDisk ? C.orange : C.green }} />
             {formatBytes(disk.freeBytes)} free{lowDisk ? ' (low)' : ''}
           </span>
         )}
@@ -107,6 +99,9 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
           <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')} title="List view"><Icon name="list" size={15} /></button>
         </div>
         <NewProjectControl onCreate={control.createProject} />
+        {canClose && <button className="action quiet" title="Close projects (Esc)" aria-label="Close projects" onClick={control.close}>
+          <Icon name="close" size={17} />
+        </button>}
       </header>
 
       <div className="cdash-scroll">

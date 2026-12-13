@@ -19,8 +19,8 @@ export const MusicLibraryControls: React.FC<{
   onDeleteAsset: (assetId: string) => void;
   onAutoArrangeSelected: () => void;
   arrangedClipCount: number;
-  showAudioTracks: boolean;
-  onToggleShowAudioTracks: (value: boolean) => void;
+
+
   onClearTimeline: () => void;
   selectedMusicClip: MusicTimelineClip | null;
   selectedMusicClipName: string | null;
@@ -35,8 +35,8 @@ export const MusicLibraryControls: React.FC<{
   onDeleteAsset,
   onAutoArrangeSelected,
   arrangedClipCount,
-  showAudioTracks,
-  onToggleShowAudioTracks,
+
+
   onClearTimeline,
   selectedMusicClip,
   selectedMusicClipName,
@@ -68,11 +68,11 @@ export const MusicLibraryControls: React.FC<{
         />
         <button
           onClick={() => fileInputRef.current?.click()}
-          style={{ width: '100%', background: '#1f6feb', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+          style={{ width: '100%', background: '#46484d', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
         >
           Upload music files…
         </button>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', color: '#888', fontSize: 12 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', color: 'var(--muted)', fontSize: 12 }}>
           <span>{assets.length} file{assets.length === 1 ? '' : 's'}</span>
           <span>{selectedCount} selected</span>
           {selectedCount > 0 && <span>{fmt(selectedDuration)}</span>}
@@ -88,7 +88,7 @@ export const MusicLibraryControls: React.FC<{
             <button
               onClick={onAutoArrangeSelected}
               disabled={selectedCount === 0}
-              style={{ background: selectedCount === 0 ? '#1a1a1a' : '#1f6feb22', color: selectedCount === 0 ? '#666' : '#fff', border: `1px solid ${selectedCount === 0 ? '#2a2a2a' : '#1f6feb'}`, padding: '6px 10px', borderRadius: 3, cursor: selectedCount === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
+              style={{ background: selectedCount === 0 ? '#1a1a1a' : '#35373a', color: selectedCount === 0 ? '#666' : '#fff', border: `1px solid ${selectedCount === 0 ? '#2a2a2a' : '#46484d'}`, padding: '6px 10px', borderRadius: 3, cursor: selectedCount === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
             >
               Auto arrange selected
             </button>
@@ -109,7 +109,7 @@ export const MusicLibraryControls: React.FC<{
                     padding: '6px 8px',
                     border: '1px solid #262626',
                     borderRadius: 4,
-                    background: selected ? '#1f6feb18' : '#111',
+                    background: selected ? '#35373a' : '#111',
                   }}
                 >
                   <input
@@ -124,7 +124,7 @@ export const MusicLibraryControls: React.FC<{
                     <div style={{ color: '#ddd', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {asset.originalName}
                     </div>
-                    <div style={{ color: '#777', fontSize: 11 }}>{fmt(durations[asset.id])}</div>
+                    <div style={{ color: 'var(--muted)', fontSize: 11 }}>{fmt(durations[asset.id])}</div>
                   </div>
                   <button
                     onClick={() => onSelectedAssetIdsChange(selected ? selectedAssetIds.filter((id) => id !== asset.id) : [...selectedAssetIds, asset.id])}
@@ -146,8 +146,8 @@ export const MusicLibraryControls: React.FC<{
       </Section>
 
       <Section title="Timeline">
-        <Toggle label="show audio tracks" value={showAudioTracks} onChange={onToggleShowAudioTracks} />
-        <div style={{ color: '#888', fontSize: 12 }}>
+
+        <div style={{ color: 'var(--muted)', fontSize: 12 }}>
           {arrangedClipCount} arranged clip{arrangedClipCount === 1 ? '' : 's'}
         </div>
         {arrangedClipCount > 0 && (
@@ -208,7 +208,7 @@ export const MusicLibraryControls: React.FC<{
             />
           </>
         ) : (
-          <div style={{ color: '#777', fontSize: 12 }}>
+          <div style={{ color: 'var(--muted)', fontSize: 12 }}>
             Select an arranged music clip on the timeline to edit its fades and track.
           </div>
         )}

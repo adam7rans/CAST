@@ -1,41 +1,23 @@
-/* Shared design tokens for the redesigned control system (Direction D handoff).
-   Near-black surfaces, Source Code Pro, filled sliders + pill toggles. These
-   are the exact hex/spacing values from the handoff README "Design Tokens". */
-
+/* Interface palette. Media, caption, and shader colors are project data. */
 export const C = {
-  bg: '#0c0c0c', // panel base
-  bar: '#0a0a0a', // bars / header strips
-  raise: '#111', // slight raise
-  field: '#161616', // inputs, selects, raised chips
-  chip: '#1a1a1a', // inactive chips/buttons
-  line: '#1f1f1f', // hairline dividers
-  line2: '#2a2a2a', // control borders
-  line3: '#333', // stronger dividers
-  text: '#e6e6e6',
-  dim: '#9a9a9a',
-  faint: '#6b6b6b',
-  fainter: '#555',
-  blue: '#1f6feb',
-  blueDim: '#9bc1ff',
-  green: '#22c55e',
-  orange: '#eb6f1f',
-  red: '#ff453a',
-  purple: '#8b5cf6',
-  yellow: '#ffd60a',
-  cyan: '#5ac8fa',
-  font: '"Source Code Pro", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  bg: '#191a1c', // panel base
+  bar: '#101112', // bars / header strips
+  raise: '#212224', // slight raise
+  field: '#292a2d', // inputs, selects, raised chips
+  chip: '#292a2d', // inactive chips/buttons
+  line: '#35373a', // hairline dividers
+  line2: '#404145', // control borders
+  line3: '#616267', // stronger dividers
+  text: '#f2f2f2',
+  dim: '#c4c6ca',
+  faint: '#b0b2b6',
+  fainter: '#96989c',
+  red: '#ff918c',
+  focus: '#eeeeee',
+  font: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
 } as const;
 
-/** Default control accent — white/off-white per the handoff's final direction. */
-export const ACCENT = '#e8e8e8';
-
-/** Per-layer colors (Background/Video/Captions/Music). */
-export const LAYER_COLORS = {
-  background: C.blue,
-  video: C.green,
-  captions: C.orange,
-  music: C.purple,
-} as const;
+export const ACCENT = C.text;
 
 /** Convert a #hex color to an rgba() string at the given alpha. */
 export function ALPHA(hex: string, a: number): string {

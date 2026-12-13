@@ -1,8 +1,9 @@
+import { Icon } from '../ui/Icon';
 import React from 'react';
-import { clamp, fmt, type PreviewTimelineProps } from './timelineUtils';
+import { type PreviewTimelineProps } from './timelineUtils';
 import { ClipTrackOverlay } from './ClipTrackOverlay';
 import { MusicTrackOverlay } from './MusicTrackOverlay';
-import { CutsSummary, SkipGapOverlay } from './SkipGapOverlay';
+import { SkipGapOverlay } from './SkipGapOverlay';
 import { TimelineControls } from './TimelineControls';
 import { TimelineTransport } from './TimelineTransport';
 import { TimelineScrubBar } from './TimelineScrubBar';
@@ -13,29 +14,20 @@ import { usePreviewTimelineState } from './usePreviewTimelineState';
 
 export type { PreviewTimelineProps };
 
-export const PreviewTimeline: React.FC<PreviewTimelineProps> = ({
-  duration, playhead, onPlayheadChange,
-  playing, onTogglePlay, playbackRate, onSetPlaybackRate, muted, onToggleMuted,
-  outroEnabled, onToggleOutro,
-  microTimelines, timelineItemLabel = 'clip', clipEditingEnabled = true, musicTimelineClips = [], musicClipLabels = {}, musicDuration, musicPlayhead, selectedMusicClipId = null, showAudioTracks = false, musicMuted = false, onToggleMusicMuted, selectedId, pendingClipStart,
-  onSelectClip, onSelectMusicClip, onMusicPlayheadChange, onClipRangeChange, onMoveMusicClip, onAdjustMusicClipFade,
-  onAddStart, onAddEnd, onCancelPending, onDeleteClip, onRenameClip,
-  onToggleAudioTracks,
-  skipGapsEnabled = false, skipGaps = [], skipGapsEffective = [],
-  skipGapOverrides = {}, onAdjustSkipGap, onResetSkipGap, onResetAllSkipGaps,
-  skipGapDisabled = {}, selectedGapKey = null, onSelectGap, onToggleGapDisabled, onShowAllCuts,
-  transcript, projectId, mediaKey = '', onSkipWords,
-}) => {
+export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
+  const {
+    playhead, onPlayheadChange, playing, muted, outroEnabled,
+    microTimelines, clipEditingEnabled = true, musicTimelineClips = [], musicClipLabels = {},
+    selectedMusicClipId = null, musicMuted = false, onToggleMusicMuted, selectedId,
+    onSelectClip, onSelectMusicClip, onMusicPlayheadChange,
+    skipGapsEnabled = false, skipGaps = [], skipGapsEffective = [],
+    skipGapOverrides = {}, onResetSkipGap, skipGapDisabled = {}, selectedGapKey = null, onSelectGap,
+    transcript, projectId, mediaKey = '', onSkipWords,
+  } = props;
   // Dragging the playhead plays the audio under it, forwards or reversed (see useAudioScrub).
   const scrubRef = React.useRef<(time: number) => void>(() => {});
   const scrubbingPlayheadChange = (time: number) => { onPlayheadChange(time); scrubRef.current(time); };
-  const timeline = usePreviewTimelineState({
-    duration, playhead, onPlayheadChange: scrubbingPlayheadChange, outroEnabled, onToggleOutro, microTimelines, timelineItemLabel, clipEditingEnabled,
-    musicTimelineClips, musicClipLabels, musicDuration, musicPlayhead, selectedMusicClipId, showAudioTracks, selectedId, pendingClipStart,
-    onSelectClip, onSelectMusicClip, onMusicPlayheadChange, onClipRangeChange, onMoveMusicClip, onAdjustMusicClipFade,
-    onAddStart, onAddEnd, onCancelPending, onDeleteClip, onRenameClip, onToggleAudioTracks,
-    skipGapsEnabled, skipGaps, skipGapsEffective, skipGapOverrides, skipGapDisabled, selectedGapKey, onSelectGap, onToggleGapDisabled, onAdjustSkipGap, onResetSkipGap, onResetAllSkipGaps,
-  });
+  const timeline = usePreviewTimelineState({...props, onPlayheadChange: scrubbingPlayheadChange});
   scrubRef.current = useAudioScrub(projectId, mediaKey, timeline.dragKind === 'play', !playing && !muted, playhead);
   // Two-finger swipe / wheel pans; pinch or Ctrl/Cmd+wheel zooms at the cursor (only over the timeline).
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -44,48 +36,13 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = ({
   return (
     <div ref={rootRef} style={{
       display: 'flex', flexDirection: 'column', gap: 4,
-      padding: '6px 10px 8px', background: '#0a0a0a',
-      borderTop: '1px solid #1f1f1f', flexShrink: 0, overscrollBehavior: 'none',
+      padding: '8px 14px 10px', background: 'var(--base)',
+      borderTop: '1px solid var(--edge)', flexShrink: 0, overscrollBehavior: 'none',
     }}>
-      <TimelineTransport
-        playing={playing}
-        onTogglePlay={onTogglePlay}
-        playhead={playhead}
-        viewStart={timeline.viewStart}
-        viewEnd={timeline.viewEnd}
-        viewSpan={timeline.viewSpan}
-        playbackRate={playbackRate}
-        onSetPlaybackRate={onSetPlaybackRate}
-        muted={muted}
-        onToggleMuted={onToggleMuted}
-        showAudioTracks={showAudioTracks}
-        onToggleAudioTracks={onToggleAudioTracks}
-      />
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#888' }}>
-        <span>view {fmt(timeline.viewStart)} – {fmt(timeline.viewEnd)} ({fmt(timeline.viewSpan)})</span>
-        <span style={{ color: '#ddd' }}>
-          {fmt(playhead)}
-          {timeline.selectedClip && (
-            <span style={{ color: '#888' }}> · {timeline.selectedClip.name} {fmt(timeline.selectedClip.endSecond - timeline.selectedClip.startSecond)}</span>
-          )}
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span>
-            {timeline.selectedClip
-              ? <>{timeline.selectedClip.name}: {fmt(timeline.selectedClip.startSecond)} → {fmt(timeline.selectedClip.endSecond)}</>
-              : `${microTimelines.length} ${timelineItemLabel}${microTimelines.length !== 1 ? 's' : ''}`
-            }
-          </span>
-          {skipGapsEnabled && timeline.skippedSec > 0 && (
-            <span style={{ background: '#2a2a2a', padding: '2px 6px', borderRadius: 4, color: '#aaa' }}>
-              Final: <span style={{ color: '#fff' }}>{fmt(timeline.finalDur)}</span> <span style={{ color: '#eb6f1f' }}>(−{fmt(timeline.skippedSec)} cut)</span>
-            </span>
-          )}
-        </span>
-      </div>
-
+      <TimelineTransport {...props} tracks={timeline.tracks} setTracks={timeline.setTracks}
+        cuts={timeline.clipCuts.length} removed={timeline.skippedSec} final={timeline.finalDur} />
       <TimelineScrubBar
+        start={timeline.viewStart} span={timeline.viewSpan}
         playhead={playhead}
         playheadVisible={timeline.playheadVisible}
         visPlay={timeline.visPlay}
@@ -155,20 +112,12 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = ({
           projectId={projectId} mediaKey={mediaKey} transcript={transcript}
           viewStart={timeline.viewStart} viewEnd={timeline.viewEnd} playhead={playhead}
           cuts={skipGapsEffective} cutDisabled={skipGapDisabled} cutsEnabled={skipGapsEnabled}
+          onShowWords={() => timeline.setViewClamped(playhead - 2, playhead + 6)}
           onSeek={onPlayheadChange} onSkipWords={onSkipWords}
         />
       )}
 
-      {/* one-line cut summary; the full list lives in Editor › Cuts */}
-      {skipGapsEnabled && timeline.clipCuts.length > 0 && (
-        <CutsSummary
-          cuts={timeline.clipCuts}
-          scopeName={timeline.selectedClip?.name ?? null}
-          onShowAll={onShowAllCuts}
-        />
-      )}
-
-      {showAudioTracks && (
+      {timeline.lanes.length > 0 && (
         <div style={{ position: 'relative' }}>
           <div
             ref={timeline.musicTrackRef}
@@ -183,7 +132,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = ({
             }}
           >
             <MusicTrackOverlay
-              clips={musicTimelineClips}
+              clips={musicTimelineClips} lanes={timeline.lanes}
               clipLabels={musicClipLabels}
               selectedMusicClipId={selectedMusicClipId}
               dragKind={timeline.dragKind}
@@ -219,22 +168,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = ({
                 zIndex: 10,
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" strokeWidth="2"
-                   strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="currentColor" />
-                {musicMuted ? (
-                  <>
-                    <line x1="23" y1="9" x2="17" y2="15" />
-                    <line x1="17" y1="9" x2="23" y2="15" />
-                  </>
-                ) : (
-                  <>
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                  </>
-                )}
-              </svg>
+              <Icon name={musicMuted ? 'mute' : 'vol'} />
             </button>
           )}
         </div>
@@ -258,36 +192,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = ({
         }} />
       </div>
 
-      <TimelineControls
-        microTimelines={microTimelines}
-        timelineItemLabel={timelineItemLabel}
-        clipEditingEnabled={clipEditingEnabled}
-        selectedClip={timeline.selectedClip}
-        onSelectClip={onSelectClip}
-        onPlayheadChange={onPlayheadChange}
-        onRenameClip={onRenameClip}
-        pendingClipStart={timeline.pendingClipStart}
-        onAddStart={onAddStart}
-        onAddEnd={onAddEnd}
-        onCancelPending={onCancelPending}
-        onDeleteClip={onDeleteClip}
-        onFocusClip={timeline.focusClip}
-        onZoomIn={timeline.zoomIn}
-        onZoomOut={timeline.zoomOut}
-        onResetView={timeline.resetView}
-        followPlayhead={timeline.followPlayhead}
-        onToggleFollow={() => timeline.setFollowPlayhead((value) => !value)}
-        showAudioTracks={showAudioTracks}
-        onToggleAudioTracks={onToggleAudioTracks}
-        skipGapsEnabled={skipGapsEnabled}
-        selectedGapKey={selectedGapKey}
-        skipGapDisabled={skipGapDisabled}
-        skipGapOverrides={skipGapOverrides}
-        onToggleGapDisabled={onToggleGapDisabled}
-        onResetAllSkipGaps={onResetAllSkipGaps}
-        outroEnabled={outroEnabled}
-        onToggleOutro={onToggleOutro}
-      />
+      <TimelineControls controls={props} timeline={timeline} />
     </div>
   );
 };

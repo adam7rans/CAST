@@ -22,7 +22,7 @@ export type SettingsSnapshot = {
   bgExport: ExportParams; vidExport: ExportParams;
   microTimelines: MicroTimeline[]; selectedClipId: string | null;
   fullChunkOverrides: Record<string, { startSecond?: number; endSecond?: number }>;
-  musicTimelineClips: MusicTimelineClip[]; selectedMusicClipId: string | null; showAudioTracks: boolean;
+  musicTimelineClips: MusicTimelineClip[]; selectedMusicClipId: string | null;
   customCuts: CustomCut[];
   jumpCutGapOverrides: Record<string, { startMs: number; endMs: number }>;
   jumpCutGapDisabled: Record<string, true>;
@@ -60,7 +60,7 @@ export interface UndoSetters {
   setFullChunkOverrides: React.Dispatch<React.SetStateAction<Record<string, { startSecond?: number; endSecond?: number }>>>;
   setMusicTimelineClips: React.Dispatch<React.SetStateAction<MusicTimelineClip[]>>;
   setSelectedMusicClipId: React.Dispatch<React.SetStateAction<string | null>>;
-  setShowAudioTracks: React.Dispatch<React.SetStateAction<boolean>>;
+
   setCustomCuts: React.Dispatch<React.SetStateAction<CustomCut[]>>;
   setJumpCutGapOverrides: React.Dispatch<React.SetStateAction<Record<string, { startMs: number; endMs: number }>>>;
   setJumpCutGapDisabled: React.Dispatch<React.SetStateAction<Record<string, true>>>;
@@ -104,7 +104,7 @@ export function useAppUndoRedo(
     s.setActiveGuide(snap.activeGuide); s.setCropToGuide(snap.cropToGuide);
     s.setBgExport(snap.bgExport); s.setVidExport(snap.vidExport);
     s.setMicroTimelines(snap.microTimelines); s.setSelectedClipId(snap.selectedClipId); s.setFullChunkOverrides(snap.fullChunkOverrides);
-    s.setMusicTimelineClips(snap.musicTimelineClips); s.setSelectedMusicClipId(snap.selectedMusicClipId); s.setShowAudioTracks(snap.showAudioTracks);
+    s.setMusicTimelineClips(snap.musicTimelineClips); s.setSelectedMusicClipId(snap.selectedMusicClipId);
     s.setCustomCuts(snap.customCuts);
     s.setJumpCutGapOverrides(snap.jumpCutGapOverrides); s.setJumpCutGapDisabled(snap.jumpCutGapDisabled);
     s.setJumpCutsEnabled(snap.jumpCutsEnabled); s.setJumpCutGapMs(snap.jumpCutGapMs);
@@ -124,7 +124,7 @@ export function useAppUndoRedo(
     captionMode, captionStyleByGuide, captionShaderByGuide,
     bgLayerOn, bgOffMode, bgOffColor, videoLayerOn, captionsLayerOn, musicLayerOn,
     activeGuide, cropToGuide, bgExport, vidExport,
-    microTimelines, selectedClipId, fullChunkOverrides, musicTimelineClips, selectedMusicClipId, showAudioTracks, customCuts,
+    microTimelines, selectedClipId, fullChunkOverrides, musicTimelineClips, selectedMusicClipId, customCuts,
     jumpCutGapOverrides, jumpCutGapDisabled,
     jumpCutsEnabled, jumpCutGapMs, jumpCutPaddingMs, customCutPaddingMs,
     showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, muted, mediaVolume, outroVolume,
@@ -137,7 +137,7 @@ export function useAppUndoRedo(
     captionMode, captionStyleByGuide, captionShaderByGuide,
     bgLayerOn, bgOffMode, bgOffColor, videoLayerOn, captionsLayerOn, musicLayerOn,
     activeGuide, cropToGuide, bgExport, vidExport,
-    microTimelines, selectedClipId, fullChunkOverrides, musicTimelineClips, selectedMusicClipId, showAudioTracks, customCuts,
+    microTimelines, selectedClipId, fullChunkOverrides, musicTimelineClips, selectedMusicClipId, customCuts,
     jumpCutGapOverrides, jumpCutGapDisabled,
     jumpCutsEnabled, jumpCutGapMs, jumpCutPaddingMs, customCutPaddingMs,
     showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, muted, mediaVolume, outroVolume,
@@ -151,6 +151,7 @@ export function useAppUndoRedo(
   // Keyboard: Cmd/Ctrl+Z = undo, Cmd/Ctrl+Shift+Z = redo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
       const ae = document.activeElement as HTMLElement | null;
       const isTextEntry =

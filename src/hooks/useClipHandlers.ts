@@ -12,7 +12,6 @@ interface ClipHandlersDeps {
   setPlayheadSecond: React.Dispatch<React.SetStateAction<number>>;
   mediaElRef: React.RefObject<HTMLMediaElement | null>;
   handleSeekPlayhead: (sec: number) => void;
-  setBaseExportParams: React.Dispatch<React.SetStateAction<ExportParams>>;
 }
 
 export function useClipHandlers(deps: ClipHandlersDeps) {
@@ -22,7 +21,6 @@ export function useClipHandlers(deps: ClipHandlersDeps) {
     pendingClipStart, setPendingClipStart,
     playheadSecond, setPlayheadSecond,
     mediaElRef, handleSeekPlayhead,
-    setBaseExportParams,
   } = deps;
 
   const handleClipRangeChange = (id: string, s: number, e: number) => {
@@ -71,10 +69,6 @@ export function useClipHandlers(deps: ClipHandlersDeps) {
     else setPlayheadSecond(sec);
   };
 
-  const handleToggleOutro = () => {
-    setBaseExportParams(p => ({ ...p, outroEnabled: !p.outroEnabled }));
-  };
-
   return {
     handleClipRangeChange,
     handleAddClipStart,
@@ -82,6 +76,5 @@ export function useClipHandlers(deps: ClipHandlersDeps) {
     handleDeleteClip,
     handleRenameClip,
     handleTimelineSeek,
-    handleToggleOutro,
   };
 }

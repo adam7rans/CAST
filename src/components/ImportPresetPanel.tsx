@@ -128,7 +128,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
     <Section title="Presets">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div>
-          <div style={{ color: '#888', fontSize: 11, marginBottom: 4 }}>Current preset</div>
+          <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Current preset</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <div
               style={{
@@ -149,7 +149,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               disabled={!currentPresetId || updatingPreset}
               style={{
                 padding: '4px 12px',
-                background: currentPresetId && !updatingPreset ? '#1f6feb' : '#222',
+                background: currentPresetId && !updatingPreset ? '#46484d' : '#222',
                 color: currentPresetId && !updatingPreset ? '#fff' : '#666',
                 border: 'none',
                 borderRadius: 3,
@@ -165,7 +165,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
         </div>
 
         <div>
-          <div style={{ color: '#888', fontSize: 11, marginBottom: 4 }}>Save as preset</div>
+          <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Save as preset</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <input
               type="text"
@@ -188,7 +188,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               disabled={!presetName.trim() || savingPreset}
               style={{
                 padding: '4px 12px',
-                background: presetName.trim() && !savingPreset ? '#1f6feb' : '#222',
+                background: presetName.trim() && !savingPreset ? '#46484d' : '#222',
                 color: presetName.trim() && !savingPreset ? '#fff' : '#666',
                 border: 'none',
                 borderRadius: 3,
@@ -204,7 +204,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
         </div>
 
         <div>
-          <div style={{ color: '#888', fontSize: 11, marginBottom: 4 }}>Apply saved preset</div>
+          <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Apply saved preset</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <select
               value={presetId}
@@ -230,7 +230,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               disabled={!presetId || importingPreset}
               style={{
                 padding: '4px 12px',
-                background: presetId && !importingPreset ? '#1f6feb' : '#222',
+                background: presetId && !importingPreset ? '#46484d' : '#222',
                 color: presetId && !importingPreset ? '#fff' : '#666',
                 border: 'none',
                 borderRadius: 3,
@@ -247,7 +247,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
 
         {otherProjects.length > 0 && (
           <div>
-            <div style={{ color: '#888', fontSize: 11, marginBottom: 4 }}>Import from project</div>
+            <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Import from project</div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <select
                 value={sourceProjectId}
@@ -273,7 +273,7 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
                 disabled={!sourceProjectId || importingProject}
                 style={{
                   padding: '4px 12px',
-                  background: sourceProjectId && !importingProject ? '#1f6feb' : '#222',
+                  background: sourceProjectId && !importingProject ? '#46484d' : '#222',
                   color: sourceProjectId && !importingProject ? '#fff' : '#666',
                   border: 'none',
                   borderRadius: 3,
@@ -289,10 +289,10 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
           </div>
         )}
       </div>
-      <div style={{ color: '#555', fontSize: 11, marginTop: 6, lineHeight: 1.4 }}>
+      <div style={{ color: 'var(--muted)', fontSize: 11, marginTop: 6, lineHeight: 1.4 }}>
         Presets save background, video, captions, reactivity, mixer, layer, and crop-guide settings.
       </div>
-      <div style={{ color: '#555', fontSize: 11, marginTop: 4, lineHeight: 1.4 }}>
+      <div style={{ color: 'var(--muted)', fontSize: 11, marginTop: 4, lineHeight: 1.4 }}>
         They do not save imported media, transcript content, music timeline placement, clip edits, jump cuts, or export ranges.
       </div>
     </Section>

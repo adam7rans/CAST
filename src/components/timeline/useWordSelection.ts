@@ -48,6 +48,7 @@ export function useWordSelection(
   useEffect(() => {
     if (lo < 0) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.cdash-root')) return;
       if (isEditable(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 's' || e.key === 'S') { e.preventDefault(); skip(); }
       else if (e.key === 'Escape') clear();

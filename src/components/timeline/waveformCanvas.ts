@@ -1,19 +1,19 @@
 import type { WaveformPeaks } from './useWaveformPeaks';
 import { CUT_FADE_SEC } from '../../lib/cutFades';
 
-const PEAK_COLOR = 'rgba(106, 169, 255, 0.28)';
-const WAVE_COLOR = 'rgba(106, 169, 255, 0.85)';
-const CUT_PEAK = 'rgba(255, 69, 58, 0.25)';
-const CUT_COLOR = 'rgba(255, 69, 58, 0.7)';
-const FADE_LINE = 'rgba(255, 214, 10, 0.95)';
+const PEAK_COLOR = 'rgba(215, 218, 223, 0.28)';
+const WAVE_COLOR = 'rgba(215, 218, 223, 0.85)';
+const CUT_PEAK = 'rgba(114, 116, 121, 0.25)';
+const CUT_COLOR = 'rgba(114, 116, 121, 0.7)';
+const FADE_LINE = 'rgba(244, 244, 244, 0.95)';
 
 /**
  * Draw the top half of the waveform for [viewStart, viewEnd] seconds onto
  * `canvas`, bars growing up from the bottom edge: each column's peak faintly,
  * its average loudness solid (so speech and pauses stay readable when zoomed
- * out). Columns inside an active cut are drawn red. The short fades either side
+ * out). Columns inside an active cut are dimmed. The short fades either side
  * of each cut (CUT_FADE_SEC) are drawn as they sound: the bars taper to nothing
- * into the cut and grow back after it, with a yellow fade line over them.
+ * into the cut and grow back after it, with a white fade line over them.
  */
 export function drawWaveform(
   canvas: HTMLCanvasElement,

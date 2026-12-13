@@ -34,7 +34,7 @@ interface Args {
   setSelectedMusicAssetIds: React.Dispatch<React.SetStateAction<string[]>>;
   setMusicTimelineClips: React.Dispatch<React.SetStateAction<MusicTimelineClip[]>>;
   setSelectedMusicClipId: React.Dispatch<React.SetStateAction<string | null>>;
-  setShowAudioTracks: React.Dispatch<React.SetStateAction<boolean>>;
+
   showMusicPanel: () => void;
   addToast: (message: string, type?: 'info' | 'success' | 'error' | 'progress', sticky?: boolean) => number;
   updateToast: (id: number, message: string, type: 'info' | 'success' | 'error' | 'progress') => void;
@@ -60,7 +60,7 @@ export function useMusicTimeline({
   setSelectedMusicAssetIds,
   setMusicTimelineClips,
   setSelectedMusicClipId,
-  setShowAudioTracks,
+
   showMusicPanel,
   addToast,
   updateToast,
@@ -245,7 +245,7 @@ export function useMusicTimeline({
     });
     setMusicTimelineClips((prev) => [...prev, ...newClips]);
     setSelectedMusicClipId(newClips[0]?.id ?? null);
-    setShowAudioTracks(true);
+
     showMusicPanel();
   };
   const handleUpdateSelectedMusicClip = (patch: Partial<MusicTimelineClip>) => {

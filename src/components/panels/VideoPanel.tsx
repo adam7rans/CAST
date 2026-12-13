@@ -5,7 +5,7 @@ import {
   DEFAULT_VIDEO_POSITION, DEFAULT_VIDEO_POSITION_ANIMATION, normalizeVideoShaderParams, type VideoShaderParams,
 } from '../../lib/types';
 import { VIDEO_PRESETS } from '../../lib/presets';
-import { Section, Select } from '../Controls';
+import { Section, Select, Toggle } from '../Controls';
 import {
   VideoGradientSection, VideoImageSection, VideoRezSection,
   VideoPositionSection, VideoDistortionSection, VideoDitherSection,
@@ -30,10 +30,10 @@ const MediaDropZone: React.FC<{
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '28px 16px',
-        border: `2px dashed ${over ? '#1f6feb' : '#444'}`,
+        border: `2px dashed ${over ? '#46484d' : '#444'}`,
         borderRadius: 6,
-        background: over ? 'rgba(31,111,235,0.08)' : 'transparent',
-        color: over ? '#6ab0ff' : '#666',
+        background: over ? 'rgba(200,202,206,0.08)' : 'transparent',
+        color: over ? '#eeeeee' : '#666',
         cursor: 'pointer',
         transition: 'border-color 150ms, background 150ms, color 150ms',
         fontFamily: 'inherit',
@@ -75,7 +75,7 @@ export const VideoPanel: React.FC<Props> = ({
         <button
           onClick={onImportNativeMedia}
           style={{
-            display: 'block', width: '100%', padding: '10px 14px', background: '#1f6feb',
+            display: 'block', width: '100%', padding: '10px 14px', background: '#46484d',
             color: '#fff', borderRadius: 3, cursor: 'pointer', border: 'none',
             fontFamily: 'inherit', marginTop: 8,
           }}
@@ -102,58 +102,10 @@ export const VideoPanel: React.FC<Props> = ({
             )}
             {(videoSubTab === 'shader' || (videoSubTab === 'gradient' && !!vid.pipeline)) && (
               <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                    <div style={{ color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>
-                      Shader
-                    </div>
-                    <button
-                      onClick={() => setVid(v => ({ ...v, shaderEnabled: !v.shaderEnabled }))}
-                      style={{
-                        width: 32, height: 16, borderRadius: 8, border: 'none', padding: 0, cursor: 'pointer',
-                        background: vid.shaderEnabled ? '#1f6feb' : '#333', position: 'relative', transition: 'background 150ms',
-                      }}
-                    >
-                      <span style={{
-                        position: 'absolute', top: 2, left: vid.shaderEnabled ? 16 : 2,
-                        width: 12, height: 12, borderRadius: 6, background: '#fff',
-                        transition: 'left 150ms',
-                      }} />
-                    </button>
-                    <div style={{ color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>
-                      Invert colors
-                    </div>
-                    <button
-                      onClick={() => setInvertFinalOutput(!invertFinalOutput)}
-                      style={{
-                        width: 32, height: 16, borderRadius: 8, border: 'none', padding: 0, cursor: 'pointer',
-                        background: invertFinalOutput ? '#1f6feb' : '#333', position: 'relative', transition: 'background 150ms',
-                      }}
-                    >
-                      <span style={{
-                        position: 'absolute', top: 2, left: invertFinalOutput ? 16 : 2,
-                        width: 12, height: 12, borderRadius: 6, background: '#fff',
-                        transition: 'left 150ms',
-                      }} />
-                    </button>
-                  </div>
-                  <button
-                    onClick={() => setVid(vid.pipeline ? convertToPipeline(DEFAULT_VIDEO) : DEFAULT_VIDEO)}
-                    style={{
-                      padding: '2px 8px',
-                      background: 'transparent',
-                      color: '#666',
-                      border: '1px solid #333',
-                      borderRadius: 3,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
-                      fontSize: 10,
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.color = '#aaa'; e.currentTarget.style.borderColor = '#555'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.color = '#666'; e.currentTarget.style.borderColor = '#333'; }}
-                  >
+                <div className="row" style={{marginBottom:12}}>
+                  <Toggle label="Effects" value={vid.shaderEnabled} onChange={shaderEnabled => setVid(v => ({...v,shaderEnabled}))} />
+                  <Toggle label="Invert" value={invertFinalOutput} onChange={setInvertFinalOutput} />
+                  <button className="action quiet push" onClick={() => setVid(vid.pipeline ? convertToPipeline(DEFAULT_VIDEO) : DEFAULT_VIDEO)}>
                     Restore all
                   </button>
                 </div>
@@ -161,11 +113,11 @@ export const VideoPanel: React.FC<Props> = ({
                   <PipelineEditor vid={vid} setVid={setVid} playheadSecond={playheadSecond} />
                 ) : (
                 <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed #333', borderRadius: 5, color: '#888', fontSize: 11 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed #333', borderRadius: 5, color: 'var(--muted)', fontSize: 11 }}>
                   <span>Fixed shader order. The pipeline lets you reorder and add shaders.</span>
                   <button
                     onClick={() => { if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid)); }}
-                    style={{ flexShrink: 0, padding: '3px 8px', background: '#1f6feb', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5 }}
+                    style={{ flexShrink: 0, padding: '3px 8px', background: '#46484d', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5 }}
                   >
                     Use pipeline
                   </button>
@@ -232,7 +184,7 @@ export const VideoPanel: React.FC<Props> = ({
             </Section>
             {!audioMode && (
               <Section title="Shader engine">
-                <div style={{ color: '#888', lineHeight: 1.5, marginBottom: 8 }}>
+                <div style={{ color: 'var(--muted)', lineHeight: 1.5, marginBottom: 8 }}>
                   {vid.pipeline
                     ? 'Pipeline: shaders run in the order you set and you can add more. Only this project uses it.'
                     : 'Legacy: one fixed shader (image → rez → distort → dither). Pipeline lets you reorder shaders and add new ones.'}

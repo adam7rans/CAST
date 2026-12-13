@@ -11,6 +11,7 @@ export function clamp(v: number, mn: number, mx: number) { return Math.min(mx, M
 
 export function fmt(sec: number) {
   if (!Number.isFinite(sec) || sec < 0) sec = 0;
+  sec = Math.round(sec * 100) / 100;
   const m = Math.floor(sec / 60);
   const s = sec - m * 60;
   return `${m}:${s.toFixed(2).padStart(5, '0')}`;
@@ -38,7 +39,6 @@ export interface PreviewTimelineProps {
   muted?: boolean;
   onToggleMuted?: () => void;
   outroEnabled?: boolean;
-  onToggleOutro?: () => void;
   microTimelines: MicroTimeline[];
   timelineItemLabel?: 'clip' | 'chunk';
   clipEditingEnabled?: boolean;
@@ -47,7 +47,10 @@ export interface PreviewTimelineProps {
   musicDuration?: number;
   musicPlayhead?: number;
   selectedMusicClipId?: string | null;
-  showAudioTracks?: boolean;
+  legacyTracksVisible?: boolean;
+  onMarkSkip?: () => void;
+  onCancelSkip?: () => void;
+  pendingSkip?: number | null;
   musicMuted?: boolean;
   onToggleMusicMuted?: () => void;
   selectedId: string | null;
@@ -63,7 +66,6 @@ export interface PreviewTimelineProps {
   onCancelPending?: () => void;
   onDeleteClip?: (id: string) => void;
   onRenameClip?: (id: string, name: string) => void;
-  onToggleAudioTracks?: () => void;
   skipGapsEnabled?: boolean;
   /** Words track: the transcript, the project (for its waveform), a key that changes with the media, and the skip action. */
   transcript?: import('../../lib/transcript').TranscriptData | null;
@@ -82,14 +84,4 @@ export interface PreviewTimelineProps {
   onToggleGapDisabled?: (key: string) => void;
   onAdjustSkipGap?: (key: string, startMs: number, endMs: number) => void;
   onResetSkipGap?: (key: string) => void;
-  onResetAllSkipGaps?: () => void;
 }
-
-// ── button styles ─────────────────────────────────────────────────────────────
-export const btn: React.CSSProperties = {
-  background: '#1a1a1a', color: '#ddd', border: '1px solid #2a2a2a',
-  padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontSize: 11,
-  fontFamily: 'inherit',
-};
-export const btnPrimary: React.CSSProperties = { ...btn, background: '#1f6feb22', borderColor: '#1f6feb', color: '#fff' };
-export const btnDanger: React.CSSProperties = { ...btn, background: '#ff453a22', borderColor: '#ff453a', color: '#ff453a' };

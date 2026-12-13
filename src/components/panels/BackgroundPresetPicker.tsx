@@ -14,7 +14,7 @@ interface Props {
 
 const control: React.CSSProperties = {
   background: C.field, color: C.dim, border: `1px solid ${C.line2}`, borderRadius: 4,
-  fontFamily: 'inherit', fontSize: 11, cursor: 'pointer', height: 22,
+  fontFamily: 'inherit', fontSize: 11, cursor: 'pointer', height: 28,
 };
 
 /* Compact preset picker that sits to the right of the "Background" panel title.
@@ -30,7 +30,7 @@ export const BackgroundPresetPicker: React.FC<Props> = ({ setBg, setBgDither, ad
         setBg((cur) => ({ ...p.background, mode: 'shader', solidColor: cur.solidColor }));
         setBgDither(p.dither);
       }}
-      style={{ ...control, padding: '0 6px', maxWidth: 150 }}
+      style={{ ...control, padding: '0 6px', maxWidth: 97 }}
     >
       <option value="">Preset…</option>
       {PRESETS.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
@@ -42,7 +42,7 @@ export const BackgroundPresetPicker: React.FC<Props> = ({ setBg, setBgDither, ad
         setBgDither(DEFAULT_DITHER);
         addToast('Background reset to defaults', 'success');
       }}
-      style={{ ...control, padding: '0 8px', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: 10 }}
+      style={{ ...control, padding: '0 8px', fontSize: 12 }}
     >
       Reset
     </button>

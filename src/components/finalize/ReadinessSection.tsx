@@ -6,11 +6,11 @@ import { formatSize, formatTime, muted } from './finalizeUi';
 export function ReadinessSection({ status }: { status: FinalizeStatus | null }) {
   return <Section title="1 · Chunk readiness">
     {!status ? <span style={muted}>Checking exports…</span> : <>
-      <div style={{ color: status.coverage.complete ? '#85d8a0' : '#ffba7a', fontSize: 12 }}>
+      <div style={{ color: status.coverage.complete ? '#eeeeee' : '#f2d1cf', fontSize: 12 }}>
         {status.coverage.found}/{status.coverage.expected} chunks · {status.coverage.complete ? 'continuous coverage' : 'coverage incomplete'}{' '}
         {formatTime(status.coverage.totalSpan[0])} → {formatTime(status.coverage.totalSpan[1])}
       </div>
-      {status.coverage.gaps.map((gap, index) => <div key={index} style={{ color: '#ffba7a', fontSize: 11 }}>
+      {status.coverage.gaps.map((gap, index) => <div key={index} style={{ color: '#f2d1cf', fontSize: 11 }}>
         Gap {gap.seconds.toFixed(1)}s between {formatTime(gap.start)} and {formatTime(gap.end)}
       </div>)}
       <div style={{ maxHeight: 160, overflowY: 'auto' }}>

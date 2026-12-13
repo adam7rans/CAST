@@ -12,7 +12,7 @@ interface TileProps {
 }
 
 const FACT_COLORS: Record<NonNullable<Fact['tone']> | 'default', string> = {
-  default: C.dim, muted: C.fainter, good: C.green, warn: C.orange,
+  default: C.dim, muted: C.fainter, good: C.dim, warn: C.red,
 };
 
 /** Card and row are divs with role=button so the delete button isn't nested in another button. */
@@ -90,14 +90,11 @@ export const ProjectCard: React.FC<TileProps> = ({ project, active, onOpen, onDe
         <span style={{ fontSize: 14, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {project.name}
         </span>
-        {active && <span style={{ fontSize: 10, color: C.blueDim, flexShrink: 0 }}>OPEN</span>}
+        {active && <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, color: C.text, flexShrink: 0 }}><Icon name="check" size={12} /> Open</span>}
       </div>
       <div style={{ fontSize: 11, color: C.faint, display: 'flex', gap: 6, minWidth: 0 }}>
         <span style={{ flexShrink: 0 }}>Edited {formatRelative(project.updatedAt || project.createdAt)}</span>
-        <span>·</span>
-        <span style={{ flexShrink: 0 }}>{formatBytes(project.sizeBytes)}</span>
       </div>
-      <FactChips project={project} />
     </div>
   </div>
 );
@@ -126,7 +123,7 @@ export const ProjectRow: React.FC<TileProps> = ({ project, active, onOpen, onDel
     <Thumb project={project} height={63} />
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
       <span style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {project.name}{active && <span style={{ fontSize: 10, color: C.blueDim, marginLeft: 8 }}>OPEN</span>}
+        {project.name}{active && <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, color: C.text, marginLeft: 8 }}><Icon name="check" size={12} /> Open</span>}
       </span>
       <span style={{ fontSize: 11, color: C.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {project.mediaName ?? 'No media yet'}
