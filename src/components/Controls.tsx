@@ -3,6 +3,7 @@ import { C, ACCENT } from '../lib/designTokens';
 import { Icon } from './ui/Icon';
 
 import { Popover } from './ui/Popover';
+import { Select as MenuSelect } from './ui/Menu';
 
 export const Section: React.FC<{
   title: string; onReset?: () => void; enabled?: boolean; onToggle?: (v: boolean) => void;
@@ -138,24 +139,13 @@ export const Select: React.FC<{
   onChange: (v: string) => void;
 }> = ({ label, value, options, onChange }) => (
   <Row label={label}>
-    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-      <select
-        value={String(value)}
-        onChange={(e) => onChange(e.target.value)}
-        style={{
-          width: '100%', appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none',
-          background: C.field, color: C.text, border: `1px solid ${C.line2}`, borderRadius: 4,
-          padding: '4px 24px 4px 8px', fontFamily: 'inherit', fontSize: 12, cursor: 'pointer',
-        }}
-      >
-        {options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)}>{o.label}</option>
-        ))}
-      </select>
-      <span style={{ position: 'absolute', right: 7, pointerEvents: 'none', color: C.faint, display: 'flex' }}>
-        <Icon name="chev" size={11} />
-      </span>
-    </div>
+    <MenuSelect
+      label={label}
+      value={String(value)}
+      options={options.map((o) => ({ value: String(o.value), label: o.label }))}
+      onChange={onChange}
+      style={{ width: '100%' }}
+    />
     <span />
   </Row>
 );

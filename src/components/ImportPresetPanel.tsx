@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Select as MenuSelect } from './ui/Menu';
 import {
   createPreset,
   getPreset,
@@ -133,9 +134,9 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
             <div
               style={{
                 flex: 1,
-                background: '#0a0a0a',
-                color: currentPresetMeta ? '#ddd' : '#666',
-                border: '1px solid #333',
+                background: 'var(--base)',
+                color: currentPresetMeta ? 'var(--text)' : 'var(--faint)',
+                border: '1px solid var(--edge)',
                 padding: '4px 6px',
                 borderRadius: 3,
                 fontFamily: 'inherit',
@@ -149,8 +150,8 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               disabled={!currentPresetId || updatingPreset}
               style={{
                 padding: '4px 12px',
-                background: currentPresetId && !updatingPreset ? '#46484d' : '#222',
-                color: currentPresetId && !updatingPreset ? '#fff' : '#666',
+                background: currentPresetId && !updatingPreset ? 'var(--selected)' : 'var(--surface)',
+                color: currentPresetId && !updatingPreset ? 'var(--text)' : 'var(--faint)',
                 border: 'none',
                 borderRadius: 3,
                 cursor: currentPresetId && !updatingPreset ? 'pointer' : 'not-allowed',
@@ -174,9 +175,9 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               placeholder="Preset name..."
               style={{
                 flex: 1,
-                background: '#0a0a0a',
-                color: '#ddd',
-                border: '1px solid #333',
+                background: 'var(--base)',
+                color: 'var(--text)',
+                border: '1px solid var(--edge)',
                 padding: '4px 6px',
                 borderRadius: 3,
                 fontFamily: 'inherit',
@@ -188,8 +189,8 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               disabled={!presetName.trim() || savingPreset}
               style={{
                 padding: '4px 12px',
-                background: presetName.trim() && !savingPreset ? '#46484d' : '#222',
-                color: presetName.trim() && !savingPreset ? '#fff' : '#666',
+                background: presetName.trim() && !savingPreset ? 'var(--selected)' : 'var(--surface)',
+                color: presetName.trim() && !savingPreset ? 'var(--text)' : 'var(--faint)',
                 border: 'none',
                 borderRadius: 3,
                 cursor: presetName.trim() && !savingPreset ? 'pointer' : 'not-allowed',
@@ -206,32 +207,21 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
         <div>
           <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Apply saved preset</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <select
+            <MenuSelect
+              label="Saved preset"
               value={presetId}
-              onChange={(e) => setPresetId(e.target.value)}
-              style={{
-                flex: 1,
-                background: '#0a0a0a',
-                color: '#ddd',
-                border: '1px solid #333',
-                padding: '4px 6px',
-                borderRadius: 3,
-                fontFamily: 'inherit',
-                fontSize: 12,
-              }}
-            >
-              <option value="">Select preset...</option>
-              {presets.map((preset) => (
-                <option key={preset.id} value={preset.id}>{preset.name}</option>
-              ))}
-            </select>
+              placeholder="Select preset…"
+              options={presets.map((preset) => ({ value: preset.id, label: preset.name }))}
+              onChange={setPresetId}
+              style={{ flex: 1 }}
+            />
             <button
               onClick={handleImportPreset}
               disabled={!presetId || importingPreset}
               style={{
                 padding: '4px 12px',
-                background: presetId && !importingPreset ? '#46484d' : '#222',
-                color: presetId && !importingPreset ? '#fff' : '#666',
+                background: presetId && !importingPreset ? 'var(--selected)' : 'var(--surface)',
+                color: presetId && !importingPreset ? 'var(--text)' : 'var(--faint)',
                 border: 'none',
                 borderRadius: 3,
                 cursor: presetId && !importingPreset ? 'pointer' : 'not-allowed',
@@ -249,32 +239,21 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
           <div>
             <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Import from project</div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <select
+              <MenuSelect
+                label="Source project"
                 value={sourceProjectId}
-                onChange={(e) => setSourceProjectId(e.target.value)}
-                style={{
-                  flex: 1,
-                  background: '#0a0a0a',
-                  color: '#ddd',
-                  border: '1px solid #333',
-                  padding: '4px 6px',
-                  borderRadius: 3,
-                  fontFamily: 'inherit',
-                  fontSize: 12,
-                }}
-              >
-                <option value="">Select project...</option>
-                {otherProjects.map((project) => (
-                  <option key={project.id} value={project.id}>{project.name}</option>
-                ))}
-              </select>
+                placeholder="Select project…"
+                options={otherProjects.map((project) => ({ value: project.id, label: project.name }))}
+                onChange={setSourceProjectId}
+                style={{ flex: 1 }}
+              />
               <button
                 onClick={handleImportProject}
                 disabled={!sourceProjectId || importingProject}
                 style={{
                   padding: '4px 12px',
-                  background: sourceProjectId && !importingProject ? '#46484d' : '#222',
-                  color: sourceProjectId && !importingProject ? '#fff' : '#666',
+                  background: sourceProjectId && !importingProject ? 'var(--selected)' : 'var(--surface)',
+                  color: sourceProjectId && !importingProject ? 'var(--text)' : 'var(--faint)',
                   border: 'none',
                   borderRadius: 3,
                   cursor: sourceProjectId && !importingProject ? 'pointer' : 'not-allowed',

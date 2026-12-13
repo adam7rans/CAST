@@ -10,11 +10,11 @@ export function YouTubeSection({ youtube, upload, missing, onConnect, onDisconne
   return <Section title="5 · YouTube upload">
     <div style={muted}>{youtube?.connected ? `Connected${youtube.channelTitle ? ` as ${youtube.channelTitle}` : ' to YouTube'}` :
       youtube?.setupRequired ? 'OAuth setup is required before connecting.' : 'Connect your YouTube channel.'}</div>
-    <div style={{ display: 'flex', gap: 5 }}><span style={{ ...muted, background: '#35373a', padding: '3px 6px', borderRadius: 4 }}>Unlisted</span>
-      <span style={{ ...muted, background: '#35373a', padding: '3px 6px', borderRadius: 4 }}>Not for kids</span></div>
+    <div style={{ display: 'flex', gap: 5 }}><span style={{ ...muted, background: 'var(--raised)', padding: '3px 6px', borderRadius: 4 }}>Unlisted</span>
+      <span style={{ ...muted, background: 'var(--raised)', padding: '3px 6px', borderRadius: 4 }}>Not for kids</span></div>
     {!youtube?.connected && <button style={button} disabled={youtube?.setupRequired} onClick={onConnect}>Connect YouTube</button>}
     {youtube?.connected && <button style={button} disabled={upload?.state === 'uploading'} onClick={onDisconnect}>Disconnect YouTube</button>}
-    {missing.length > 0 && <div style={{ color: '#f2d1cf', fontSize: 11 }}>Before upload: {missing.join(' · ')}</div>}
+    {missing.length > 0 && <div style={{ color: 'var(--danger)', fontSize: 11 }}>Before upload: {missing.join(' · ')}</div>}
     <label style={{ ...muted, display: 'block' }}><input type="checkbox" checked={certified}
       onChange={event => setCertified(event.target.checked)} /> I confirm I have the rights to upload this video and it follows
       <a href="https://www.youtube.com/howyoutubeworks/policies/community-guidelines/" target="_blank" rel="noreferrer"> YouTube's Community Guidelines</a>.</label>
@@ -24,8 +24,8 @@ export function YouTubeSection({ youtube, upload, missing, onConnect, onDisconne
     <button style={button} disabled={!certified || missing.length > 0 || upload?.state === 'uploading' || upload?.state === 'done'} onClick={onUpload}>
       {upload?.state === 'uploading' ? `Uploading ${upload.progress}%…` : 'Upload to YouTube'}
     </button>
-    {upload?.state === 'error' && <div style={{ color: '#ff9b9b', fontSize: 11 }}>{upload.error}</div>}
-    {upload?.result && <div style={{ fontSize: 11, color: upload.result.privacyStatus === 'unlisted' ? '#eeeeee' : '#f2d1cf' }}>
+    {upload?.state === 'error' && <div style={{ color: 'var(--danger)', fontSize: 11 }}>{upload.error}</div>}
+    {upload?.result && <div style={{ fontSize: 11, color: upload.result.privacyStatus === 'unlisted' ? 'var(--text)' : 'var(--danger)' }}>
       Uploaded as {upload.result.privacyStatus}. {upload.result.privacyStatus !== 'unlisted' && 'Check YouTube Studio before sharing.'}
     </div>}
     {upload?.result && <div style={{ display: 'flex', gap: 12, fontSize: 12 }}>

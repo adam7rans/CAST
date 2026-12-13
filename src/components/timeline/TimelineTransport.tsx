@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
+import { MenuItem, Select } from '../ui/Menu';
 import { PLAYBACK_RATE_STEPS } from '../../hooks/usePlayback';
 import { fmt, type PreviewTimelineProps } from './timelineUtils';
 import type { TrackMode } from './useTimelineWorkspace';
@@ -32,21 +33,12 @@ export function TimelineTransport(p: Props) {
       <span className="timecode" title="Source position">
         {fmt(p.playhead)}
       </span>
-      <select
-        aria-label="Playback speed"
+      <Select
+        label="Playback speed"
         value={p.playbackRate}
-        className="action"
-        onChange={(e) => {
-          p.onSetPlaybackRate?.(Number(e.target.value));
-          e.currentTarget.blur();
-        }}
-      >
-        {PLAYBACK_RATE_STEPS.map((n) => (
-          <option key={n} value={n}>
-            {n}×
-          </option>
-        ))}
-      </select>
+        options={PLAYBACK_RATE_STEPS.map((n) => ({ value: n, label: `${n}×` }))}
+        onChange={(n) => p.onSetPlaybackRate?.(n)}
+      />
       <button className="action quiet" title={p.muted ? 'Unmute' : 'Mute'} onClick={p.onToggleMuted}>
         <Icon name={p.muted ? 'mute' : 'vol'} size={16} />
       </button>
@@ -69,15 +61,9 @@ export function TimelineTransport(p: Props) {
         )}
       >
         {(['auto', 'both', 'hidden'] as const).map((mode, i) => (
-          <button
-            key={mode}
-            className="action quiet"
-            data-dismiss
-            aria-pressed={p.tracks === mode}
-            onClick={() => p.setTracks(mode)}
-          >
+          <MenuItem key={mode} checked={p.tracks === mode} onClick={() => p.setTracks(mode)}>
             {['Auto · occupied only', 'Show both', 'Hide'][i]}
-          </button>
+          </MenuItem>
         ))}
       </Popover>
     </div>

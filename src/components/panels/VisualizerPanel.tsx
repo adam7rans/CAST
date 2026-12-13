@@ -38,7 +38,7 @@ export const VisualizerPanel: React.FC<Props> = ({ value, onChange }) => {
       <Slider label="opacity" value={value.opacity} min={0.05} max={1} step={0.01} onChange={(opacity) => set({ opacity })} />
       <ColorInput label="bass color" value={value.colorLow} onChange={(colorLow) => set({ colorLow })} />
       <ColorInput label="treble color" value={value.colorHigh} onChange={(colorHigh) => set({ colorHigh })} />
-      <div style={{ color: '#666', fontSize: 10, lineHeight: 1.5, marginTop: 8 }}>
+      <div style={{ color: 'var(--faint)', fontSize: 10, lineHeight: 1.5, marginTop: 8 }}>
         Spectrum shows bass at left and treble at right. MEL history scrolls recent frequency energy away from the selected edge.
       </div>
     </Section>

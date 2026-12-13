@@ -15,7 +15,7 @@ interface Props {
 
 const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, onDismiss }) => {
   const c = toast.type === 'error'
-    ? {bg:'#281c1d',border:'#724747',text:'#ffcaca',dot:'var(--danger)'}
+    ? {bg:'var(--danger-bg)',border:'var(--danger-line)',text:'var(--danger)',dot:'var(--danger)'}
     : {bg:'var(--raised)',border:'var(--edge)',text:'var(--text)',dot:'var(--muted)'};
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

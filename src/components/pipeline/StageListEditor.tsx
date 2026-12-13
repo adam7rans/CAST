@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Select as MenuSelect } from '../ui/Menu';
 import { Section } from '../Controls';
 import { C } from '../../lib/designTokens';
 import { SHADER_DEFINITIONS, createStage, getShaderDefinition } from '../../lib/pipeline/registry';
@@ -107,17 +108,14 @@ export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabe
             <button title="Remove" onClick={(e) => { e.stopPropagation(); remove(stage.id); }} style={iconButton}>✕</button>
           </div>
         ))}
-        <select
-          value=""
-          onChange={(e) => { if (e.target.value) add(e.target.value); }}
-          style={{
-            marginTop: 4, width: '100%', background: C.field, color: C.dim, border: `1px dashed ${C.line3}`, borderRadius: 5,
-            padding: '6px 8px', fontFamily: 'inherit', fontSize: 11.5, cursor: 'pointer',
-          }}
-        >
-          <option value="">+ Add shader…</option>
-          {SHADER_DEFINITIONS.map((d) => <option key={d.type} value={d.type}>{d.label} — {d.description}</option>)}
-        </select>
+        <MenuSelect
+          label="Add shader"
+          value={null}
+          placeholder="+ Add shader…"
+          options={SHADER_DEFINITIONS.map((d) => ({ value: d.type, label: d.label, hint: d.description }))}
+          onChange={(type) => add(type)}
+          style={{ marginTop: 4, width: '100%' }}
+        />
       </Section>
 
       {(selected === SOURCE || !selectedStage) && sourceControls}

@@ -1,32 +1,27 @@
-body {
-  --base:#101112; --panel:#191a1c; --raised:#292a2d; --edge:#35373a;
-  --text:#f2f2f2; --muted:#b0b2b6; --danger:#ff918c;
-  background:var(--base); color:var(--text); color-scheme:dark;
-  font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  accent-color:var(--text); font-variant-numeric:tabular-nums;
-}
+/* Shared interface classes. Values come from tokens.css. */
 button, input, select, textarea { font:inherit; color:inherit }
 button, summary, select { cursor:pointer }
 button:disabled,select:disabled { opacity:.5; cursor:default }
-:focus-visible, .slider:focus-within { outline:2px solid #eee !important; outline-offset:2px }
+/* Keyboard focus only, and quiet: a thin grey ring, never a white box. */
+:focus-visible, .slider:has(:focus-visible) { outline:1px solid var(--focus) !important; outline-offset:1px }
 button:enabled:hover { filter:brightness(1.17) }
 .bar,.row,.tabs,.action,.field,.timeline-tools { display:flex;align-items:center;gap:8px }
 .bar { padding:9px 16px; background:var(--panel); border-bottom:1px solid var(--edge); flex-wrap:wrap }
 .row,.tabs,.timeline-tools { flex-wrap:wrap }
 .push { margin-left:auto }
-.muted { color:var(--muted); font-size:12px }
-.title { font-size:15px; font-weight:600; letter-spacing:-.25px; margin:0 }
+.muted { color:var(--muted); font-size:var(--fs-sm) }
+.title { font-size:var(--fs-lg); font-weight:600; letter-spacing:-.25px; margin:0 }
 .action,.tabs button,.field select,.field input:not([type=checkbox]) {
-  padding:5px 10px; min-height:30px; border:0; border-radius:6px; background:var(--raised);
-  color:var(--text); justify-content:center; font-size:13px; max-width:100%;
+  padding:5px 10px; min-height:var(--control-h); border:0; border-radius:var(--radius); background:var(--raised);
+  color:var(--text); justify-content:center; font-size:var(--fs-md); max-width:100%;
 }
 button.action { gap:6px; white-space:nowrap; display:inline-flex }
 .action.quiet,.tabs button { background:transparent; color:var(--muted) }
-.action.quiet:hover,.tabs button:enabled:hover { background:#252629; color:var(--text) }
-.action.primary { background:var(--text); color:var(--base); font-weight:600; min-height:36px }
+.action.quiet:hover,.tabs button:enabled:hover { background:var(--hover); color:var(--text) }
+.action.primary { background:var(--text); color:var(--on-text); font-weight:600; min-height:var(--control-h-lg) }
 .action.danger,.error { color:var(--danger) }
 .action[aria-pressed=true],.tabs button[aria-pressed=true],.action[aria-expanded=true] {
-  background:var(--edge); color:var(--text); font-weight:500;
+  background:var(--selected); color:var(--text); font-weight:500;
 }
 .action.project { max-width:min(32vw,420px); padding:4px 0; background:none; font-size:15px; font-weight:600 }
 .project span,.truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
@@ -38,15 +33,30 @@ button.action { gap:6px; white-space:nowrap; display:inline-flex }
 .popup { position:relative; display:inline-flex; min-width:0 }
 .pop-content {
   position:absolute; top:calc(100% + 5px); left:0; z-index:310; min-width:205px;
-  max-width:min(325px,90vw); width:max-content; background:#222325; border:1px solid #424346;
-  border-radius:9px; padding:12px; box-shadow:0 10px 24px #0007;
+  max-width:min(325px,90vw); width:max-content; background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:var(--radius-lg); padding:var(--sp-3); box-shadow:var(--shadow);
   display:flex; flex-direction:column; gap:5px; font-size:13px; overflow-wrap:anywhere;
   max-height:60vh; overflow:auto;
 }
 .pop-content.end { left:auto;right:0 }
 .pop-content.above { top:auto;bottom:calc(100% + 5px) }
 .pop-content .action { justify-content:flex-start }
-.pop-content .action[aria-pressed=true] { box-shadow:inset 2px 0 var(--text) }
+/* Menus: one look for every dropdown and popover list. Check = selected; fill = hover/focus. */
+.pop-content.menu { z-index:400; padding:5px; gap:1px; width:max-content; max-width:min(360px,92vw) }
+.menu-item {
+  display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; gap:6px;
+  width:100%; min-height:28px; padding:4px 10px 4px 6px; border:0; border-radius:var(--radius-sm);
+  background:transparent; color:var(--text); text-align:left; font-size:var(--fs-md);
+}
+.menu-item:enabled:hover,.menu-item:focus-visible { background:var(--hover); filter:none; outline:none !important }
+.menu-item.danger { color:var(--danger) }
+.menu-sep { height:1px; background:var(--edge); margin:4px 2px; flex:none }
+.menu-check { display:flex; color:var(--text) }
+.menu-hint { color:var(--muted); font-size:var(--fs-sm); margin-left:12px }
+.select-trigger { justify-content:space-between !important; gap:8px; text-align:left; min-width:0 }
+.select-trigger svg { color:var(--muted) }
+.field .select-trigger { max-width:62% }
+.pop-content .field .select-trigger { max-width:none; width:160px }
 .field { justify-content:space-between; min-height:34px; gap:12px }
 .field input:not([type=checkbox]),.field select { min-width:0; max-width:62% }
 .pop-content .field select { max-width:none; width:160px }
@@ -54,13 +64,13 @@ button.action { gap:6px; white-space:nowrap; display:inline-flex }
 .field input[type=number] { width:80px }
 .field input[type=checkbox],.switch {
   appearance:none; padding:0; border:0; width:31px; height:18px; border-radius:12px;
-  background:#54565a; margin:0; flex:none; cursor:pointer;
+  background:var(--line-strong); margin:0; flex:none; cursor:pointer;
 }
-.field input[type=checkbox]:before,.switch:before { content:""; display:block; width:12px; height:12px; border-radius:50%; background:#fff; margin:3px }
+.field input[type=checkbox]:before,.switch:before { content:""; display:block; width:12px; height:12px; border-radius:50%; background:var(--text); margin:3px }
 .field input:checked,.switch[aria-checked=true] { background:var(--text) }
-.field input:checked:before,.switch[aria-checked=true]:before { background:var(--base); transform:translateX(13px) }
+.field input:checked:before,.switch[aria-checked=true]:before { background:var(--on-text); transform:translateX(13px) }
 .inspector { width:clamp(355px,30vw,420px); flex:none; min-height:0; border-left:1px solid var(--edge); background:var(--panel); display:flex; flex-direction:column }
-.cast-scroll { overflow:auto; flex:1; padding:16px; scrollbar-width:thin; scrollbar-color:#54565a transparent }
+.cast-scroll { overflow:auto; flex:1; padding:var(--sp-4); scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent }
 .cast-section { padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--edge) }
 .cast-section:last-child { border:0; margin-bottom:0 }
 .cast-section .section-label { font-weight:600; font-size:13px; margin-right:auto }
@@ -79,7 +89,7 @@ button.action { gap:6px; white-space:nowrap; display:inline-flex }
 .timeline-tools .action { min-height:27px;padding:4px 7px }
 .transport { gap:10px; margin-bottom:5px }
 .transport .play { border-radius:50%;width:30px;min-height:30px;padding:0 }
-.timecode { font:12px ui-monospace,Menlo,monospace }
+.timecode { font:var(--fs-sm) var(--mono) }
 @media(max-width:900px){
   .inspector { width:340px }
   .bar { gap:6px; padding:7px 10px }

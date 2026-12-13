@@ -74,7 +74,7 @@ export const MouthSoundsSection: React.FC<Props> = ({
       )}
     </div>
     {mouthDetectError && !mouthDetecting && (
-      <div style={{ color: '#ff8b84', fontSize: 12 }}>{mouthDetectError}</div>
+      <div style={{ color: 'var(--danger)', fontSize: 12 }}>{mouthDetectError}</div>
     )}
   </Section>
   );

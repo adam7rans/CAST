@@ -55,7 +55,7 @@ export const PlayPauseFlash: React.FC<{ flash: { key: number; icon: 'play' | 'pa
       aria-hidden
       style={{
         position: 'absolute', left: '50%', top: '50%', width: 64, height: 64, marginLeft: -32, marginTop: -32,
-        borderRadius: '50%', background: 'rgba(0,0,0,0.55)', color: '#fff', display: 'grid', placeItems: 'center',
+        borderRadius: '50%', background: 'rgba(0,0,0,0.55)', color: 'var(--text)', display: 'grid', placeItems: 'center',
         pointerEvents: 'none', zIndex: 150, animation: `cast-play-flash ${FLASH_MS}ms ease-out forwards`,
       }}
     >

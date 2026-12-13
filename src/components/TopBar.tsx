@@ -4,10 +4,10 @@ import type { MainTab } from '../lib/constants';
 import type { SidebarPanelProps } from './panels/SidebarPanel.types';
 import { Icon } from './ui/Icon';
 import { Popover } from './ui/Popover';
+import { MenuItem } from './ui/Menu';
 import { ProjectBar } from './ProjectBar';
 import { ShortcutsHelp } from './ShortcutsHelp';
 import { TabBar } from './Tabs';
-import './ui/workspace.css';
 
 export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
   const look = useRef<MainTab>('video');
@@ -39,9 +39,9 @@ export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
           </>
         )}
       >
-        <button className="action quiet" data-dismiss onClick={() => p.setMainTab('metal')}>
+        <MenuItem checked={p.mainTab === 'metal'} onClick={() => p.setMainTab('metal')}>
           OBS camera
-        </button>
+        </MenuItem>
         <span className="muted">Press ? for keyboard shortcuts</span>
       </Popover>
     </header>

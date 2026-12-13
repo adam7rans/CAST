@@ -9,7 +9,7 @@ import type { PipelineStage, ShaderDefinition, StageControl, StageParamValue } f
 
 const segmentStyle = (active: boolean): React.CSSProperties => ({
   flex: 1, padding: '4px 0', border: `1px solid ${C.line3}`, borderRadius: 3, cursor: 'pointer',
-  background: active ? C.line3 : 'transparent', color: active ? '#fff' : '#888',
+  background: active ? C.line3 : 'transparent', color: active ? 'var(--text)' : 'var(--muted)',
   fontFamily: 'inherit', fontSize: 11, letterSpacing: 0.5,
 });
 

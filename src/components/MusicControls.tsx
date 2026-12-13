@@ -24,8 +24,8 @@ const VolumeRow: React.FC<{
         style={{
           width: 28, height: 24, padding: 0, display: 'inline-flex',
           alignItems: 'center', justifyContent: 'center',
-          background: '#1a1a1a', color: isSilent ? '#888' : '#ddd',
-          border: '1px solid #2a2a2a', borderRadius: 3, cursor: 'pointer',
+          background: 'var(--panel)', color: isSilent ? 'var(--muted)' : 'var(--text)',
+          border: '1px solid var(--edge)', borderRadius: 3, cursor: 'pointer',
         }}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -127,19 +127,19 @@ export const MusicControls: React.FC<{
         />
         {hasMusic ? (
           <>
-            <div style={{ color: '#aaa', fontSize: 11, marginBottom: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               ♪ {musicName ?? 'music'}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                style={{ flex: 1, background: '#1a1a1a', color: '#ddd', border: '1px solid #2a2a2a', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+                style={{ flex: 1, background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
               >
                 Replace music…
               </button>
               <button
                 onClick={onClear}
-                style={{ background: '#1a1a1a', color: '#aaa', border: '1px solid #2a2a2a', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+                style={{ background: 'var(--panel)', color: 'var(--muted)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
               >
                 Remove
               </button>
@@ -148,7 +148,7 @@ export const MusicControls: React.FC<{
         ) : (
           <button
             onClick={() => fileInputRef.current?.click()}
-            style={{ width: '100%', background: '#46484d', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+            style={{ width: '100%', background: 'var(--selected)', color: 'var(--text)', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
           >
             Upload music…
           </button>

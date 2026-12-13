@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { splitSentences, type CaptionSentence, type TranscriptData } from '../lib/transcript';
 import type { CaptionStyle } from '../lib/types';
 import { fmt } from './timeline/timelineUtils';
@@ -54,12 +54,23 @@ export const CaptionLinesView: React.FC<Props> = (p) => {
   const listRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(400);
-  useEffect(() => {
+  // The list fills the inspector down to its bottom edge: whatever height is
+  // left below the list's top inside the scrolling panel.
+  const [fillH, setFillH] = useState<number | null>(null);
+  useLayoutEffect(() => {
     const el = listRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setViewportH(el.clientHeight));
+    const panel = el?.closest<HTMLElement>('.cast-scroll');
+    if (!el || !panel) return;
+    const fit = () => {
+      const padBottom = parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+      const top = el.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+      setFillH(Math.max(200, Math.floor(panel.clientHeight - padBottom - top)));
+      setViewportH(el.clientHeight);
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(panel);
     ro.observe(el);
-    setViewportH(el.clientHeight);
+    fit();
     return () => ro.disconnect();
   }, []);
 
@@ -92,7 +103,7 @@ export const CaptionLinesView: React.FC<Props> = (p) => {
       <div
         ref={listRef}
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-        style={{ height: 'calc(100vh - 300px)', minHeight: 200, overflowY: 'auto', border: '1px solid #222', borderRadius: 6, position: 'relative' }}
+        style={{ height: fillH ?? 'calc(100vh - 300px)', minHeight: 200, overflowY: 'auto', border: '1px solid var(--edge)', borderRadius: 6, position: 'relative' }}
       >
         <div style={{ height: lines.length * ROW_H + pad * 2, position: 'relative' }}>{rows}</div>
       </div>
@@ -116,11 +127,11 @@ const LineRow = memo(function LineRow({ line, top, active, cuts, onSeekMs }: {
       style={{
         position: 'absolute', top, left: 0, right: 0, height: ROW_H, boxSizing: 'border-box', overflow: 'hidden',
         display: 'grid', gridTemplateColumns: '58px 1fr', gap: 8, padding: '5px 8px', cursor: 'pointer',
-        borderBottom: '1px solid #1c1c1c', background: active ? '#35373a' : 'transparent', fontSize: 12, lineHeight: 1.5,
+        borderBottom: '1px solid var(--edge)', background: active ? 'var(--raised)' : 'transparent', fontSize: 12, lineHeight: 1.5,
       }}
     >
-      <span style={{ color: active ? '#eeeeee' : '#666', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{fmt(line.start / 1000)}</span>
-      <span style={{ color: active ? '#fff' : '#cfcfcf', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+      <span style={{ color: active ? 'var(--text)' : 'var(--faint)', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{fmt(line.start / 1000)}</span>
+      <span style={{ color: active ? 'var(--text)' : 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {line.words.length === 0 ? line.text : line.words.map((w, j) => {
           const cut = inCut(w.start, w.end, cuts);
           return (

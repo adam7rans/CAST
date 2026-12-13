@@ -91,9 +91,9 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8, marginBottom: 6, userSelect: 'none' }}>
       {/* labels: start / playhead / end */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#888' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--muted)' }}>
         <span title="export start">{formatTime(start)}</span>
-        <span title="playhead" style={{ color: '#ddd' }}>{formatTime(playhead)}</span>
+        <span title="playhead" style={{ color: 'var(--text)' }}>{formatTime(playhead)}</span>
         <span title="export end">{formatTime(end)}</span>
       </div>
 
@@ -104,7 +104,7 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
         {/* RANGE TRACK (top) */}
         <div style={{
           position: 'absolute', left: 0, right: 0, top: 2, height: 8,
-          background: '#1a1a1a', borderRadius: 4, border: '1px solid #2a2a2a',
+          background: 'var(--panel)', borderRadius: 4, border: '1px solid var(--edge)',
         }}>
           {/* selected range fill */}
           <div style={{
@@ -113,8 +113,8 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
             width: `${Math.max(0, endPct - startPct)}%`,
             top: 0, bottom: 0,
             background: '#ffffff33',
-            borderTop: '1px solid #46484d',
-            borderBottom: '1px solid #46484d',
+            borderTop: '1px solid var(--line-strong)',
+            borderBottom: '1px solid var(--line-strong)',
           }} />
           {/* start handle */}
           <div
@@ -124,7 +124,7 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
               position: 'absolute',
               left: `calc(${startPct}% - ${HANDLE_W / 2}px)`,
               top: -3, width: HANDLE_W, height: 14,
-              background: '#46484d', borderRadius: 2, cursor: 'ew-resize',
+              background: 'var(--selected)', borderRadius: 2, cursor: 'ew-resize',
               boxShadow: '0 0 4px rgba(200,202,206,0.6)',
             }}
           />
@@ -136,7 +136,7 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
               position: 'absolute',
               left: `calc(${endPct}% - ${HANDLE_W / 2}px)`,
               top: -3, width: HANDLE_W, height: 14,
-              background: '#46484d', borderRadius: 2, cursor: 'ew-resize',
+              background: 'var(--selected)', borderRadius: 2, cursor: 'ew-resize',
               boxShadow: '0 0 4px rgba(200,202,206,0.6)',
             }}
           />
@@ -147,7 +147,7 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
           onPointerDown={onPlayheadTrackClick}
           style={{
             position: 'absolute', left: 0, right: 0, top: 18, height: 8,
-            background: '#0d0d0d', borderRadius: 4, border: '1px solid #2a2a2a',
+            background: 'var(--base)', borderRadius: 4, border: '1px solid var(--edge)',
             cursor: 'pointer', overflow: 'hidden',
           }}
         >
@@ -159,7 +159,7 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
             position: 'absolute',
             left: `${startPct}%`,
             width: `${Math.max(0, endPct - startPct)}%`,
-            top: 0, bottom: 0, background: '#181818',
+            top: 0, bottom: 0, background: 'var(--panel)',
           }} />
           {/* playhead line */}
           <div
@@ -168,7 +168,7 @@ export const TimelineRange: React.FC<TimelineRangeProps> = ({
               position: 'absolute',
               left: `calc(${playPct}% - 1px)`,
               top: -2, bottom: -2, width: 2,
-              background: '#fff', cursor: 'ew-resize',
+              background: 'var(--text)', cursor: 'ew-resize',
               boxShadow: '0 0 4px rgba(255,255,255,0.7)',
             }}
           />

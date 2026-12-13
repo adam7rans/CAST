@@ -27,7 +27,7 @@ export const TimelineScrubBar: React.FC<Props> = ({ start, span, playhead, playh
         title={`Playhead ${fmt(playhead)} — drag to scrub`}
         style={{
           position: 'absolute', left: `calc(${visPlay}% - 6px)`, top: 14, width: 12, height: 6,
-          borderRadius: 999, background: '#ffffff', boxShadow: '0 0 8px rgba(255,255,255,0.45)',
+          borderRadius: 999, background: 'var(--text)', boxShadow: '0 0 8px rgba(255,255,255,0.45)',
           cursor: 'grab', zIndex: 8,
         }}
       />

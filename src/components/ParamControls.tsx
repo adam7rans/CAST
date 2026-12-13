@@ -207,9 +207,9 @@ export const VideoDitherSection: React.FC<{ value: VideoShaderParams; onChange: 
         <button
           onClick={() => set({ ditherGradient: false })}
           style={{
-            flex: 1, padding: '4px 0', border: '1px solid #333', borderRadius: 3,
-            background: !value.ditherGradient ? '#46484d' : 'transparent',
-            color: !value.ditherGradient ? '#fff' : '#888',
+            flex: 1, padding: '4px 0', border: '1px solid var(--edge)', borderRadius: 3,
+            background: !value.ditherGradient ? 'var(--selected)' : 'transparent',
+            color: !value.ditherGradient ? 'var(--text)' : 'var(--muted)',
             cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5,
           }}
         >
@@ -218,9 +218,9 @@ export const VideoDitherSection: React.FC<{ value: VideoShaderParams; onChange: 
         <button
           onClick={() => set({ ditherGradient: true })}
           style={{
-            flex: 1, padding: '4px 0', border: '1px solid #333', borderRadius: 3,
-            background: value.ditherGradient ? '#46484d' : 'transparent',
-            color: value.ditherGradient ? '#fff' : '#888',
+            flex: 1, padding: '4px 0', border: '1px solid var(--edge)', borderRadius: 3,
+            background: value.ditherGradient ? 'var(--selected)' : 'transparent',
+            color: value.ditherGradient ? 'var(--text)' : 'var(--muted)',
             cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5,
           }}
         >

@@ -203,7 +203,7 @@ export const PreviewArea: React.FC<Props> = ({
         style={{
           position: 'absolute', inset: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: '#888', flexDirection: 'column', gap: 12,
+          color: 'var(--muted)', flexDirection: 'column', gap: 12,
           background: 'rgba(0,0,0,0.35)',
         }}
       >

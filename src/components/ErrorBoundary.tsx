@@ -38,8 +38,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
             justifyContent: 'center',
             gap: 16,
             padding: 24,
-            background: '#111',
-            color: '#eee',
+            background: 'var(--base)',
+            color: 'var(--text)',
             fontFamily: 'system-ui, sans-serif',
             textAlign: 'center',
           }}
@@ -51,7 +51,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               maxHeight: 240,
               overflow: 'auto',
               whiteSpace: 'pre-wrap',
-              color: '#ff8080',
+              color: 'var(--danger)',
               fontSize: 13,
             }}
           >

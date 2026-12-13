@@ -61,7 +61,7 @@ export const MetalCameraPanel: React.FC = () => {
 
   if (!connected || !local) {
     return (
-      <div style={{ padding: 10, fontSize: 11.5, color: 'var(--muted-foreground, #999)', lineHeight: 1.6 }}>
+      <div style={{ padding: 10, fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6 }}>
         <div>{connecting ? 'Connecting to OBS…' : 'OBS not reachable.'}</div>
         {!connecting && (
           <div style={{ marginTop: 8 }}>
@@ -84,15 +84,15 @@ export const MetalCameraPanel: React.FC = () => {
       {/* status strip */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8, fontSize: 11,
-        color: 'var(--muted-foreground, #999)', padding: '2px 0 6px',
-        borderBottom: '1px solid #1f1f1f', marginBottom: 4,
+        color: 'var(--muted)', padding: '2px 0 6px',
+        borderBottom: '1px solid var(--edge)', marginBottom: 4,
       }}>
-        <span style={{ color: '#eeeeee' }}>●</span>
+        <span style={{ color: 'var(--text)' }}>●</span>
         <span>OBS live</span>
         <span style={{
           marginLeft: 'auto', padding: '1px 7px', borderRadius: 4,
-          background: virtualCamActive ? '#44464a' : '#27272a',
-          color: virtualCamActive ? '#eeeeee' : '#a1a1aa',
+          background: virtualCamActive ? 'var(--selected)' : 'var(--raised)',
+          color: virtualCamActive ? 'var(--text)' : 'var(--muted)',
           cursor: 'pointer', border: 'none', fontFamily: 'inherit', fontSize: 10.5,
         }}
           onClick={() => (virtualCamActive ? stopVirtualCam() : startVirtualCam())}
@@ -210,7 +210,7 @@ export const MetalCameraPanel: React.FC = () => {
           onChange={(v) => set({ zoom_amt: v })} />
       </Section>
 
-      <p style={{ fontSize: 10, color: 'var(--muted-foreground, #666)', margin: '8px 0 0', lineHeight: 1.5 }}>
+      <p style={{ fontSize: 10, color: 'var(--faint)', margin: '8px 0 0', lineHeight: 1.5 }}>
         Drives the cast-v2 shader filter inside OBS. Colors (gradient A/B, background)
         are edited in OBS's filter dialog.
       </p>

@@ -30,10 +30,10 @@ const MediaDropZone: React.FC<{
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '28px 16px',
-        border: `2px dashed ${over ? '#46484d' : '#444'}`,
+        border: `2px dashed ${over ? 'var(--line-strong)' : 'var(--line-strong)'}`,
         borderRadius: 6,
         background: over ? 'rgba(200,202,206,0.08)' : 'transparent',
-        color: over ? '#eeeeee' : '#666',
+        color: over ? 'var(--text)' : 'var(--faint)',
         cursor: 'pointer',
         transition: 'border-color 150ms, background 150ms, color 150ms',
         fontFamily: 'inherit',
@@ -75,8 +75,8 @@ export const VideoPanel: React.FC<Props> = ({
         <button
           onClick={onImportNativeMedia}
           style={{
-            display: 'block', width: '100%', padding: '10px 14px', background: '#46484d',
-            color: '#fff', borderRadius: 3, cursor: 'pointer', border: 'none',
+            display: 'block', width: '100%', padding: '10px 14px', background: 'var(--selected)',
+            color: 'var(--text)', borderRadius: 3, cursor: 'pointer', border: 'none',
             fontFamily: 'inherit', marginTop: 8,
           }}
         >
@@ -113,11 +113,11 @@ export const VideoPanel: React.FC<Props> = ({
                   <PipelineEditor vid={vid} setVid={setVid} playheadSecond={playheadSecond} />
                 ) : (
                 <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed #333', borderRadius: 5, color: 'var(--muted)', fontSize: 11 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed var(--edge)', borderRadius: 5, color: 'var(--muted)', fontSize: 11 }}>
                   <span>Fixed shader order. The pipeline lets you reorder and add shaders.</span>
                   <button
                     onClick={() => { if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid)); }}
-                    style={{ flexShrink: 0, padding: '3px 8px', background: '#46484d', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5 }}
+                    style={{ flexShrink: 0, padding: '3px 8px', background: 'var(--selected)', color: 'var(--text)', border: 'none', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5 }}
                   >
                     Use pipeline
                   </button>
@@ -159,7 +159,7 @@ export const VideoPanel: React.FC<Props> = ({
           <>
             <Section title="Source">
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-                <div style={{ color: '#aaa', minWidth: 0 }}>
+                <div style={{ color: 'var(--muted)', minWidth: 0 }}>
                   {videoInfo
                     ? <>{videoInfo.name}<br />{videoInfo.w}×{videoInfo.h} · {videoInfo.duration.toFixed(2)}s</>
                     : <>{audioInfo!.name}<br />audio-only · {audioInfo!.duration.toFixed(2)}s</>}
@@ -170,8 +170,8 @@ export const VideoPanel: React.FC<Props> = ({
                     flexShrink: 0,
                     display: 'inline-block',
                     padding: '6px 12px',
-                    background: '#222',
-                    color: '#ddd',
+                    background: 'var(--surface)',
+                    color: 'var(--text)',
                     borderRadius: 3,
                     cursor: 'pointer',
                     border: 'none',
@@ -195,7 +195,7 @@ export const VideoPanel: React.FC<Props> = ({
                       if (window.confirm('Switch THIS project back to the legacy shader? Your legacy settings come back exactly as they were before converting. Pipeline changes are not carried over. Undo (Cmd+Z) reverts it.')) setVid(convertToLegacy(vid));
                     } else if (window.confirm('Switch THIS project to the shader pipeline? The look stays the same; other projects are not affected. Undo (Cmd+Z) reverts it.')) setVid(convertToPipeline(vid));
                   }}
-                  style={{ padding: '6px 12px', background: '#222', color: '#ddd', borderRadius: 3, cursor: 'pointer', border: 'none', fontFamily: 'inherit' }}
+                  style={{ padding: '6px 12px', background: 'var(--surface)', color: 'var(--text)', borderRadius: 3, cursor: 'pointer', border: 'none', fontFamily: 'inherit' }}
                 >
                   {vid.pipeline ? 'Switch back to legacy shader…' : 'Convert this project to pipeline…'}
                 </button>

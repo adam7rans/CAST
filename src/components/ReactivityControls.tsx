@@ -8,8 +8,8 @@ export const BandMeter: React.FC<{ label: string; value: number }> = ({ label, v
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
       <span style={{ width: 36, color: 'var(--muted)', fontSize: 11 }}>{label}</span>
-      <div style={{ flex: 1, height: 8, background: '#1a1a1a', borderRadius: 2, overflow: 'hidden' }}>
-        <div style={{ width: `${pct.toFixed(1)}%`, height: '100%', background: '#46484d', transition: 'width 60ms linear' }} />
+      <div style={{ flex: 1, height: 8, background: 'var(--panel)', borderRadius: 2, overflow: 'hidden' }}>
+        <div style={{ width: `${pct.toFixed(1)}%`, height: '100%', background: 'var(--selected)', transition: 'width 60ms linear' }} />
       </div>
       <span style={{ width: 36, color: 'var(--muted)', fontSize: 10, textAlign: 'right' }}>{value.toFixed(2)}</span>
     </div>
@@ -37,7 +37,7 @@ export const ReactivityControls: React.FC<{
   return (
     <>
       {!hasAudio && (
-        <div style={{ color: '#aaa', fontSize: 11, padding: '4px 0 8px', borderBottom: '1px solid #1f1f1f', marginBottom: 8 }}>
+        <div style={{ color: 'var(--muted)', fontSize: 11, padding: '4px 0 8px', borderBottom: '1px solid var(--edge)', marginBottom: 8 }}>
           Load an audio file (Video tab → Choose video or audio…) to enable audio-reactive modulation.
         </div>
       )}

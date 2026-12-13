@@ -174,6 +174,8 @@ export function usePlaybackKeyboard(
       const el = e.target;
       if (!(el instanceof HTMLElement)) return false;
       if (isTextEntry(el)) return true;
+      // Open menus and popovers own the keyboard until they close.
+      if (el.closest('[role="menu"], .pop-content')) return true;
       const navKey = e.code === 'Space' || e.code === 'ArrowLeft' || e.code === 'ArrowRight';
       return navKey && el === keyboardFocused;
     };

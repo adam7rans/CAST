@@ -1,4 +1,6 @@
 import React from 'react';
+import './components/ui/tokens.css';
+import './components/ui/workspace.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './components/App';
 import { ErrorBoundary } from './components/ErrorBoundary';

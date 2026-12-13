@@ -2,6 +2,7 @@ import React from 'react';
 import type { SidebarPanelProps } from './panels/SidebarPanel.types';
 import { Icon } from './ui/Icon';
 import { Popover } from './ui/Popover';
+import { MenuItem } from './ui/Menu';
 
 const ratios = { '1920x1080': '16:9', '1080x1080': '1:1', '1080x1350': '4:5', '1080x1920': '9:16' };
 
@@ -31,24 +32,15 @@ export function FramePicker(
         )
       }
     >
-      <label className="field">
-        Frame
-        <select
-          value={p.activeGuide ?? ''}
-          onChange={(e) => {
-            const guide = p.availableGuides.find((g) => g.key === e.target.value);
-            p.setActiveGuide(guide?.key ?? null);
-            if (!guide) p.setCropToGuide(false);
-          }}
-        >
-          <option value="">None</option>
-          {p.availableGuides.map((g) => (
-            <option key={g.key} value={g.key}>
-              {ratios[g.key]} · {g.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <MenuItem dismiss={false} checked={!p.activeGuide} onClick={() => { p.setActiveGuide(null); p.setCropToGuide(false); }}>
+        None
+      </MenuItem>
+      {p.availableGuides.map((g) => (
+        <MenuItem key={g.key} dismiss={false} checked={p.activeGuide === g.key} hint={g.label}
+          onClick={() => p.setActiveGuide(g.key)}>
+          {ratios[g.key]}
+        </MenuItem>
+      ))}
       {p.activeGuide && (
         <label className="field">
           Crop output

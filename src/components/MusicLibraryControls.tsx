@@ -68,7 +68,7 @@ export const MusicLibraryControls: React.FC<{
         />
         <button
           onClick={() => fileInputRef.current?.click()}
-          style={{ width: '100%', background: '#46484d', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+          style={{ width: '100%', background: 'var(--selected)', color: 'var(--text)', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
         >
           Upload music files…
         </button>
@@ -81,14 +81,14 @@ export const MusicLibraryControls: React.FC<{
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button
               onClick={() => onSelectedAssetIdsChange(allSelected ? [] : assets.map((asset) => asset.id))}
-              style={{ background: '#1a1a1a', color: '#ddd', border: '1px solid #2a2a2a', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+              style={{ background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
             >
               {allSelected ? 'Clear selection' : 'Select all'}
             </button>
             <button
               onClick={onAutoArrangeSelected}
               disabled={selectedCount === 0}
-              style={{ background: selectedCount === 0 ? '#1a1a1a' : '#35373a', color: selectedCount === 0 ? '#666' : '#fff', border: `1px solid ${selectedCount === 0 ? '#2a2a2a' : '#46484d'}`, padding: '6px 10px', borderRadius: 3, cursor: selectedCount === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
+              style={{ background: selectedCount === 0 ? 'var(--panel)' : 'var(--raised)', color: selectedCount === 0 ? 'var(--faint)' : 'var(--text)', border: `1px solid ${selectedCount === 0 ? 'var(--edge)' : 'var(--line-strong)'}`, padding: '6px 10px', borderRadius: 3, cursor: selectedCount === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
             >
               Auto arrange selected
             </button>
@@ -107,9 +107,9 @@ export const MusicLibraryControls: React.FC<{
                     gap: 8,
                     alignItems: 'center',
                     padding: '6px 8px',
-                    border: '1px solid #262626',
+                    border: '1px solid var(--edge)',
                     borderRadius: 4,
-                    background: selected ? '#35373a' : '#111',
+                    background: selected ? 'var(--raised)' : 'var(--base)',
                   }}
                 >
                   <input
@@ -121,20 +121,20 @@ export const MusicLibraryControls: React.FC<{
                     }}
                   />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ color: '#ddd', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ color: 'var(--text)', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {asset.originalName}
                     </div>
                     <div style={{ color: 'var(--muted)', fontSize: 11 }}>{fmt(durations[asset.id])}</div>
                   </div>
                   <button
                     onClick={() => onSelectedAssetIdsChange(selected ? selectedAssetIds.filter((id) => id !== asset.id) : [...selectedAssetIds, asset.id])}
-                    style={{ background: '#1a1a1a', color: '#aaa', border: '1px solid #2a2a2a', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11 }}
+                    style={{ background: 'var(--panel)', color: 'var(--muted)', border: '1px solid var(--edge)', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11 }}
                   >
                     {selected ? 'Deselect' : 'Select'}
                   </button>
                   <button
                     onClick={() => onDeleteAsset(asset.id)}
-                    style={{ background: '#2a1313', color: '#ff8b84', border: '1px solid #5a2a2a', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11 }}
+                    style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid var(--danger-line)', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11 }}
                   >
                     Delete
                   </button>
@@ -153,7 +153,7 @@ export const MusicLibraryControls: React.FC<{
         {arrangedClipCount > 0 && (
           <button
             onClick={onClearTimeline}
-            style={{ alignSelf: 'flex-start', background: '#1a1a1a', color: '#ddd', border: '1px solid #2a2a2a', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
+            style={{ alignSelf: 'flex-start', background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
           >
             Clear arranged clips
           </button>
@@ -164,12 +164,12 @@ export const MusicLibraryControls: React.FC<{
         {selectedMusicClip ? (
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <div style={{ color: '#aaa', fontSize: 12, minWidth: 0 }}>
+              <div style={{ color: 'var(--muted)', fontSize: 12, minWidth: 0 }}>
                 {selectedMusicClipName ?? 'clip'} · track {selectedMusicClip.trackIndex + 1}
               </div>
               <button
                 onClick={onDeleteSelectedClip}
-                style={{ background: '#2a1313', color: '#ff8b84', border: '1px solid #5a2a2a', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, flexShrink: 0 }}
+                style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid var(--danger-line)', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, flexShrink: 0 }}
               >
                 Delete clip
               </button>

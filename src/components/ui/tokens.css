@@ -1,0 +1,59 @@
+/*
+ * CAST design tokens: the one place interface colors, type, spacing and
+ * shape are defined. Components use these through CSS (var(--…)) or through
+ * `C` in src/lib/designTokens.ts, which points at the same variables.
+ * Footage, caption, shader and export colors are project data, not tokens.
+ * See docs/design-system.md.
+ */
+:root {
+  /* Surfaces, darkest to lightest */
+  --base: #101112;      /* app canvas, header, timeline */
+  --panel: #191a1c;     /* inspector and cards */
+  --surface: #222325;   /* popovers, menus, dialogs */
+  --raised: #292a2d;    /* buttons, fields, chips */
+  --hover: #303134;     /* hover and keyboard highlight */
+  --selected: #35373a;  /* chosen tab or toggle */
+
+  /* Lines */
+  --edge: #35373a;        /* dividers, quiet borders */
+  --line-strong: #46484d; /* control borders, popover border */
+
+  /* Text */
+  --text: #f2f2f2;   /* primary */
+  --muted: #b0b2b6;  /* labels, secondary */
+  --faint: #8b8d92;  /* hints, disabled, timestamps */
+  --on-text: #101112; /* text on a light (primary) button */
+
+  /* Meaning: the only color in the interface */
+  --danger: #ff918c;
+  --danger-bg: #2a1616;
+  --danger-line: #5a2a2a;
+
+  /* Effects */
+  --focus: #8b8d92;
+  --scrim: rgba(0, 0, 0, 0.7);
+  --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+  --fs-xs: 11px;  /* counts, tiny hints */
+  --fs-sm: 12px;  /* secondary text, timecodes */
+  --fs-md: 13px;  /* labels, controls, body */
+  --fs-lg: 15px;  /* panel and project titles */
+
+  /* Space: a 4px grid */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px;
+
+  /* Shape and size */
+  --radius-sm: 5px;  /* menu items, small chips */
+  --radius: 6px;     /* buttons, fields */
+  --radius-lg: 9px;  /* popovers, dialogs, cards */
+  --control-h: 30px; --control-h-sm: 27px; --control-h-lg: 36px;
+}
+
+body {
+  background: var(--base); color: var(--text); color-scheme: dark;
+  font: var(--fs-md)/1.4 var(--font);
+  accent-color: var(--text); font-variant-numeric: tabular-nums;
+}

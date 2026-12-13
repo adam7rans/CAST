@@ -82,10 +82,10 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
             key={i}
             id={isCurrent ? 'current-search-match' : undefined}
             style={{
-              background: isCurrent ? '#46484d' : '#33363a',
-              color: '#fff',
+              background: isCurrent ? 'var(--selected)' : 'var(--raised)',
+              color: 'var(--text)',
               borderRadius: 2,
-              boxShadow: isCurrent ? '0 0 0 1px #fff' : 'none',
+              boxShadow: isCurrent ? '0 0 0 1px var(--text)' : 'none',
               zIndex: isCurrent ? 1 : 0,
               position: 'relative',
               padding: '1px 0'
@@ -145,9 +145,9 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
             }}
             style={{
               width: '100%',
-              background: '#1a1a1a',
-              border: '1px solid #333',
-              color: '#eee',
+              background: 'var(--panel)',
+              border: '1px solid var(--edge)',
+              color: 'var(--text)',
               padding: '8px 12px',
               borderRadius: 4,
               fontSize: 13,
@@ -156,12 +156,12 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
           />
           {searchTerm && (
             <div style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', gap: 4 }}>
-               <span style={{ fontSize: 11, color: '#666', marginRight: 4 }}>
+               <span style={{ fontSize: 11, color: 'var(--faint)', marginRight: 4 }}>
                 {matchCount > 0 ? `${currentMatchIndex + 1}/${matchCount}` : '0/0'}
               </span>
               <button
                 onClick={() => setSearchTerm('')}
-                style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: 14 }}
+                style={{ background: 'none', border: 'none', color: 'var(--faint)', cursor: 'pointer', fontSize: 14 }}
               >
                 ×
               </button>
@@ -173,7 +173,7 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
             onClick={() => navigateMatch(-1)}
             disabled={matchCount === 0}
             style={{
-              background: '#222', border: '1px solid #333', color: '#ccc',
+              background: 'var(--surface)', border: '1px solid var(--edge)', color: 'var(--text)',
               padding: '4px 8px', borderRadius: 4, cursor: matchCount > 0 ? 'pointer' : 'default',
               opacity: matchCount > 0 ? 1 : 0.5
             }}
@@ -184,7 +184,7 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
             onClick={() => navigateMatch(1)}
             disabled={matchCount === 0}
             style={{
-              background: '#222', border: '1px solid #333', color: '#ccc',
+              background: 'var(--surface)', border: '1px solid var(--edge)', color: 'var(--text)',
               padding: '4px 8px', borderRadius: 4, cursor: matchCount > 0 ? 'pointer' : 'default',
               opacity: matchCount > 0 ? 1 : 0.5
             }}
@@ -194,7 +194,7 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
         </div>
       </div>
 
-      <div style={{ position: 'relative', flex: 1, border: '1px solid #222', borderRadius: 4, overflow: 'hidden', background: '#050505' }}>
+      <div style={{ position: 'relative', flex: 1, border: '1px solid var(--edge)', borderRadius: 4, overflow: 'hidden', background: 'var(--base)' }}>
         <div
           ref={highlightRef}
           aria-hidden="true"
@@ -228,14 +228,14 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
             height: '100%',
             padding: 10,
             background: 'transparent',
-            color: '#ccc',
+            color: 'var(--text)',
             border: 'none',
             fontFamily: 'monospace',
             fontSize: 12,
             lineHeight: '1.5',
             resize: 'none',
             outline: 'none',
-            caretColor: '#fff',
+            caretColor: 'var(--text)',
             whiteSpace: 'pre-wrap',
             wordWrap: 'break-word',
             overflow: 'auto',
@@ -244,7 +244,7 @@ export const CaptionsEditor = React.memo(function CaptionsEditor({ transcript, o
       </div>
 
       {error && (
-        <div style={{ color: '#f85149', fontSize: 11, padding: '4px 8px', background: 'rgba(248, 81, 73, 0.1)', borderRadius: 3 }}>
+        <div style={{ color: 'var(--danger)', fontSize: 11, padding: '4px 8px', background: 'rgba(248, 81, 73, 0.1)', borderRadius: 3 }}>
           Invalid JSON: {error}
         </div>
       )}

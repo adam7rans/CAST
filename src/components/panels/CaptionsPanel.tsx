@@ -182,12 +182,12 @@ export const CaptionsPanel: React.FC<Props> = ({
         <button
           onClick={onPropagateCaptions}
           style={{
-            width: '100%', padding: '6px 0', background: '#1a1a1a',
-            border: '1px solid #2a2a2a', borderRadius: 4, color: '#aaa',
+            width: '100%', padding: '6px 0', background: 'var(--panel)',
+            border: '1px solid var(--edge)', borderRadius: 4, color: 'var(--muted)',
             cursor: 'pointer', fontSize: 11, fontFamily: 'inherit',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#252525'; e.currentTarget.style.color = '#ddd'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = '#1a1a1a'; e.currentTarget.style.color = '#aaa'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--hover)'; e.currentTarget.style.color = 'var(--text)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--panel)'; e.currentTarget.style.color = 'var(--muted)'; }}
         >
           Propagate to all crops
         </button>

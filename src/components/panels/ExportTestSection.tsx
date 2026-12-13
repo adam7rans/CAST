@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Select as MenuSelect } from '../ui/Menu';
 import {
   listQualityTestSources, openExportFolder, runQualityTests,
   type QualityTestResult, type QualityTestSource,
@@ -73,16 +74,14 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
       ) : (
         <>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <select
+            <MenuSelect
+              label="Test source"
               value={sourceName}
-              onChange={(e) => setSourceName(e.target.value)}
               disabled={running}
-              style={{ flex: 2, minWidth: 140, background: '#161616', border: '1px solid #2a2a2a', borderRadius: 4, color: '#ddd', padding: '4px 8px', fontSize: 12, fontFamily: 'inherit' }}
-            >
-              {sources.map((s) => (
-                <option key={`${s.exportId}/${s.name}`} value={s.name}>{s.name}</option>
-              ))}
-            </select>
+              options={sources.map((s) => ({ value: s.name, label: s.name }))}
+              onChange={setSourceName}
+              style={{ flex: 2, minWidth: 140 }}
+            />
             <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
               @
               <input
@@ -92,24 +91,22 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
                 value={offsetSec}
                 onChange={(e) => setOffsetSec(Math.max(0, Number(e.target.value) || 0))}
                 disabled={running}
-                style={{ width: 56, background: '#161616', border: '1px solid #2a2a2a', borderRadius: 4, color: '#ddd', padding: '4px 6px', fontSize: 12, fontFamily: 'inherit' }}
+                style={{ width: 56, background: 'var(--panel)', border: '1px solid var(--edge)', borderRadius: 4, color: 'var(--text)', padding: '4px 6px', fontSize: 12, fontFamily: 'inherit' }}
               />
               s
             </label>
-            <select
+            <MenuSelect
+              label="Test length"
               value={lengthSec}
-              onChange={(e) => setLengthSec(Number(e.target.value))}
               disabled={running}
-              style={{ background: '#161616', border: '1px solid #2a2a2a', borderRadius: 4, color: '#ddd', padding: '4px 8px', fontSize: 12, fontFamily: 'inherit' }}
-            >
-              <option value={5}>5s</option>
-              <option value={10}>10s</option>
-            </select>
+              options={[{ value: 5, label: '5s' }, { value: 10, label: '10s' }]}
+              onChange={setLengthSec}
+            />
             <button
               onClick={run}
               disabled={running || !sourceName}
               style={{
-                background: '#35373a', border: '1px solid #46484d', color: '#fff',
+                background: 'var(--raised)', border: '1px solid var(--line-strong)', color: 'var(--text)',
                 borderRadius: 4, padding: '4px 12px', fontSize: 12, fontFamily: 'inherit',
                 cursor: running || !sourceName ? 'default' : 'pointer',
                 opacity: running || !sourceName ? 0.5 : 1,
@@ -143,20 +140,20 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
                       key={r.key}
                       title={r.detail}
                       style={{
-                        borderTop: '1px solid #1f1f1f',
-                        background: best?.key === r.key ? '#35373a' : 'transparent',
+                        borderTop: '1px solid var(--edge)',
+                        background: best?.key === r.key ? 'var(--raised)' : 'transparent',
                       }}
                     >
-                      <td style={{ padding: '5px 6px', color: best?.key === r.key ? '#eeeeee' : '#ddd' }}>
+                      <td style={{ padding: '5px 6px', color: best?.key === r.key ? 'var(--text)' : 'var(--text)' }}>
                         {r.label}{best?.key === r.key ? ' ★' : ''}
                       </td>
-                      <td style={{ padding: '5px 6px', textAlign: 'right', color: '#aaa', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '5px 6px', textAlign: 'right', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
                         {formatMB(r.sizeBytes)}
                       </td>
-                      <td style={{ padding: '5px 6px', textAlign: 'right', color: '#aaa', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '5px 6px', textAlign: 'right', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
                         {r.gbPerHour.toFixed(1)}
                       </td>
-                      <td style={{ padding: '5px 6px', textAlign: 'right', color: '#aaa', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '5px 6px', textAlign: 'right', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
                         {r.ssim === null ? '—' : r.ssim.toFixed(3)}
                       </td>
                     </tr>
@@ -166,7 +163,7 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
               {folder && exportId && projectId && (
                 <button
                   onClick={() => openExportFolder(projectId, exportId).catch(() => addToast('Could not open folder', 'error'))}
-                  style={{ background: '#1a1a1a', border: '1px solid #2a2a2a', color: '#ddd', borderRadius: 4, padding: '4px 12px', fontSize: 12, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' }}
+                  style={{ background: 'var(--panel)', border: '1px solid var(--edge)', color: 'var(--text)', borderRadius: 4, padding: '4px 12px', fontSize: 12, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' }}
                 >
                   Open test files
                 </button>

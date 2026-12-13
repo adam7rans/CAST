@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { menuKeys } from './Menu';
 
 export const Popover: React.FC<{
   trigger: (open: boolean) => React.ReactNode;
@@ -28,6 +29,10 @@ export const Popover: React.FC<{
       ref={ref}
       className={'popup ' + className}
       onKeyDown={(e) => {
+        if (open && (e.target as Element).classList.contains('menu-item')) {
+          menuKeys(e, (refocus) => { setOpen(false); if (refocus) button.current?.focus(); });
+          return;
+        }
         if (open && e.key === 'Escape') {
           e.stopPropagation();
           setOpen(false);
@@ -51,7 +56,8 @@ export const Popover: React.FC<{
           onClick={(e) => {
             if ((e.target as HTMLElement).closest('[data-dismiss]')) {
               setOpen(false);
-              button.current?.focus();
+              // Only a keyboard choice returns focus; a mouse choice leaves no ring behind.
+              if (e.detail === 0) button.current?.focus();
             }
           }}
         >

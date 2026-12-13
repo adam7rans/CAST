@@ -1,4 +1,5 @@
 import React from 'react';
+import { Select as MenuSelect } from '../ui/Menu';
 import {
   DEFAULT_BACKGROUND, DEFAULT_DITHER,
   type BackgroundParams, type DitherParams,
@@ -21,20 +22,19 @@ const control: React.CSSProperties = {
    Picking a preset loads its noise + dither look and switches to the Shader mode. */
 export const BackgroundPresetPicker: React.FC<Props> = ({ setBg, setBgDither, addToast }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-    <select
-      title="Load a background preset"
-      value=""
-      onChange={(e) => {
-        const p = PRESETS.find((x) => x.name === e.target.value);
+    <MenuSelect
+      label="Load a background preset"
+      value={null}
+      placeholder="Preset…"
+      options={PRESETS.map((p) => ({ value: p.name, label: p.name }))}
+      onChange={(name) => {
+        const p = PRESETS.find((x) => x.name === name);
         if (!p) return;
         setBg((cur) => ({ ...p.background, mode: 'shader', solidColor: cur.solidColor }));
         setBgDither(p.dither);
       }}
-      style={{ ...control, padding: '0 6px', maxWidth: 97 }}
-    >
-      <option value="">Preset…</option>
-      {PRESETS.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-    </select>
+      style={{ maxWidth: 120 }}
+    />
     <button
       title="Reset background to defaults"
       onClick={() => {

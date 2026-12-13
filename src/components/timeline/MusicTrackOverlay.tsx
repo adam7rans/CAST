@@ -44,14 +44,14 @@ export const MusicTrackOverlay: React.FC<Props> = ({
           style={{
             position: 'relative',
             height: 26,
-            background: lane === 0 ? '#111' : '#0d0d0d',
-            borderTop: lane === 0 ? '1px solid #242424' : '1px solid #1d1d1d',
-            borderBottom: lane === 1 ? '1px solid #242424' : undefined,
+            background: lane === 0 ? 'var(--base)' : 'var(--base)',
+            borderTop: lane === 0 ? '1px solid var(--edge)' : '1px solid var(--edge)',
+            borderBottom: lane === 1 ? '1px solid var(--edge)' : undefined,
             cursor: 'ew-resize',
             userSelect: 'none',
           }}
         >
-          <div style={{ position: 'absolute', left: 6, top: 5, color: '#555', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1 }}>
+          <div style={{ position: 'absolute', left: 6, top: 5, color: 'var(--faint)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1 }}>
             A{lane + 1}
           </div>
           {clips.filter((clip) => clip.trackIndex === lane).map((clip) => {
@@ -156,7 +156,7 @@ export const MusicTrackOverlay: React.FC<Props> = ({
                     />
                   </>
                 )}
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', padding: '0 8px', color: '#eee', fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', padding: '0 8px', color: 'var(--text)', fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {clipLabels[clip.id] ?? `Track ${clip.trackIndex + 1}`}
                 </div>
               </div>

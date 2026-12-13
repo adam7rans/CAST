@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
+import { MenuItem } from '../ui/Menu';
 import { fmt, type PreviewTimelineProps } from './timelineUtils';
 import type { usePreviewTimelineState } from './usePreviewTimelineState';
 
@@ -35,45 +36,39 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
           )}
         >
           {p.microTimelines.map((c) => (
-            <button
+            <MenuItem
               key={c.id}
-              data-dismiss
-              className="action quiet"
-              aria-pressed={clip?.id === c.id}
+              checked={clip?.id === c.id}
+              hint={fmt(c.endSecond - c.startSecond)}
               onClick={() => {
                 p.onSelectClip(c.id);
                 p.onPlayheadChange(c.startSecond);
                 t.focusClip(c);
               }}
             >
-              {c.name} <span className="muted push">{fmt(c.endSecond - c.startSecond)}</span>
-            </button>
+              {c.name}
+            </MenuItem>
           ))}
           {clip && item === 'clip' && (
             <>
-              <button className="action quiet" data-dismiss onClick={() => p.onSelectClip(null)}>
-                Deselect clip
-              </button>
-              <button
-                className="action quiet"
-                data-dismiss
+              <div className="menu-sep" />
+              <MenuItem onClick={() => p.onSelectClip(null)}>Deselect clip</MenuItem>
+              <MenuItem
                 onClick={() => {
                   const name = window.prompt('Clip name', clip.name)?.trim();
                   if (name) p.onRenameClip?.(clip.id, name);
                 }}
               >
                 Rename clip
-              </button>
-              <button
-                className="action danger"
-                data-dismiss
+              </MenuItem>
+              <MenuItem
+                danger
                 onClick={() => {
                   if (window.confirm('Delete “' + clip.name + '” from this project?')) p.onDeleteClip?.(clip.id);
                 }}
               >
-                <Icon name="trash" />
                 Delete clip
-              </button>
+              </MenuItem>
             </>
           )}
         </Popover>

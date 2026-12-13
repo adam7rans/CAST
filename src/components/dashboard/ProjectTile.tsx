@@ -43,7 +43,7 @@ const Thumb: React.FC<{ project: ProjectSummary; height?: number; showDuration?:
   return (
     <div style={{
       position: 'relative', width: '100%', aspectRatio: height ? undefined : '16 / 9', height,
-      background: 'linear-gradient(135deg, #151515, #0d0d0d)', overflow: 'hidden', borderRadius: height ? 6 : 0,
+      background: 'linear-gradient(135deg, var(--panel), var(--base))', overflow: 'hidden', borderRadius: height ? 6 : 0,
       display: 'grid', placeItems: 'center', flexShrink: 0,
     }}>
       {url && !failed ? (
@@ -55,7 +55,7 @@ const Thumb: React.FC<{ project: ProjectSummary; height?: number; showDuration?:
       {showDuration && duration && (
         <span style={{
           position: 'absolute', right: 8, bottom: 8, fontSize: 11, padding: '1px 6px', borderRadius: 4,
-          background: '#000000c0', color: '#eee', fontVariantNumeric: 'tabular-nums',
+          background: '#000000c0', color: 'var(--text)', fontVariantNumeric: 'tabular-nums',
         }}>{duration}</span>
       )}
     </div>

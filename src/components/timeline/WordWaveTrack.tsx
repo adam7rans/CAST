@@ -82,8 +82,8 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
     const selected = isSelected(index);
     const textStyle: React.CSSProperties = {
       fontSize: WORD_FONT_PX, lineHeight: `${ROW_H}px`, whiteSpace: 'nowrap', paddingLeft: 3,
-      color: cut ? '#a6a6a6' : selected ? '#fff' : '#c8c8c8',
-      textDecoration: cut ? 'line-through' : 'none', textDecorationColor: '#ddd', textDecorationThickness: 2,
+      color: cut ? 'var(--muted)' : selected ? 'var(--text)' : 'var(--text)',
+      textDecoration: cut ? 'line-through' : 'none', textDecorationColor: 'var(--text)', textDecorationThickness: 2,
     };
     return (
       <div
@@ -94,11 +94,11 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
       >
         {/* the box is as long as the word is spoken; the slot behind it runs to the next word */}
         <div style={{
-          position: 'absolute', left: 0, top: 0, width: widthPx, height: ROW_H, borderLeft: '1px solid #3a3a3a',
+          position: 'absolute', left: 0, top: 0, width: widthPx, height: ROW_H, borderLeft: '1px solid var(--edge)',
           background: selected ? 'rgba(156,156,156,0.5)' : cut ? 'rgba(140,140,140,0.14)' : 'rgba(255,255,255,0.05)',
         }} />
         {textRow === 0 && <div style={{ position: 'relative', height: ROW_H, overflow: 'hidden' }}><span style={textStyle}>{word.text}</span></div>}
-        {textRow === 1 && <div style={{ ...textStyle, position: 'absolute', top: ROW_H, color: selected ? '#fff' : cut ? '#a6a6a6' : '#8a8a8a' }}>{word.text}</div>}
+        {textRow === 1 && <div style={{ ...textStyle, position: 'absolute', top: ROW_H, color: selected ? 'var(--text)' : cut ? 'var(--muted)' : 'var(--muted)' }}>{word.text}</div>}
       </div>
     );
   })), [dense, placed, activeCuts, isSelected, press]);
@@ -112,7 +112,7 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
           const hit = rect ? wordAtX(placed, e.clientX - rect.left) : null;
           if (hit) selection.enter(hit.index);
         }}
-        style={{ position: 'relative', height: WAVE_H + ROW_H * 2 + 4, background: '#101010', border: '1px solid #222', borderRadius: 4, overflow: 'hidden', userSelect: 'none' }}
+        style={{ position: 'relative', height: WAVE_H + ROW_H * 2 + 4, background: 'var(--base)', border: '1px solid var(--edge)', borderRadius: 4, overflow: 'hidden', userSelect: 'none' }}
       >
         <canvas
           ref={canvasRef}
@@ -121,11 +121,11 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
         />
         {wordLayer}
         {playPct >= 0 && playPct <= 100 && (
-          <div style={{ position: 'absolute', left: `calc(${playPct}% - 1px)`, top: 0, bottom: 0, width: 2, background: '#fff', opacity: 0.8, pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', left: `calc(${playPct}% - 1px)`, top: 0, bottom: 0, width: 2, background: 'var(--text)', opacity: 0.8, pointerEvents: 'none' }} />
         )}
       </div>
       {selection.count > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 10, color: '#aaa' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 10, color: 'var(--muted)' }}>
           <span>{selection.count} word{selection.count === 1 ? '' : 's'} selected</span>
           <button onClick={selection.skip} title="Skip the selected words (S)" className="action">Skip (S)</button>
           <button onClick={selection.clear} title="Clear the selection (Esc)" className="action quiet">Clear</button>

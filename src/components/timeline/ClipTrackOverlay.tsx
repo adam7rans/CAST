@@ -156,7 +156,7 @@ export const ClipTrackOverlay: React.FC<Props> = ({
           <div style={{
             position: 'absolute', left: `calc(${pVis}% - 1px)`,
             top: 0, bottom: 0, width: 2,
-            background: '#fff', borderStyle: 'dashed',
+            background: 'var(--text)', borderStyle: 'dashed',
             pointerEvents: 'none', zIndex: 4,
           }} />
         );

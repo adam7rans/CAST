@@ -11,9 +11,9 @@ export function ChaptersSection({ chapters, busy, canGenerate, onGenerate, onCom
       <button style={button} disabled={!canGenerate || busy} onClick={onGenerate}>{busy ? 'Generating…' : 'Generate 3 versions'}</button>
       {chapters && <button style={button} disabled={!canGenerate} onClick={onCompare}>Compare versions</button>}
     </div>
-    {chapters && <div style={{ maxHeight: 185, overflowY: 'auto' }}>{chapters.map(c => <div key={c.start} style={{ fontSize: 11, padding: '4px 0', borderTop: '1px solid #222' }}>
-      <button onClick={() => onSeek(c.sourceStart ?? c.start)} style={{ border: 0, background: 'transparent', color: '#8bbcff', cursor: 'pointer', marginRight: 6 }}>{formatTime(c.start)}</button>
-      <span style={{ color: '#ddd' }}>{c.title}</span>
+    {chapters && <div style={{ maxHeight: 185, overflowY: 'auto' }}>{chapters.map(c => <div key={c.start} style={{ fontSize: 11, padding: '4px 0', borderTop: '1px solid var(--edge)' }}>
+      <button onClick={() => onSeek(c.sourceStart ?? c.start)} style={{ border: 0, background: 'transparent', color: 'var(--text)', textDecoration: 'underline', cursor: 'pointer', marginRight: 6 }}>{formatTime(c.start)}</button>
+      <span style={{ color: 'var(--text)' }}>{c.title}</span>
     </div>)}</div>}
   </Section>;
 }

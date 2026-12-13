@@ -5,12 +5,12 @@ import type { ProjectMeta } from '../lib/projectApi';
 export const ProjectStatusPanel: React.FC<{ project: ProjectMeta | undefined; status: ProjectTaskStatus }> = ({ project, status }) => {
   // Only show the panel for actionable states — hide once a load/save succeeds
   if (status.kind === 'success') return null;
-  const color = status.kind === 'error' ? '#ef4444' : 'var(--muted)';
+  const color = status.kind === 'error' ? 'var(--danger)' : 'var(--muted)';
   return (
-    <div style={{ padding: '8px 10px', borderBottom: '1px solid #1f1f1f', background: '#0a0a0a' }}>
+    <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--edge)', background: 'var(--base)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
-        <span style={{ color: '#aaa', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ color: 'var(--muted)', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {project ? status.message : 'No project selected'}
         </span>
         {typeof status.progress === 'number' && (

@@ -1,4 +1,5 @@
 import { FramePicker } from './FramePicker';
+import { Select as MenuSelect } from './ui/Menu';
 import React, { useContext, useMemo } from 'react';
 import { planExport } from '../hooks/useExporter.shared';
 import { removeDisabled } from '../hooks/useSkipGaps';
@@ -64,14 +65,15 @@ export function ExportPanel(p: SidebarPanelProps) {
         <h2 className="title truncate" title={title}>
           {title}
         </h2>
-        <select
-          aria-label="Export range"
+        <MenuSelect
+          label="Export range"
           value={editorMode}
-          onChange={(e) => p.setEditorMode(e.target.value === 'full' ? 'full' : 'clips')}
-        >
-          <option value="clips">Clips</option>
-          <option value="full">Full · {p.fullChunkCount} parts</option>
-        </select>
+          options={[
+            { value: 'clips', label: 'Clips' },
+            { value: 'full', label: `Full · ${p.fullChunkCount} parts` },
+          ]}
+          onChange={(v) => p.setEditorMode(v)}
+        />
       </div>
       <div className="muted">
         {fmt(timing.duration)}
@@ -81,13 +83,15 @@ export function ExportPanel(p: SidebarPanelProps) {
       <div style={{ marginTop: 16 }}>
         <label className="field">
           Profile
-          <select
+          <MenuSelect
+            label="Export profile"
             value={params.exportMode ?? 'web'}
-            onChange={(e) => set({ exportMode: e.target.value === 'master' ? 'master' : 'web' })}
-          >
-            <option value="web">YouTube</option>
-            <option value="master">Master (RAW)</option>
-          </select>
+            options={[
+              { value: 'web', label: 'YouTube' },
+              { value: 'master', label: 'Master (RAW)' },
+            ]}
+            onChange={(v) => set({ exportMode: v })}
+          />
         </label>
         {guide ? (
           <div className="field">

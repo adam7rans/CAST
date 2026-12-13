@@ -50,7 +50,7 @@ export const DeleteProjectDialog: React.FC<Props> = ({ project, onCancel, onDele
     <div
       role="presentation"
       onClick={() => !busy && onCancel()}
-      style={{ position: 'fixed', inset: 0, zIndex: 950, background: '#000000a8', display: 'grid', placeItems: 'center', padding: 16 }}
+      style={{ position: 'fixed', inset: 0, zIndex: 950, background: 'var(--scrim)', display: 'grid', placeItems: 'center', padding: 16 }}
     >
       <div
         role="alertdialog"
@@ -59,7 +59,7 @@ export const DeleteProjectDialog: React.FC<Props> = ({ project, onCancel, onDele
         aria-describedby="cdash-del-body"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 'min(440px, 100%)', background: '#141414', border: `1px solid ${C.line3}`, borderRadius: 12,
+          width: 'min(440px, 100%)', background: 'var(--panel)', border: `1px solid ${C.line3}`, borderRadius: 12,
           padding: 22, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 24px 60px #000c',
         }}
       >

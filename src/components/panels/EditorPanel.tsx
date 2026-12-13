@@ -10,9 +10,9 @@ import type { EditorSubTab } from '../../lib/constants';
 
 const fieldStyle: React.CSSProperties = {
   width: '100%',
-  background: '#0a0a0a',
-  color: '#ddd',
-  border: '1px solid #333',
+  background: 'var(--base)',
+  color: 'var(--text)',
+  border: '1px solid var(--edge)',
   padding: '6px 8px',
   borderRadius: 3,
   fontFamily: 'inherit',
@@ -114,14 +114,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
 
           {selectedGap && <Section title="Selected cut">
 
-                <div style={{ color: '#aaa', fontSize: 12, lineHeight: 1.45 }}>
+                <div style={{ color: 'var(--muted)', fontSize: 12, lineHeight: 1.45 }}>
                   {formatGapKind(selectedGap)}
                   {selectedGap.label ? ` · ${selectedGap.label}` : ''}
                   {selectedGapDisabled ? ' · disabled' : ''}
                   {selectedGapHasOverride ? ' · edited' : ''}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, color: '#aaa', fontSize: 11 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
                     Start sec
                     <input
                       type="number"
@@ -136,7 +136,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                       style={fieldStyle}
                     />
                   </label>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, color: '#aaa', fontSize: 11 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
                     End sec
                     <input
                       type="number"
