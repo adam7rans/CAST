@@ -51,13 +51,14 @@ export interface SelectOption<T> { value: T; label: React.ReactNode; hint?: Reac
 
 /** A dropdown that replaces the native <select>. Pass a placeholder for action menus ("Add shader…"). */
 export function Select<T extends string | number>({
-  value, options, onChange, label, placeholder, disabled, className = '', style,
+  value, options, onChange, label, placeholder, disabled, className = '', style, chevron = true,
 }: {
   value: T | null | undefined;
   options: SelectOption<T>[];
   onChange: (value: T) => void;
   label: string;
   placeholder?: React.ReactNode;
+  chevron?: boolean;
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -128,7 +129,7 @@ export function Select<T extends string | number>({
         }}
       >
         <span className="truncate">{current?.label ?? placeholder ?? ''}</span>
-        <Icon name="chev" size={12} />
+        {chevron && <Icon name="chev" size={12} />}
       </button>
       {pos && (
         <div ref={menu} role="menu" aria-label={label} className="pop-content menu" style={pos}

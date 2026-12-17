@@ -74,7 +74,7 @@ export const CutsListPanel: React.FC<Props> = (p) => {
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {p.clipName && <div className="tabs">
+      {p.clipName && <div className="tabs" data-level="choice">
         <button aria-pressed={local} onClick={() => {setWhole(false);setFilter('all');}}>{p.clipName}</button>
         <button aria-pressed={!local} onClick={() => {setWhole(true);setFilter('all');}}>Project</button>
       </div>}

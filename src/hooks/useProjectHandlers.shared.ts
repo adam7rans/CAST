@@ -158,7 +158,7 @@ export function applyProjectUiState(proj: ProjectData, setters: ProjectHandlerSe
   const panels = {
     mainTab:['editor','video','background','captions','audio','export','metal'], bgSubTab:['noise','dither'],
     videoSubTab:['shader','gradient','settings'], videoShaderSubTab:['image','rez','distortion','dither','position'],
-    audioSubTab:['mixer','music','reactivity'], captionsSubTab:['editor','type','font','shader'], editorSubTab:['edits','cuts'],
+    audioSubTab:['mixer','music','reactivity'], captionsSubTab:['editor','type','font','position','shader'], editorSubTab:['edits','cuts'],
   };
   for (const [key, choices] of Object.entries(panels)) {
     if (choices.includes(saved[key])) ui[key] = saved[key];

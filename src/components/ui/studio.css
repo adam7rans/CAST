@@ -1,0 +1,60 @@
+:where(html:not([data-interface="before"])) {
+/* Content Content's dark studio surfaces and Playgrade accents. */
+.studio-header {
+  justify-content:space-between; min-height:50px; padding:8px 18px; gap:12px;
+  background:#080808;
+}
+.identity,.studio-actions,.wordmark,.tabs button { display:flex; align-items:center }
+.identity,.studio-actions { min-width:0; gap:12px }
+.studio-actions { justify-content:flex-end; gap:6px }
+.studio-actions [role=status] { flex-wrap:nowrap; gap:4px; white-space:nowrap }
+.studio-actions [role=status].error { white-space:normal }
+.studio-actions>.popup:last-child { padding-left:8px; border-left:1px solid var(--edge) }
+.wordmark { gap:8px; font-size:19px; font-weight:600; letter-spacing:-.7px; line-height:1 }
+.wordmark:after { content:""; height:22px; width:1px; margin-left:8px; background:var(--line-strong) }
+.wordmark i {
+  width:22px; aspect-ratio:1; border-radius:50%; background:var(--orb);
+  box-shadow:0 0 15px #ffc1d52b,inset 0 1px 3px #fff9;
+}
+.identity .action.project>svg:first-child { display:none!important }
+.identity .action.project { font-weight:500; letter-spacing:-.2px; min-width:0; padding:5px 4px }
+.action:not(.quiet,.project,.primary,.danger-solid) { background-image:var(--sheen); box-shadow:var(--lift) }
+.action.primary { background:var(--spectrum); box-shadow:inset 0 1px #fffa,0 3px 14px #ffc1d51a }
+.action.primary:hover { filter:brightness(1.05); box-shadow:0 2px 18px #ffc1d538 }
+.pop-content,.dialog { background:linear-gradient(to bottom,var(--raised),transparent 58px),var(--panel); box-shadow:var(--shadow),var(--glow) }
+.studio-actions .popup:first-of-type .pop-content { left:auto; right:0 }
+.preview-tools { min-height:44px; padding:6px 14px; background:transparent }
+.preview-tools .popup>button,.transport .popup>button {
+  background:var(--sheen),var(--surface); border:1px solid #ffffff0f; box-shadow:0 1px 4px #0003;
+}
+.preview-tools .popup>button:hover,.transport .popup>button:hover { background:var(--raised) }
+.workspace .stage { background:radial-gradient(ellipse at 42% 0,#1d1c20,transparent 70%),var(--base) }
+.workspace .stage > [data-preview-surface]:not(:fullscreen) {
+  margin:0 14px 12px; width:auto!important; box-shadow:0 0 0 1px #ffffff12,0 4px 14px #0005;
+}
+.inspector { width:clamp(374px,31vw,440px); background:#050505 }
+.shader-master { margin:2px 0 14px; gap:16px }
+.shader-master .field { gap:8px }
+.shader-master .action { font-size:12px; padding:4px }
+.field input[type=checkbox],.switch {
+  width:36px; height:20px; background:var(--line-strong); box-shadow:inset 0 1px 3px #0004;
+}
+.field input[type=checkbox]:before,.switch:before {
+  width:14px; height:14px; transition:transform .16s ease; box-shadow:0 1px 4px #0005;
+}
+.field input:checked,.switch[aria-checked=true] { background:var(--spectrum) }
+.field input:checked:before,.switch[aria-checked=true]:before { transform:translateX(16px); background:var(--panel) }
+@media (max-width:940px) {
+  .studio-header { padding:7px 10px; gap:6px }
+  .inspector { width:340px }
+  .identity { gap:6px }
+  .studio-actions { gap:2px }
+}
+@media (max-width:680px) {
+  .inspector { width:100% }
+  .wordmark { font-size:0; gap:2px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tabs button,.switch:before,.field input[type=checkbox]:before { transition:none }
+}
+}

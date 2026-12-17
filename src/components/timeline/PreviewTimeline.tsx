@@ -1,3 +1,4 @@
+import './timeline.css';
 import { Icon } from '../ui/Icon';
 import React from 'react';
 import { type PreviewTimelineProps } from './timelineUtils';
@@ -34,9 +35,9 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
   useTimelineGestures(rootRef, { viewStart: timeline.viewStart, viewEnd: timeline.viewEnd, setView: timeline.setViewClamped, trackRef: timeline.trackRef, onUserMove: timeline.stopFollowing });
 
   return (
-    <div ref={rootRef} style={{
+    <div className="timeline" ref={rootRef} style={{
       display: 'flex', flexDirection: 'column', gap: 4,
-      padding: '8px 14px 10px', background: 'var(--base)',
+      padding: '9px 16px 12px',
       borderTop: '1px solid var(--edge)', flexShrink: 0, overscrollBehavior: 'none',
     }}>
       <TimelineTransport {...props} tracks={timeline.tracks} setTracks={timeline.setTracks}
@@ -55,7 +56,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
         ref={timeline.trackRef}
         onPointerDown={timeline.onTrackDown}
         style={{
-          position: 'relative', height: 24, background: 'var(--panel)',
+          position: 'relative', height: 26, background: 'var(--inset)',
           border: '1px solid var(--edge)', borderRadius: 4,
           userSelect: 'none', cursor: 'ew-resize',
         }}
@@ -99,8 +100,8 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
         {timeline.playheadVisible && (
           <div style={{
             position: 'absolute', left: `calc(${timeline.visPlay}% - 1px)`,
-            top: -20, bottom: -3, width: 2,
-            background: 'var(--text)', boxShadow: '0 0 4px rgba(255,255,255,0.7)',
+            top: -11, bottom: -5, width: 2,
+            background: 'var(--cream)', boxShadow: '0 0 4px #000',
             pointerEvents: 'none', zIndex: 30,
           }} />
         )}
@@ -149,7 +150,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
               <div style={{
                 position: 'absolute', left: `calc(${timeline.musicVisPlay}% - 1px)`,
                 top: 0, bottom: 0, width: 2,
-                background: 'var(--text)', boxShadow: '0 0 4px rgba(255,255,255,0.7)',
+                background: 'var(--cream)', boxShadow: '0 0 4px #000',
                 pointerEvents: 'none', zIndex: 5,
               }} />
             )}
@@ -179,7 +180,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
         ref={timeline.scrollRef}
         onPointerDown={timeline.onScrollDown}
         style={{
-          position: 'relative', height: 10, background: 'var(--base)',
+          position: 'relative', height: 9, background: 'var(--base)',
           border: '1px solid var(--edge)', borderRadius: 5,
           cursor: 'pointer', userSelect: 'none',
         }}
@@ -187,7 +188,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
         <div style={{
           position: 'absolute', left: `${timeline.scrollThumbLeftPct}%`, width: `${timeline.scrollThumbPct}%`,
           top: 0, bottom: 0,
-          background: timeline.dragKind === 'scroll' ? 'var(--selected)' : 'var(--raised)',
+          background: timeline.dragKind === 'scroll' ? 'var(--muted)' : 'var(--line-strong)',
           borderRadius: 5, minWidth: 18, pointerEvents: 'none',
         }} />
       </div>

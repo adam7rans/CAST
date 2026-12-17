@@ -1,7 +1,9 @@
 import React from 'react';
 import './components/ui/tokens.css';
 import './components/ui/workspace.css';
+import './components/ui/studio.css';
 import { createRoot } from 'react-dom/client';
+import { InterfaceProvider } from './components/ui/InterfaceComparison';
 import { App } from './components/App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DesignSystemPage } from './components/designSystem/DesignSystemPage';
@@ -13,7 +15,9 @@ const isDesignSystem = window.location.pathname.replace(/\/+$/, '') === '/design
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      {isDesignSystem ? <DesignSystemPage /> : <App />}
+      <InterfaceProvider persist={!isDesignSystem}>
+        {isDesignSystem ? <DesignSystemPage /> : <App />}
+      </InterfaceProvider>
       <DialogHost />
     </ErrorBoundary>
   </React.StrictMode>

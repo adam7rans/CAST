@@ -46,7 +46,7 @@ const VolumeRow: React.FC<{
         </svg>
       </button>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <FilledTrack
+        <FilledTrack label="Volume"
           value={Number.isFinite(volume) ? volume : 0}
           min={0}
           max={1}

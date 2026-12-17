@@ -79,13 +79,13 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
         (p.pendingClipStart == null ? (
           <button className="action" onClick={p.onAddStart} title="Start clip (I)">
             <Icon name="plus" />
-            Start clip
+            Start clip <kbd>I</kbd>
           </button>
         ) : (
           <>
             <span className="muted">{fmt(p.pendingClipStart)}</span>
             <button className="action" onClick={p.onAddEnd} title="End clip (O)">
-              End clip
+              End clip <kbd>O</kbd>
             </button>
             <button className="action quiet" onClick={p.onCancelPending}>
               Cancel
@@ -95,7 +95,7 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
       {p.mediaKey && (
         <button className="action" onClick={p.onMarkSkip} disabled={!canFinish} title="Mark skip start or end (C)">
           <Icon name="scissors" />
-          {marking ? 'End skip' : 'Skip'}
+          {marking ? 'End skip' : 'Skip'} <kbd>C</kbd>
         </button>
       )}
       {marking && (
@@ -108,7 +108,7 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
           {p.skipGapDisabled?.[gap] ? 'Skip in video' : 'Keep in video'}
         </button>
       )}
-      <div className="row push" style={{ gap: 2 }}>
+      <div className="row push zoom-tools">
         {clip && (
           <button className="action quiet" onClick={() => t.focusClip(clip)} title={'Focus ' + item}>
             <Icon name="target" />

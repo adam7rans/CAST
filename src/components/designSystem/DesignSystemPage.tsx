@@ -4,6 +4,7 @@ import { ColorSection, SpaceSection, TypeSection } from './Foundations';
 import { ButtonsSection, ControlsSection, MenusSection, StatesSection } from './ComponentsDemo';
 import { AlertsSection, DialogsSection, StatusSection, ToastsSection } from './FeedbackDemo';
 import { GapsSection, InputsSection } from './InputsDemo';
+import { PipelineDemo } from './PipelineDemo';
 import { Icon } from '../ui/Icon';
 
 /**
@@ -13,7 +14,7 @@ import { Icon } from '../ui/Icon';
  */
 const NAV: [string, [string, string][]][] = [
   ['Foundations', [['color', 'Color'], ['type', 'Type'], ['space', 'Space and shape']]],
-  ['Components', [['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['controls', 'Tabs, chips, switches'], ['inputs', 'Inputs and details'], ['states', 'States']]],
+  ['Components', [['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['controls', 'Tabs, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details'], ['states', 'States']]],
   ['Feedback', [['toasts', 'Toasts'], ['status', 'Status and progress'], ['alerts', 'Alerts'], ['dialogs', 'Dialogs']]],
   ['Review', [['gaps', 'Not on the system yet']]],
 ];
@@ -37,6 +38,8 @@ function useActiveSection(page: React.RefObject<HTMLDivElement>) {
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) current = IDS[IDS.length - 1];
       setActive(current);
     };
+    const target = location.hash.slice(1);
+    if (IDS.includes(target)) document.getElementById(target)?.scrollIntoView({ behavior: 'instant' });
     update();
     el.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
@@ -65,9 +68,9 @@ export const DesignSystemPage: React.FC = () => {
       <header>
         <h1>CAST design system</h1>
         <p className="ds-lede">
-          Dark, compact and monochrome. The footage is the most colorful thing on screen, and red only means danger.
-          Everything here is live: the same buttons, menus and colors the editor uses, read straight from{' '}
-          <code>tokens.css</code>. Change a token and this page and the app change together.
+          The editor pairs dark surfaces with PP Mori and a pastel gradient called Playgrade.
+          Try the controls here without changing your projects. The examples share the editor’s components and{' '}
+          <code>tokens.css</code>.
         </p>
       </header>
       <ColorSection />
@@ -76,6 +79,7 @@ export const DesignSystemPage: React.FC = () => {
       <ButtonsSection />
       <MenusSection />
       <ControlsSection />
+      <PipelineDemo />
       <InputsSection />
       <StatesSection />
       <ToastsSection />

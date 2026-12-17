@@ -1,0 +1,89 @@
+.pipeline { display:flex; flex-direction:column; gap:7px; padding-bottom:12px }
+.pipeline-title,.effect-head,.effect-name,.effect-grip,.control-modes,.shader-option,.effect-choice {
+  display:flex; align-items:center;
+}
+.pipeline-title { justify-content:space-between; margin:0 0 3px }
+.pipeline-title h3 {
+  color:var(--muted); font-weight:500; text-transform:uppercase; font-size:11px;
+  letter-spacing:1.6px; margin:0;
+}
+.pipeline-title .action.shader-add {
+  background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--spectrum) border-box;
+  border:1px solid transparent; font-size:12px; box-shadow:0 2px 6px #0002;
+}
+.pipeline-title .shader-add:hover { background:var(--spectrum); color:var(--on-text) }
+.shader-option { gap:10px; padding:4px 0 }
+.effect {
+  border-radius:12px; border:1px solid var(--edge); background:var(--inset);
+  transition:border-color .15s,background-color .15s;
+}
+.effect:not([data-open=true]):hover { background:var(--surface); border-color:var(--line-strong); box-shadow:var(--lift) }
+.effect[data-open=true] {
+  border-color:var(--line-strong); background:linear-gradient(var(--raised),var(--inset) 88px);
+  box-shadow:var(--glow),inset 0 1px 0 #ffffff0f;
+}
+.effect[data-drag=true] { opacity:.45 }
+.effect[data-over=true] { border-color:var(--cream) }
+.effect-head { padding:5px 8px; min-height:50px; gap:6px }
+.effect-name,.effect-grip { background:none; border:none; padding:0; color:var(--text); min-height:32px }
+.effect-name { flex:1; min-width:0; gap:11px; font-size:15px; font-weight:600; letter-spacing:-.25px }
+.effect-name>svg:last-child { color:var(--muted); margin-left:-5px }
+.effect-name[aria-expanded=true]>svg:last-child { transform:rotate(180deg) }
+.effect-grip { color:var(--faint); cursor:grab; justify-content:center; width:20px }
+.effect-grip:active { cursor:grabbing }
+.effect-head .effect-actions.action {
+  color:var(--muted); background:none; box-shadow:none; width:28px; font-size:11px; padding:0; justify-content:center!important; letter-spacing:1px;
+}
+.effect-head .effect-actions:hover,.effect-head .effect-actions[aria-expanded=true] { background:var(--hover) }
+.source-head { min-height:40px; padding:3px 14px }
+.source-head .effect-name { font-size:13px; font-weight:500; color:var(--muted) }
+.effect-body { display:flex; flex-direction:column; gap:6px; padding:0 16px 14px }
+.effect-body>.cast-section { padding-top:6px; padding-bottom:0 }
+.effect-body .control-row { grid-template-columns: minmax(72px,26%) minmax(0,1fr) 74px; gap:12px }
+.effect-body .control-row>span:first-child { font-size:13px; overflow-wrap:anywhere }
+.control-modes { margin-bottom:2px; padding-top:8px; border-top:1px solid #ffffff0f }
+.control-modes .action { font-size:12px; padding:4px; min-height:26px }
+.control-modes .pop-content { width:210px; white-space:normal }
+.control-modes .row { gap:4px }
+.effect-choice { padding:3px; border-radius:9px; gap:2px; background:var(--base); border:1px solid #ffffff12 }
+.effect-choice button { flex:1; border:none; color:var(--muted); background:none; padding:5px 10px; border-radius:6px; font-size:12px }
+.effect-choice [aria-pressed=true] { color:var(--text); background:var(--sheen),var(--raised); box-shadow:var(--lift) }
+.effect-choice button:hover { color:var(--text) }
+/* Small static patterns identify algorithms, independent of the current video's colors. */
+.sample {
+  display:block; flex:none; width:32px; height:32px; border-radius:7px; background:var(--orb);
+  box-shadow:inset 0 0 0 1px #ffffff18,0 1px 3px #0006; overflow:hidden;
+}
+.effect-head:has(.switch[aria-checked=false]) .sample { filter:grayscale(1); opacity:.65 }
+.effect-head:has(.switch[aria-checked=false]) .effect-name { color:var(--faint) }
+.sample-gradient { background:radial-gradient(ellipse at 10% 12%,#fff8df 2%,var(--rose) 32%,#8d92dd 64%,#312a39 87%) }
+.sample-distort {
+  background:repeating-radial-gradient(ellipse at -38% 38%, transparent 0 2px,#111 3px 5px),var(--spectrum);
+}
+.sample-image { background:linear-gradient(120deg,var(--base) 0%,#ececec 63%,#404046 64%,#0a0a0a 100%) }
+.sample-rez { background:repeating-conic-gradient(#fff6 0 25%,#0007 0 50%) 0 0/12px 12px,linear-gradient(40deg,#111,#fafafa) }
+.sample-dither { background:radial-gradient(circle,#111 1px,transparent 1.5px) 0 0/4px 4px,linear-gradient(45deg,#fff 15%,#161618 80%) }
+.sample-toneDither { background:radial-gradient(circle,#111 1px,transparent 1.5px) 0 0/4px 4px,var(--spectrum) }
+.sample-posterize { background:repeating-radial-gradient(circle at 0% 100%,var(--surface) 0 6px,#666 6px 12px,#ddd 12px 18px) }
+@media (max-width:1120px) {
+  .effect-body { padding-inline:11px }
+  .effect-body .control-row { gap:8px }
+  .effect-choice button { padding-inline:7px }
+  .shader-master { gap:10px }
+}
+
+.before-effect {
+  display:flex; align-items:center; gap:6px; background:var(--raised); padding:2px 6px;
+  border:1px solid var(--line-strong); border-radius:5px; margin-bottom:4px;
+}
+.before-effect[data-active=true] { border-color:var(--muted); background:var(--selected) }
+.before-effect span,.before-effect button:not(.action) {
+  background:none; color:var(--muted); border:0; width:20px; text-align:center; padding:0; font-size:11px;
+}
+.before-effect[data-over=true] { border-color:var(--text) }
+.before-effect[data-drag=true] { opacity:.5 }
+.before-effect[draggable] span { cursor:grab; width:14px }
+.before-effect .action { flex:1; justify-content:start; color:var(--text); font-size:12px }
+.before-effect button[aria-pressed] { font-size:14px }
+.before-effect button[aria-pressed=true] { color:var(--text) }
+.before-effect button[aria-pressed=false]+.action { color:var(--muted) }
