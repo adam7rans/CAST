@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
 import { MenuItem, Select } from '../ui/Menu';
 import { TabBar } from '../Tabs';
+import { useBefore } from '../ui/InterfaceComparison';
 import { Section, Slider, Toggle } from '../Controls';
 import { PillToggle } from '../LayerToggle';
 
@@ -63,7 +64,9 @@ export function MenusSection() {
 }
 
 export function ControlsSection() {
-  const [tab, setTab] = useState('transcript');
+  const before = useBefore();
+  const [tab, setTab] = useState('style');
+  const [choice, setChoice] = useState('line');
   const [chips, setChips] = useState({ um: true, like: true, hedges: false });
   const [crop, setCrop] = useState(true);
   const [on, setOn] = useState(true);
@@ -71,11 +74,14 @@ export function ControlsSection() {
   return (
     <section className="ds-section" id="controls">
       <h2>Tabs, chips, switches and sliders</h2>
-      <p>Selection shows with a filled background or a switch position, never with color.</p>
+      <p>A sliding highlight marks the active panel. An outline and a tinted fill mark a selected value.</p>
       <div className="ds-specimen column">
-        <TabBar value={tab} onChange={setTab} tabs={[
-          { value: 'transcript', label: 'Transcript' }, { value: 'style', label: 'Style' }, { value: 'effects', label: 'Effects' },
+        <TabBar label="Caption controls" variant="sub" value={tab} onChange={setTab} tabs={[
+          { value: 'style', label: 'Style' }, { value: 'position', label: 'Position' }, { value: 'effects', label: 'Effects' },
         ]} />
+        {!before && <TabBar label="Caption type" variant="choice" value={choice} onChange={setChoice} tabs={[
+          { value: 'line', label: 'Lines' }, { value: 'word', label: 'Word' },
+        ]} />}
         <div className="row">
           {(Object.keys(chips) as (keyof typeof chips)[]).map((k) => (
             <PillToggle key={k} label={k === 'um' ? 'um / uh' : k} on={chips[k]} onClick={() => setChips({ ...chips, [k]: !chips[k] })} />

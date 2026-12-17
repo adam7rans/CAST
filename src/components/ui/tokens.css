@@ -5,50 +5,69 @@
  * Footage, caption, shader and export colors are project data, not tokens.
  * See docs/design-system.md.
  */
+/* Use the owner's installed PP Mori without bundling private font files. */
+@font-face {
+  font-family: "Cast Mori"; font-weight:400 500;
+  src:local("PPMori-Regular"),local("PP Mori Regular"); font-display:swap;
+}
+@font-face {
+  font-family: "Cast Mori"; font-weight:600 900;
+  src:local("PPMori-SemiBold"),local("PP Mori SemiBold"); font-display:swap;
+}
 :root {
+  /* Content Content's Playgrade palette. */
+  --rose:#ffc1d5; --cream:#feffe3; --iris:#97a1fb;
+  --playgrade:linear-gradient(-12deg,var(--rose) 0% 29.69%,var(--cream) 61.98%,var(--iris) 100%);
+  --orb:radial-gradient(circle,var(--rose),var(--cream) 50%,var(--iris));
+  --spectrum:linear-gradient(112deg,var(--rose),var(--cream) 47%,var(--iris));
+  --sheen:linear-gradient(180deg,#ffffff0d,transparent);
+  --lift:inset 0 1px 0 #ffffff0f,0 2px 6px #0003;
+  --glow:0 10px 24px -8px #ffffff13,0 1px 4px #0006;
   /* Surfaces, darkest to lightest */
-  --base: #101112;      /* app canvas, header, timeline */
-  --panel: #191a1c;     /* inspector and cards */
-  --surface: #222325;   /* popovers, menus, dialogs */
-  --raised: #292a2d;    /* buttons, fields, chips */
-  --hover: #303134;     /* hover and keyboard highlight */
-  --selected: #35373a;  /* chosen tab or toggle */
+  --inset:#101011;
+  --selection-band:#c9cbcf44;
+  --base: #0b0b0c;      /* app canvas, header, timeline */
+  --panel: #141415;     /* inspector and cards */
+  --surface: #1c1c1e;   /* popovers, menus, dialogs */
+  --raised: #27272a;    /* buttons, fields, chips */
+  --hover: #323235;     /* hover and keyboard highlight */
+  --selected: #38383b;  /* chosen tab or toggle */
 
   /* Lines */
-  --edge: #35373a;        /* dividers, quiet borders */
-  --line-strong: #46484d; /* control borders, popover border */
+  --edge: #303033;        /* dividers, quiet borders */
+  --line-strong: #49494e; /* control borders, popover border */
 
   /* Text */
-  --text: #f2f2f2;   /* primary */
-  --muted: #b0b2b6;  /* labels, secondary */
-  --faint: #8b8d92;  /* hints, disabled, timestamps */
-  --on-text: #101112; /* text on a light (primary) button */
+  --text: #fafafa;   /* primary */
+  --muted: #bcbcc2;  /* labels, secondary */
+  --faint: #96969d;  /* hints, disabled, timestamps */
+  --on-text: #0b0b0c; /* text on a light (primary) button */
 
-  /* Meaning: the only color in the interface */
+  /* Destructive actions and errors */
   --danger: #ff918c;
   --danger-bg: #2a1616;
   --danger-line: #5a2a2a;
 
   /* Effects */
-  --focus: #8b8d92;
+  --focus: #96969d;
   --scrim: rgba(0, 0, 0, 0.7);
   --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 
   /* Type */
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: ui-monospace, Menlo, monospace;
+  --font: "Cast Mori", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Source Code Pro", ui-monospace, Menlo, monospace;
   --fs-xs: 11px;  /* counts, tiny hints */
   --fs-sm: 12px;  /* secondary text, timecodes */
   --fs-md: 13px;  /* labels, controls, body */
-  --fs-lg: 15px;  /* panel and project titles */
+  --fs-lg: 16px;  /* panel and project titles */
 
   /* Space: a 4px grid */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px;
 
   /* Shape and size */
   --radius-sm: 5px;  /* menu items, small chips */
-  --radius: 6px;     /* buttons, fields */
-  --radius-lg: 9px;  /* popovers, dialogs, cards */
+  --radius: 8px;     /* buttons, fields */
+  --radius-lg: 14px;  /* popovers, dialogs, cards */
   --control-h: 30px; --control-h-sm: 27px; --control-h-lg: 36px;
 }
 

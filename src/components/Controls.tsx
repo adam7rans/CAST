@@ -1,46 +1,71 @@
 import React from 'react';
-import { C, ACCENT } from '../lib/designTokens';
 import { Icon } from './ui/Icon';
 
 import { Popover } from './ui/Popover';
 import { Select as MenuSelect } from './ui/Menu';
 
 export const Section: React.FC<{
-  title: string; onReset?: () => void; enabled?: boolean; onToggle?: (v: boolean) => void;
-  help?: string; children: React.ReactNode;
+  title: string;
+  onReset?: () => void;
+  enabled?: boolean;
+  onToggle?: (v: boolean) => void;
+  help?: string;
+  children: React.ReactNode;
 }> = ({ title, onReset, enabled, onToggle, help, children }) => (
   <section className="cast-section">
     <div className="row" style={{ marginBottom: 8 }}>
       <span className="section-label">{title}</span>
-      {help && <Popover title={title} align="right" trigger={() => <Icon name="info" />}>{help}</Popover>}
-      {onReset && <button className="action quiet" onClick={onReset}>Restore</button>}
-      {onToggle && <button className="switch" aria-label={title} role="switch" aria-checked={!!enabled}
-        onClick={() => onToggle(!enabled)} />}
+      {help && (
+        <Popover title={title} align="right" trigger={() => <Icon name="info" />}>
+          {help}
+        </Popover>
+      )}
+      {onReset && (
+        <button className="action quiet" onClick={onReset}>
+          Restore
+        </button>
+      )}
+      {onToggle && (
+        <button
+          className="switch"
+          aria-label={title}
+          role="switch"
+          aria-checked={!!enabled}
+          onClick={() => onToggle(!enabled)}
+        />
+      )}
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>{children}</div>
   </section>
 );
 
 export const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <label className="control-row"><span>{label}</span>{children}</label>
+  <label className="control-row">
+    <span>{label}</span>
+    {children}
+  </label>
 );
 
 /** Dark slider with a visible accent fill + round knob, and an editable value box. */
 export const FilledTrack: React.FC<{
-  value: number; min: number; max: number; step: number; readOnly: boolean;
-  listId?: string; onChange: (v: number) => void;
-}> = ({ value, min, max, step, readOnly, listId, onChange }) => {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  readOnly: boolean;
+  label?: string;
+  listId?: string;
+  onChange: (v: number) => void;
+}> = ({ value, min, max, step, readOnly, label, listId, onChange }) => {
   const span = max - min || 1;
   const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
   return (
-    <div className="slider" style={{ position: 'relative', height: 18, display: 'flex', alignItems: 'center', minWidth: 0 }}>
-      <div style={{ position: 'absolute', left: 0, right: 0, height: 4, borderRadius: 2, background: C.line2 }} />
-      <div style={{ position: 'absolute', left: 0, width: `${pct}%`, height: 4, borderRadius: 2, background: ACCENT, opacity: 0.85 }} />
-      <div style={{
-        position: 'absolute', left: `calc(${pct}% - 6px)`, width: 12, height: 12, borderRadius: '50%',
-        background: ACCENT, boxShadow: '0 1px 3px rgba(0,0,0,.5)', pointerEvents: 'none',
-      }} />
+    <div className="slider" style={{ '--amount': pct + '%' } as React.CSSProperties}>
+      <div className="slider-track">
+        <i />
+      </div>
       <input
+        aria-label={label}
         type="range"
         min={min}
         max={max}
@@ -50,8 +75,13 @@ export const FilledTrack: React.FC<{
         onChange={(e) => onChange(parseFloat(e.target.value))}
         disabled={readOnly}
         style={{
-          position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0,
-          opacity: 0, cursor: readOnly ? 'default' : 'pointer',
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          margin: 0,
+          opacity: 0,
+          cursor: readOnly ? 'default' : 'pointer',
           pointerEvents: readOnly ? 'none' : undefined,
         }}
       />
@@ -65,72 +95,127 @@ export const Slider: React.FC<{
   min: number;
   max: number;
   step?: number;
+  unit?: string;
   /** Shows a live value without allowing direct edits. */
   readOnly?: boolean;
   /** Optional tick marks rendered via <datalist>. */
   ticks?: number[];
   onChange: (v: number) => void;
-}> = ({ label, value, min, max, step = 0.01, readOnly = false, ticks, onChange }) => {
+}> = ({ label, value, min, max, step = 0.01, unit, readOnly = false, ticks, onChange }) => {
   const listId = React.useId();
   const hasTicks = !!(ticks && ticks.length);
   return (
-    <Row label={label}>
+    <div className="control-row" data-unit={unit}>
+      <span>{label}</span>
       <FilledTrack
+        label={label}
         value={Number.isFinite(value) ? value : min}
-        min={min} max={max} step={step} readOnly={readOnly}
+        min={min}
+        max={max}
+        step={step}
+        readOnly={readOnly}
         listId={hasTicks ? listId : undefined}
         onChange={onChange}
       />
       {hasTicks ? (
         <datalist id={listId}>
-          {ticks!.map((t) => <option key={t} value={t} label={String(t)} />)}
+          {ticks!.map((t) => (
+            <option key={t} value={t} label={String(t)} />
+          ))}
         </datalist>
       ) : null}
-      <input
-        type="number" aria-label={label}
+      <SliderValue
+        label={label}
+        min={min}
+        max={max}
         step={step}
-        value={Number.isFinite(value) ? Number(value.toFixed(4)) : 0}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
+        value={value}
+        onChange={onChange}
         readOnly={readOnly}
-        style={{
-          width: '100%', textAlign: 'center', padding: '3px 2px',
-          background: C.field, color: C.text, border: `1px solid ${C.line2}`, borderRadius: 4,
-          fontFamily: 'inherit', fontSize: 12, fontVariantNumeric: 'tabular-nums',
-        }}
       />
-    </Row>
+    </div>
   );
 };
 
-export const Toggle: React.FC<{ label: string; value: boolean; onChange: (v: boolean) => void }> = ({ label, value, onChange }) => (
+// Keep partial numbers local so clearing a field or typing a minus sign never writes NaN.
+function SliderValue({ label, min, max, step, value, readOnly, onChange }: React.ComponentProps<typeof Slider>) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const display = Number.isFinite(value) ? Number(value.toFixed(5)) : min;
+  return (
+    <input
+      type="number"
+      className="slider-value"
+      aria-label={label + ' value'}
+      min={min}
+      max={max}
+      step={step}
+      value={draft ?? display}
+      readOnly={readOnly}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => {
+        const field = e.currentTarget;
+        setDraft(field.value);
+        if (Number.isFinite(field.valueAsNumber) && field.valueAsNumber >= min && field.valueAsNumber <= max) {
+          onChange(field.valueAsNumber);
+        }
+      }}
+      onBlur={() => setDraft(null)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+      }}
+    />
+  );
+}
+
+export const Toggle: React.FC<{ label: string; value: boolean; onChange: (v: boolean) => void }> = ({
+  label,
+  value,
+  onChange,
+}) => (
   <label className="field">
     <span>{label}</span>
     <input type="checkbox" role="switch" checked={value} onChange={(e) => onChange(e.target.checked)} />
   </label>
 );
 
-export const ColorInput: React.FC<{ label: string; value: string; onChange: (v: string) => void }> = ({ label, value, onChange }) => (
-  <Row label={label}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <input
-        type="color"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        style={{ width: 22, height: 22, padding: 0, background: 'transparent', border: `1px solid ${C.line2}`, borderRadius: 4, cursor: 'pointer', flexShrink: 0 }}
-      />
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        style={{
-          flex: 1, minWidth: 0, background: C.field, color: C.text, border: `1px solid ${C.line2}`, borderRadius: 4,
-          padding: '3px 6px', fontFamily: 'inherit', fontSize: 12, fontVariantNumeric: 'tabular-nums',
-        }}
-      />
+export function ColorInput({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  return (
+    <div className="control-row">
+      <span>{label}</span>
+      <div className="color-field">
+        <input type="color" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+        <input
+          type="text"
+          aria-label={label + ' hex'}
+          spellCheck={false}
+          value={draft ?? value}
+          onChange={(e) => {
+            const next = e.target.value;
+            setDraft(next);
+            if (/^#?[a-f0-9]{6}$/i.test(next)) onChange('#' + next.replace('#', ''));
+          }}
+          onBlur={() => {
+            const hex = draft?.replace('#', '');
+            if (hex && /^[a-f0-9]{3}$/i.test(hex)) onChange('#' + [...hex].map((c) => c + c).join(''));
+            setDraft(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+        />
+      </div>
     </div>
-    <span />
-  </Row>
-);
+  );
+}
 
 export const Select: React.FC<{
   label: string;

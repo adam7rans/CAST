@@ -3,6 +3,7 @@ import { Section, Slider, Toggle, ColorInput, Select } from './Controls';
 import { MAX_VIDEO_GRADIENT_STOPS, withGradientStops, type VideoGradientStop, type VideoShaderParams } from '../lib/types';
 
 interface WithReset {
+  inline?: boolean;
   onReset?: () => void;
 }
 
@@ -34,7 +35,7 @@ function gradientPreviewCss(stops: VideoGradientStop[]): string {
   }).join(', ')})`;
 }
 
-export const VideoGradientSection: React.FC<{ value: VideoShaderParams; onChange: (value: VideoShaderParams) => void } & WithReset> = ({ value, onChange, onReset }) => {
+export const VideoGradientSection: React.FC<{ value: VideoShaderParams; onChange: (value: VideoShaderParams) => void } & WithReset> = ({ value, onChange, onReset, inline }) => {
   const set = (patch: Partial<VideoShaderParams>) => onChange({ ...value, ...patch });
   const [selectedStopId, setSelectedStopId] = React.useState<string | null>(value.gradientStops[0]?.id ?? null);
 
@@ -71,18 +72,18 @@ export const VideoGradientSection: React.FC<{ value: VideoShaderParams; onChange
   };
 
   return (
-    <Section title="Gradient" onReset={onReset} enabled={value.gradientEnabled} onToggle={(enabled) => set({ gradientEnabled: enabled })}>
-      {value.gradientEnabled && (
+    <Section title={inline ? "Gradient stops" : "Gradient"} onReset={onReset} enabled={value.gradientEnabled} onToggle={inline ? undefined : (enabled) => set({ gradientEnabled: enabled })}>
+      {(inline || value.gradientEnabled) && (
         <>
           <Select label="type" value={value.gradientType} options={GRADIENT_TYPE_OPTIONS} onChange={(next) => set({ gradientType: parseInt(next, 10) })} />
           <Select label="blend" value={value.gradientBlendMode} options={BLEND_MODE_OPTIONS} onChange={(next) => set({ gradientBlendMode: parseInt(next, 10) })} />
           <Toggle label="show guide" value={value.gradientGuideVisible} onChange={(next) => set({ gradientGuideVisible: next })} />
-          <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr 60px', gap: 8, alignItems: 'center' }}>
-            <span style={{ color: 'var(--muted)' }}>stops</span>
+          <div className="control-row stop-row">
+            <span>Stops</span>
             <div>
               <div style={{ position: 'relative', height: 28, borderRadius: 6, border: '1px solid var(--edge)', background: gradientPreviewCss(value.gradientStops), boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.04)' }}>
                 {value.gradientStops.map((stop) => (
-                  <button key={stop.id} onClick={() => setSelectedStopId(stop.id)} title={`${Math.round(stop.position * 100)}%`} style={{ position: 'absolute', left: `calc(${stop.position * 100}% - 7px)`, top: '50%', width: 14, height: 14, transform: 'translateY(-50%)', borderRadius: 999, border: stop.id === selectedStop?.id ? '2px solid var(--text)' : '1px solid rgba(255,255,255,0.7)', background: stop.color, opacity: Math.max(0.2, stop.opacity), boxShadow: stop.id === selectedStop?.id ? '0 0 0 2px rgba(200,202,206,0.45)' : '0 1px 4px rgba(0,0,0,0.5)', cursor: 'pointer' }} />
+                  <button key={stop.id} aria-pressed={stop.id === selectedStop?.id} aria-label={`Stop at ${Math.round(stop.position * 100)}%`} onClick={() => setSelectedStopId(stop.id)} title={`${Math.round(stop.position * 100)}%`} style={{ position: 'absolute', left: `calc(${stop.position * 100}% - 7px)`, top: '50%', width: 14, height: 14, transform: 'translateY(-50%)', borderRadius: 999, border: stop.id === selectedStop?.id ? '2px solid var(--text)' : '1px solid rgba(255,255,255,0.7)', background: stop.color, opacity: Math.max(0.2, stop.opacity), boxShadow: stop.id === selectedStop?.id ? '0 0 0 2px rgba(200,202,206,0.45)' : '0 1px 4px rgba(0,0,0,0.5)', cursor: 'pointer' }} />
                 ))}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, color: 'var(--faint)', fontSize: 10 }}>
@@ -92,8 +93,8 @@ export const VideoGradientSection: React.FC<{ value: VideoShaderParams; onChange
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <button onClick={addStop} disabled={value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS} style={{ background: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? 'var(--surface)' : 'var(--selected)', color: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? 'var(--faint)' : 'var(--text)', border: 'none', borderRadius: 3, padding: '3px 0', cursor: value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontSize: 11 }}>Add</button>
-              <button onClick={removeSelectedStop} disabled={value.gradientStops.length <= 2} style={{ background: value.gradientStops.length <= 2 ? 'var(--panel)' : 'var(--danger-bg)', color: value.gradientStops.length <= 2 ? 'var(--faint)' : 'var(--danger)', border: '1px solid var(--edge)', borderRadius: 3, padding: '3px 0', cursor: value.gradientStops.length <= 2 ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontSize: 11 }}>Remove</button>
+              <button onClick={addStop} disabled={value.gradientStops.length >= MAX_VIDEO_GRADIENT_STOPS} className="action">Add</button>
+              <button onClick={removeSelectedStop} disabled={value.gradientStops.length <= 2} className="action quiet danger">Remove</button>
             </div>
           </div>
           {selectedStop && (

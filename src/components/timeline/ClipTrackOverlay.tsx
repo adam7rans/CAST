@@ -52,7 +52,8 @@ export const ClipTrackOverlay: React.FC<Props> = ({
               style={{
                 position: 'absolute', left: `${l}%`, width: `${r - l}%`,
                 top: 0, bottom: 0,
-                background: clipTone + (isSel ? '44' : '22'),
+                background: isSel ? 'var(--selection-band)' : clipTone + '22',
+                boxShadow: isSel ? 'inset 0 1px #ffffff42,inset 0 -1px #ffffff30' : undefined,
                 borderLeft: `2px solid ${clipTone}${isSel ? 'ff' : '99'}`,
                 borderRight: `2px solid ${clipTone}${isSel ? 'ff' : '99'}`,
                 cursor: 'pointer', zIndex: isSel ? 2 : 1,

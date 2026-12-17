@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import type { AudioSubTab, ExportSubTab } from '../../lib/constants';
 import type { SidebarPanelProps } from './SidebarPanel.types';
+import { useBefore } from '../ui/InterfaceComparison';
+import { InspectorHeading } from './InspectorNavigation';
 import { TabBar } from '../Tabs';
 import { ReactivityControls } from '../ReactivityControls';
 import { MusicControls } from '../MusicControls';
@@ -18,9 +20,11 @@ import { CutsListPanel } from './CutsListPanel';
 import { FinalizePanel } from '../finalize/FinalizePanel';
 
 export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
+  const before = useBefore();
   const [exportSubTab, setExportSubTab] = useState<ExportSubTab>('export');
   return (
-  <div className="cast-scroll" key={p.mainTab}>
+  <div className="cast-scroll" data-panel={p.mainTab} key={p.mainTab}>
+    {!before && <InspectorHeading panel={p} />}
     {p.mainTab === 'background' && (
       <BackgroundPanel
         bg={p.bg}

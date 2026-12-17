@@ -27,8 +27,13 @@ interface Props extends Pick<
 export function TimelineTransport(p: Props) {
   return (
     <div className="row transport">
-      <button className="action primary play" onClick={p.onTogglePlay} title={p.playing ? 'Pause' : 'Play'}>
-        <Icon name={p.playing ? 'pause' : 'play'} />
+      <button
+        className="play"
+        aria-label={p.playing ? 'Pause' : 'Play'}
+        onClick={p.onTogglePlay}
+        title={p.playing ? 'Pause' : 'Play'}
+      >
+        <Icon size={22} name={p.playing ? 'pause' : 'play'} />
       </button>
       <span className="timecode" title="Source position">
         {fmt(p.playhead)}
@@ -42,7 +47,7 @@ export function TimelineTransport(p: Props) {
       <button className="action quiet" title={p.muted ? 'Unmute' : 'Mute'} onClick={p.onToggleMuted}>
         <Icon name={p.muted ? 'mute' : 'vol'} size={16} />
       </button>
-      <span className="muted">Final {fmt(p.final)}</span>
+      <span className="muted final-time">Final {fmt(p.final)}</span>
       {p.cuts > 0 && (
         <button className="action quiet" onClick={p.onShowAllCuts}>
           {p.cuts} {p.cuts === 1 ? 'cut' : 'cuts'} · {fmt(p.removed)} removed <Icon name="chevR" />

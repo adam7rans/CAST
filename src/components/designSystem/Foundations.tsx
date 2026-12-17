@@ -14,6 +14,7 @@ function useTokenValues(names: string[]) {
 const COLOR_GROUPS: { title: string; tokens: [string, string][] }[] = [
   { title: 'Surfaces', tokens: [
     ['--base', 'App canvas, header, timeline'],
+    ['--inset','Effect rows and transcript'],
     ['--panel', 'Inspector, cards'],
     ['--surface', 'Popovers, menus, dialogs'],
     ['--raised', 'Buttons, fields, chips'],
@@ -30,7 +31,12 @@ const COLOR_GROUPS: { title: string; tokens: [string, string][] }[] = [
     ['--faint', 'Hints, timestamps, disabled'],
     ['--on-text', 'Text on a primary button'],
   ] },
-  { title: 'Danger: the only color', tokens: [
+  { title: 'Playgrade', tokens: [
+    ['--rose','Warm stop'], ['--cream','Middle stop'], ['--iris','Cool stop'],
+    ['--playgrade','Slider tracks'], ['--orb','Slider handles and CAST mark'],
+    ['--spectrum','Switches and primary actions'],
+  ] },
+  { title: 'Danger', tokens: [
     ['--danger', 'Errors, destructive actions'],
     ['--danger-bg', 'Error banner and toast fill'],
     ['--danger-line', 'Error banner and toast border'],
@@ -42,7 +48,7 @@ export function ColorSection() {
   return (
     <section className="ds-section" id="color">
       <h2>Color</h2>
-      <p>Grey everywhere, so the footage is the most colorful thing on screen. Red only means something failed or will be destroyed.</p>
+      <p>Use Playgrade for active controls. Keep the waveform and playback icons neutral. Keep the same palette across tools. Reserve red for errors and destructive actions.</p>
       {COLOR_GROUPS.map((g) => (
         <div key={g.title} style={{ marginBottom: 24 }}>
           <div className="muted" style={{ marginBottom: 10 }}>{g.title}</div>
@@ -51,7 +57,7 @@ export function ColorSection() {
               <div className="ds-card" key={name}>
                 <div className="ds-swatch" style={{ background: `var(${name})` }} />
                 <div className="ds-token">{name}</div>
-                <div className="ds-meta">{values[name]} · {use}</div>
+                <div className="ds-meta">{values[name]?.startsWith('#') ? values[name] + ' · ' : ''}{use}</div>
               </div>
             ))}
           </div>
@@ -62,7 +68,7 @@ export function ColorSection() {
 }
 
 const TYPE: [string, string, string, string][] = [
-  ['--fs-lg', '15px', 'Panel and project titles', 'todaystan'],
+  ['--fs-lg', '16px', 'Panel and project titles', 'todaystan'],
   ['--fs-md', '13px', 'Labels, controls, body', 'Skip filler words'],
   ['--fs-sm', '12px', 'Secondary text, timecodes', '39 cuts · 37.07 s removed'],
   ['--fs-xs', '11px', 'Counts, tiny hints', '383 caption lines'],
@@ -72,7 +78,7 @@ export function TypeSection() {
   return (
     <section className="ds-section" id="type">
       <h2>Type</h2>
-      <p>System sans for everything. Monospace only for timecodes. Numbers use tabular figures so they don't jiggle while playing. Sentence case throughout.</p>
+      <p>Use PP Mori where installed, with system sans as the fallback. Use monospace for timecodes and shortcut keys.</p>
       <div className="ds-card">
         {TYPE.map(([token, size, use, sample]) => (
           <div className="ds-row" key={token}>
