@@ -23,6 +23,7 @@ export function writeLatest(projectId: string): void {
         audioFile: proj.audioFile ?? null,
         captionFile: proj.captionFile ?? null,
         createdAt: proj.createdAt ?? null,
+        importedAt: proj.importedAt ?? null,
         updatedAt: proj.updatedAt ?? null,
       },
       stats: {

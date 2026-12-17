@@ -91,13 +91,13 @@ export interface Settings {
   exportBackground?: any;
   exportVideo?: any;
   ui?: {
-    mainTab: string;
-    bgSubTab: string;
-    videoSubTab: string;
-    audioSubTab: string;
+    mainTab?: string;
+    bgSubTab?: string;
+    videoSubTab?: string;
+    audioSubTab?: string;
     showAudioTracks?: boolean;
-    muted: boolean;
-    mediaVolume: number;
+    muted?: boolean;
+    mediaVolume?: number;
     presetId?: string | null;
   };
 }

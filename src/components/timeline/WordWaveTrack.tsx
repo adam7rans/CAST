@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '../ui/Icon';
 import type { TranscriptData, TranscriptWord } from '../../lib/transcript';
 import { useWaveformPeaks } from './useWaveformPeaks';
 import { drawWaveform } from './waveformCanvas';
@@ -73,9 +74,9 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
   // Rebuilt only when the words, zoom, cuts or selection change — not on playhead ticks.
   const { isSelected, press } = selection;
   const wordLayer = useMemo(() => (dense ? (
-    <button className="action quiet" style={{position:'absolute', left:4, top:WAVE_H, fontSize:12}}
+    <button className="action quiet show-words" style={{top:WAVE_H + 3}}
       title="Zoom to the playhead" onClick={() => handlers.current.onShowWords()}>
-      Show words
+      <Icon name="type" /> Show words
     </button>
   ) : placed.map(({ index, word, leftPx, widthPx, slotPx, textRow }) => {
     const cut = insideCut(word.start, word.end, activeCuts);
@@ -112,7 +113,7 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
           const hit = rect ? wordAtX(placed, e.clientX - rect.left) : null;
           if (hit) selection.enter(hit.index);
         }}
-        style={{ position: 'relative', height: WAVE_H + ROW_H * 2 + 4, background: 'var(--base)', border: '1px solid var(--edge)', borderRadius: 4, overflow: 'hidden', userSelect: 'none' }}
+        style={{ position: 'relative', height: WAVE_H + ROW_H * 2 + 4, background: 'var(--inset)', border: '1px solid var(--edge)', borderRadius: 4, overflow: 'hidden', userSelect: 'none' }}
       >
         <canvas
           ref={canvasRef}
@@ -121,7 +122,7 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
         />
         {wordLayer}
         {playPct >= 0 && playPct <= 100 && (
-          <div style={{ position: 'absolute', left: `calc(${playPct}% - 1px)`, top: 0, bottom: 0, width: 2, background: 'var(--text)', opacity: 0.8, pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', left: `calc(${playPct}% - 1px)`, top: 0, bottom: 0, width: 2, background: 'var(--cream)', boxShadow:'0 0 4px #000', pointerEvents: 'none' }} />
         )}
       </div>
       {selection.count > 0 && (

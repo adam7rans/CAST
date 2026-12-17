@@ -20,7 +20,7 @@ export function InputsSection() {
   return (
     <section className="ds-section" id="inputs">
       <h2>Inputs and details</h2>
-      <p>Fields sit on <code>--raised</code> with no border and a 6px corner. Labels go on the left in grey, values on the right.</p>
+      <p>Fields use <code>--raised</code> and <code>--radius</code>. Put labels on the left and values on the right.</p>
       <div className="ds-two">
         <div className="ds-inspector" style={{ width: 'auto' }}>
           <label className="field"><span>Clip name</span><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></label>
@@ -29,7 +29,7 @@ export function InputsSection() {
           <div className="cast-scroll" style={{ overflow: 'visible', padding: 0 }}>
             <details>
               <summary>Output details</summary>
-              <div className="muted">1920 × 1080 · H.264 · 30 fps · clip-1_10m53s-16m05s.mp4</div>
+              <div className="muted">1920 × 1080 · H.264 · 30 fps · sample-clip.mp4</div>
             </details>
           </div>
         </div>
@@ -56,9 +56,8 @@ export function InputsSection() {
 const GAPS: [string, string, string][] = [
   ['Two label styles', 'Inspector fields vs. slider and color rows', 'Field labels are white 13px; slider and color labels are grey 12px. Pick one.'],
   ['Crash screen buttons', 'ErrorBoundary', 'Plain browser buttons, not the shared action buttons.'],
-  ['Hand-built buttons', 'Music, Video source, Import presets, Export tests', 'Inline styles that only roughly match the action buttons.'],
+  ['Hand-built buttons', 'Music, Import presets, Export tests', 'Inline styles that only roughly match the action buttons.'],
   ['Delete-project dialog', 'Project library', 'Built before the shared dialog; should move onto it.'],
-  ['Timeline marks', 'Clips, cuts, music lanes, waveform', 'Drawn with their own translucent greys, on purpose, so they blend over the waveform.'],
 ];
 
 export function GapsSection() {

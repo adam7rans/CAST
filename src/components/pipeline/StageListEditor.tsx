@@ -1,40 +1,86 @@
-import React, { useState } from 'react';
-import { Select as MenuSelect } from '../ui/Menu';
-import { Section } from '../Controls';
-import { C } from '../../lib/designTokens';
+import React, { useRef, useState } from 'react';
+import { Icon } from '../ui/Icon';
+import { Select } from '../ui/Menu';
+import { confirmDialog } from '../ui/Dialog';
 import { SHADER_DEFINITIONS, createStage, getShaderDefinition } from '../../lib/pipeline/registry';
 import type { PipelineStage } from '../../lib/pipeline/types';
 import { StageControls } from './StageControls';
+import { BeforePipeline } from './BeforePipeline';
+import { useBefore } from '../ui/InterfaceComparison';
+import { useStageDrag } from './useStageDrag';
+import './pipeline.css';
 
 const SOURCE = 'source';
 
-const iconButton: React.CSSProperties = {
-  width: 20, height: 20, padding: 0, background: 'transparent', color: C.faint, border: 'none',
-  cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, lineHeight: 1,
-};
-
-interface Props {
+export interface StageListProps {
   stages: PipelineStage[];
   setStages: (next: PipelineStage[]) => void;
-  /** Label of the fixed first row (e.g. "Source · position", "Source · noise"). */
   sourceLabel: string;
-  /** Controls shown when the source row is selected. */
   sourceControls: React.ReactNode;
   playheadSecond: number;
-  /** When given, the source row gets an on/off dot like the stages. */
   sourceEnabled?: boolean;
   onToggleSource?: () => void;
 }
 
-/**
- * Vertical, reorderable shader list shared by the Video and Background pipelines:
- * a fixed source row, then stages that run top to bottom. Selecting a row shows its controls below.
- */
-export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabel, sourceControls, playheadSecond, sourceEnabled, onToggleSource }) => {
-  const [selected, setSelected] = useState<string>(stages[0]?.id ?? SOURCE);
-  const [dragId, setDragId] = useState<string | null>(null);
+const shaderOptions = SHADER_DEFINITIONS.map(({ type, label, description }) => ({
+  value: type,
+  label: (
+    <span className="shader-option" title={description}>
+      <i aria-hidden className={'sample sample-' + type} />
+      {label}
+    </span>
+  ),
+}));
+
+function Enable({ name, enabled, change }: { name: string; enabled: boolean; change: () => void }) {
+  return (
+    <button
+      className="switch"
+      aria-label={'Enable ' + name}
+      role="switch"
+      aria-checked={enabled}
+      onClick={change}
+      title={enabled ? 'Bypass ' + name : 'Enable ' + name}
+    />
+  );
+}
+
+/** Source stays fixed. Opening an effect never modifies the rendering order. */
+export function StageListEditor({
+  stages,
+  setStages,
+  sourceLabel,
+  sourceControls,
+  playheadSecond,
+  sourceEnabled,
+  onToggleSource,
+}: StageListProps) {
+  const before = useBefore();
+  const [selected, setSelected] = useState<string | null>(
+    () => (!before && stages.find((s) => s.enabled)?.id) || stages[0]?.id || SOURCE,
+  );
+  const [animationPanel, setAnimationPanel] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const active = selected && selected !== SOURCE && !stages.some((s) => s.id === selected) ? SOURCE : selected;
+  const reveal = (id: string, focus = false) => {
+    setSelected(id);
+    if (before) return;
+    requestAnimationFrame(() => {
+      const row = root.current?.querySelector<HTMLButtonElement>('.effect-name[aria-expanded=true]');
+      if (!row) return;
+      if (focus) row.focus({ preventScroll: true });
+      const scroller = root.current?.closest('.cast-scroll');
+      if (!scroller) return;
+      const card = row.closest('.effect')!.getBoundingClientRect();
+      const bounds = scroller.getBoundingClientRect();
+      const top = card.top - bounds.top - 10;
+      const bottom = card.bottom - bounds.bottom + 10;
+      if (top < 0 || bottom > 0) scroller.scrollTop += Math.min(top, Math.max(0, bottom));
+    });
+  };
+  const toggle = (id: string) => (active === id ? setSelected(null) : reveal(id));
   const move = (from: number, to: number) => {
-    if (to < 0 || to >= stages.length || from === to) return;
+    if (from < 0 || to < 0 || to >= stages.length || from === to) return;
     const next = stages.slice();
     next.splice(to, 0, next.splice(from, 1)[0]);
     setStages(next);
@@ -42,86 +88,140 @@ export const StageListEditor: React.FC<Props> = ({ stages, setStages, sourceLabe
   const add = (type: string) => {
     const stage = createStage(type);
     setStages([...stages, stage]);
-    setSelected(stage.id);
+    reveal(stage.id, true);
   };
-  const remove = (id: string) => {
+  const remove = async (id: string, name: string) => {
+    if (
+      !(await confirmDialog({
+        title: 'Remove ' + name + '?',
+        message: 'This removes the effect and its adjustments from the pipeline.',
+        confirmLabel: 'Remove',
+        danger: true,
+      }))
+    )
+      return;
     setStages(stages.filter((s) => s.id !== id));
-    if (selected === id) setSelected(SOURCE);
+    if (selected === id) setSelected(null);
   };
   const update = (stage: PipelineStage) => setStages(stages.map((s) => (s.id === stage.id ? stage : s)));
-
-  const rowStyle = (active: boolean, dragging: boolean): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', gap: 6, padding: '2px 6px', borderRadius: 5, cursor: 'pointer',
-    border: `1px solid ${active ? C.faint : C.line2}`, background: active ? C.line : C.field,
-    opacity: dragging ? 0.4 : 1, marginBottom: 4,
+  const drag = useStageDrag(stages, move);
+  const counts = new Map<string, number>();
+  const numbers = stages.map(({ type }) => {
+    const n = (counts.get(type) ?? 0) + 1;
+    counts.set(type, n);
+    return n;
   });
 
-  const selectedStage = stages.find((s) => s.id === selected);
-  const selectedDef = selectedStage ? getShaderDefinition(selectedStage.type) : undefined;
-  const instanceCount = (type: string, id: string) => {
-    const same = stages.filter((s) => s.type === type);
-    return same.length > 1 ? ` ${same.findIndex((s) => s.id === id) + 1}` : '';
-  };
+  const names = stages.map(
+    ({ type }, i) => (getShaderDefinition(type)?.label ?? type) + (counts.get(type)! > 1 ? ' ' + numbers[i] : ''),
+  );
+
+  if (before)
+    return (
+      <BeforePipeline
+        stages={stages}
+        selected={active}
+        names={names}
+        select={setSelected}
+        sourceLabel={sourceLabel}
+        sourceControls={sourceControls}
+        playheadSecond={playheadSecond}
+        sourceEnabled={sourceEnabled}
+        onToggleSource={onToggleSource}
+        add={add}
+        move={move}
+        remove={remove}
+        update={update}
+      />
+    );
 
   return (
-    <>
-      <Section title="Effects" help="Effects run from top to bottom. Drag a row or use its arrows to reorder.">
-        <div onClick={() => setSelected(SOURCE)} style={rowStyle(selected === SOURCE || !selectedStage, false)}>
-          {onToggleSource ? (
-            <>
-              <span style={{ width: 14 }} />
-              <button
-                aria-pressed={sourceEnabled} aria-label="Enable source noise"
-                title={sourceEnabled ? 'On — click to turn off (flat color instead)' : 'Off — click to turn on'}
-                onClick={(e) => { e.stopPropagation(); onToggleSource(); }}
-                style={{ ...iconButton, color: sourceEnabled ? C.text : C.fainter, fontSize: 14 }}
-              >{sourceEnabled ? '●' : '○'}</button>
-            </>
-          ) : (
-            <span style={{ width: 20, textAlign: 'center', color: C.faint }}>▸</span>
-          )}
-          <button className="action quiet" style={{ flex: 1, justifyContent:"start", color: sourceEnabled === false ? C.faint : C.text, fontSize: 12 }}>{sourceLabel}</button>
-        </div>
-        {stages.map((stage, i) => (
-          <div
-            key={stage.id}
-            draggable
-            onDragStart={() => setDragId(stage.id)}
-            onDragEnd={() => setDragId(null)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={() => { if (dragId) move(stages.findIndex((s) => s.id === dragId), i); setDragId(null); }}
-            onClick={() => setSelected(stage.id)}
-            style={rowStyle(selected === stage.id, dragId === stage.id)}
-          >
-            <span title="Drag to reorder" style={{ color: C.fainter, cursor: 'grab', width: 14 }}>⠿</span>
-            <button
-              aria-pressed={stage.enabled} aria-label={"Enable " + stage.type}
-              title={stage.enabled ? 'On — click to bypass' : 'Off — click to enable'}
-              onClick={(e) => { e.stopPropagation(); update({ ...stage, enabled: !stage.enabled }); }}
-              style={{ ...iconButton, color: stage.enabled ? C.text : C.fainter, fontSize: 14 }}
-            >{stage.enabled ? '●' : '○'}</button>
-            <button className="action quiet" style={{ flex: 1, justifyContent:"start", color: stage.enabled ? C.text : C.faint, fontSize: 12 }}>
-              {(getShaderDefinition(stage.type)?.label ?? stage.type) + instanceCount(stage.type, stage.id)}
-            </button>
-            <button title="Move up" disabled={i === 0} onClick={(e) => { e.stopPropagation(); move(i, i - 1); }} style={{ ...iconButton, opacity: i === 0 ? 0.3 : 1 }}>▲</button>
-            <button title="Move down" disabled={i === stages.length - 1} onClick={(e) => { e.stopPropagation(); move(i, i + 1); }} style={{ ...iconButton, opacity: i === stages.length - 1 ? 0.3 : 1 }}>▼</button>
-            <button title="Remove" onClick={(e) => { e.stopPropagation(); remove(stage.id); }} style={iconButton}>✕</button>
-          </div>
-        ))}
-        <MenuSelect
+    <div className="pipeline" ref={root}>
+      <div className="pipeline-title">
+        <h3>Effect pipeline</h3>
+        <Select
           label="Add shader"
+          className="shader-add"
+          chevron={false}
           value={null}
-          placeholder="+ Add shader…"
-          options={SHADER_DEFINITIONS.map((d) => ({ value: d.type, label: d.label, hint: d.description }))}
-          onChange={(type) => add(type)}
-          style={{ marginTop: 4, width: '100%' }}
+          options={shaderOptions}
+          onChange={add}
+          placeholder={
+            <span className="row">
+              <Icon name="plus" />
+              Add shader
+            </span>
+          }
         />
-      </Section>
-
-      {(selected === SOURCE || !selectedStage) && sourceControls}
-      {selectedStage && selectedDef && (
-        <StageControls stage={selectedStage} def={selectedDef} animationTime={playheadSecond} onChange={update} />
-      )}
-    </>
+      </div>
+      <div className="effect" data-open={active === SOURCE}>
+        <div className="effect-head source-head">
+          <button className="effect-name" aria-expanded={active === SOURCE} onClick={() => toggle(SOURCE)}>
+            <Icon name={onToggleSource ? 'layers' : 'crop'} size={18} />
+            <span className="truncate">{sourceLabel}</span>
+            <Icon name="chev" />
+          </button>
+          {onToggleSource && <Enable name="source noise" enabled={!!sourceEnabled} change={onToggleSource} />}
+        </div>
+        {active === SOURCE && <div className="effect-body">{sourceControls}</div>}
+      </div>
+      {stages.map((stage, i) => {
+        const { id, type, enabled } = stage;
+        const def = getShaderDefinition(type);
+        const name = names[i];
+        const { handle, target } = drag(id, i);
+        const open = active === id;
+        const moves = [
+          ...(i > 0 ? [{ value: 'up', label: 'Move up' }] : []),
+          ...(i < stages.length - 1 ? [{ value: 'down', label: 'Move down' }] : []),
+          { value: 'remove', label: <span className="error">Remove effect</span> },
+        ];
+        return (
+          <div className="effect" key={id} data-open={open} {...target}>
+            <div className="effect-head">
+              <button
+                className="effect-grip"
+                {...handle}
+                title="Drag to reorder or use ↑ and ↓"
+                aria-label={'Reorder ' + name + ' with arrow keys'}
+                onKeyDown={(e) => {
+                  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                  e.preventDefault();
+                  move(i, i + (e.key === 'ArrowUp' ? -1 : 1));
+                }}
+              >
+                <Icon name="grip" size={18} />
+              </button>
+              <button className="effect-name" aria-expanded={open} onClick={() => toggle(id)} title={def?.description}>
+                <i aria-hidden className={'sample sample-' + type} />
+                <span className="truncate">{name}</span>
+                <Icon name="chev" />
+              </button>
+              <Enable name={name} enabled={enabled} change={() => update({ ...stage, enabled: !enabled })} />
+              <Select
+                label={name + ' actions'}
+                className="effect-actions"
+                chevron={false}
+                value={null}
+                options={moves}
+                placeholder="•••"
+                onChange={(v) => (v === 'remove' ? void remove(id, name) : move(i, i + (v === 'up' ? -1 : 1)))}
+              />
+            </div>
+            {open && def && (
+              <div className="effect-body">
+                <StageControls
+                  mode={{ animate: animationPanel === id, setAnimate: (on) => setAnimationPanel(on ? id : null) }}
+                  stage={stage}
+                  def={def}
+                  animationTime={playheadSecond}
+                  onChange={update}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
-};
+}

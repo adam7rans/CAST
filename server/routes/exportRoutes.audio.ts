@@ -1,3 +1,4 @@
+import type { MusicAsset } from '../types.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { SERVER_DIR, projectDir } from '../helpers.js';
@@ -50,12 +51,12 @@ export function buildAudioPipeline({
   const effectiveUi = manifest?.ui ?? settings?.ui ?? {};
   const effectiveMusic = manifest?.musicSnapshot ?? settings?.music ?? {};
   const effectiveLimiter = manifest?.limiter ?? settings?.limiter;
-  const musicLibrary = Array.isArray(project.musicFiles)
+  const musicLibrary: MusicAsset[] = Array.isArray(project.musicFiles)
     ? project.musicFiles
     : (project.musicFile
         ? [{ id: 'legacy-music', filename: project.musicFile, originalName: project.originalMusicName || project.musicFile }]
         : []);
-  const musicLibraryById = new Map(musicLibrary.map((asset: any) => [asset.id, asset]));
+  const musicLibraryById = new Map(musicLibrary.map((asset) => [asset.id, asset]));
   const musicTimelineClips = Array.isArray(manifest?.musicTimelineClips)
     ? manifest.musicTimelineClips
     : (Array.isArray(settings?.musicTimelineClips) ? settings.musicTimelineClips : []);

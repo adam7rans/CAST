@@ -1,3 +1,4 @@
+import { recordExport } from '../editorial/journal.js';
 import { Router } from 'express';
 import multer from 'multer';
 import * as fs from 'fs';
@@ -134,14 +135,16 @@ exportRoutes.post('/:id/exports/:exportId/finish', async (req, res) => {
       const updatedManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
       // Frames are intermediate artifacts; remove them after any successful stitch.
       deletedFrames = cleanupExportFrames(dir);
-      fs.writeFileSync(manifestPath, JSON.stringify({
+      const completed = {
         ...updatedManifest,
         status: 'complete',
         completedAt: new Date().toISOString(),
         videoFile,
         cleanedFramesAt: deletedFrames > 0 ? new Date().toISOString() : updatedManifest.cleanedFramesAt,
         deletedFrameCount: (updatedManifest.deletedFrameCount || 0) + deletedFrames,
-      }, null, 2));
+      };
+      fs.writeFileSync(manifestPath, JSON.stringify(completed, null, 2));
+      recordExport(proj, eid, completed);
     } else {
       throw new Error('Stitch produced no video file');
     }

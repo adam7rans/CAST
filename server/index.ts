@@ -1,4 +1,5 @@
 import express from 'express';
+import { editorialTools, startEditorial } from './editorial/service.js';
 import { originGuard } from './originGuard.js';
 import path from 'path';
 import fs from 'fs';
@@ -25,6 +26,7 @@ app.use(originGuard);
 app.use(express.json({ limit: '25mb' }));
 
 // Mount route modules
+app.get('/api/projects/:id/editorial', editorialTools);
 app.use('/api/projects', projectDashboardRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/projects', mediaRoutes);
@@ -63,4 +65,5 @@ app.listen(APP_PORT, APP_HOST, () => {
   logDiskSpaceAtStartup();
   resumeVideoOptimizations(startVideoTranscription);
   resumeLinkedImports();
+  startEditorial();
 });

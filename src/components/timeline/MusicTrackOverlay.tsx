@@ -94,7 +94,8 @@ export const MusicTrackOverlay: React.FC<Props> = ({
                       top: 0,
                       bottom: 0,
                       width: `${fadeInPct}%`,
-                      background: 'linear-gradient(90deg, rgba(255,255,255,0.18), rgba(255,255,255,0.02))',
+                      background: '#ffffff24',
+                      clipPath: 'polygon(0 100%, 100% 0, 100% 100%)',
                       pointerEvents: 'none',
                     }}
                   />
@@ -107,7 +108,8 @@ export const MusicTrackOverlay: React.FC<Props> = ({
                       top: 0,
                       bottom: 0,
                       width: `${fadeOutPct}%`,
-                      background: 'linear-gradient(270deg, rgba(255,255,255,0.18), rgba(255,255,255,0.02))',
+                      background: '#ffffff24',
+                      clipPath: 'polygon(0 0, 100% 100%, 0 100%)',
                       pointerEvents: 'none',
                     }}
                   />

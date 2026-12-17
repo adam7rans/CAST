@@ -14,7 +14,7 @@ import { alertDialog, confirmDialog, promptDialog } from '../ui/Dialog';
 const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="ds-caption">{children}</p>;
 
 const SAMPLE_TOASTS: Toast[] = [
-  { id: 1, type: 'info', message: 'Transcript ready: 383 caption lines.', sticky: true },
+  { id: 1, type: 'info', message: 'Transcript ready: 120 caption lines.', sticky: true },
   { id: 2, type: 'success', message: 'Saved preset “Tight focus”.', sticky: true },
   { id: 3, type: 'progress', message: 'Analyzing audio for export…' },
   { id: 4, type: 'error', message: 'Export failed: not enough disk space. Free up 3 GB and try again.' },
@@ -52,7 +52,7 @@ export function StatusSection() {
         <ExportContext.Provider value={job('running', { done: 3457 })}><ExportStatus /></ExportContext.Provider>
         <ExportContext.Provider value={job('complete', { done: 8233, result: '/demo/exports/clip-1' })}><ExportStatus /></ExportContext.Provider>
         <ExportContext.Provider value={job('error', { result: 'Encoder stopped: disk full' })}><ExportStatus /></ExportContext.Provider>
-        <ProjectStatusPanel project={project} status={{ kind: 'progress', message: 'Compressing video…', detail: 'optimized-041e8df4.mp4', progress: 62 }} />
+        <ProjectStatusPanel project={project} status={{ kind: 'progress', message: 'Compressing video…', detail: 'sample-video.mp4', progress: 62 }} />
         <ProjectStatusPanel project={project} status={{ kind: 'error', message: 'Could not read the transcript file.' }} />
       </div>
       <Caption>Export job <code>{'<ExportStatus>'}</code> (running, complete, failed) · Project task <code>{'<ProjectStatusPanel>'}</code> (working, failed)</Caption>

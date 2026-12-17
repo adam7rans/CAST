@@ -1,0 +1,64 @@
+/* Same comparison control in both views. Keep it separate from media controls. */
+.bar.preview-tools {
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:6px; container:preview-tools / inline-size;
+}
+.preview-tools>.popup:first-child { justify-self:start; max-width:100% }
+.preview-tools>.popup:last-child { justify-self:end; max-width:100% }
+.interface-comparison {
+  display:flex; align-items:center; gap:2px; padding:3px;
+  background:#101011; border:1px solid #39393e; border-radius:9px;
+  font:12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.interface-comparison span { color:#aaaab1; font-size:10px; letter-spacing:1px; padding:0 6px }
+.interface-comparison button {
+  min-height:24px; padding:3px 11px; border:0; border-radius:6px;
+  background:none; color:#bcbcc2; font-size:12px; font-weight:500;
+}
+.interface-comparison button:hover { color:white }
+.interface-comparison button[aria-pressed=true] {
+  background:#38383c; color:white; box-shadow:inset 0 1px #ffffff18,0 1px 5px #0005;
+}
+@container preview-tools (max-width:510px) {
+  .interface-comparison span { display:none }
+  .interface-comparison button { padding-inline:6px }
+  .preview-tools>.popup>button { gap:3px; padding-inline:4px; font-size:11px }
+}
+@media (max-width:415px) {
+  .bar.preview-tools { grid-template-columns:1fr 1fr }
+  .interface-comparison { grid-area:1/1/2/-1; justify-self:center }
+}
+
+:root[data-interface=before] {
+  --base:#101112; --panel:#191a1c; --surface:#222325; --raised:#292a2d;
+  --hover:#303134; --selected:#35373a; --edge:#35373a; --line-strong:#46484d;
+  --text:#f2f2f2; --muted:#b0b2b6; --faint:#8b8d92; --on-text:#101112;
+  --focus:#8b8d92; --inset:var(--base); --cream:var(--text); --fs-lg:15px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:ui-monospace,Menlo,monospace;
+  --radius:6px; --radius-lg:9px;
+  --playgrade:var(--text); --orb:var(--text); --spectrum:var(--text);
+  .studio-header .identity,.studio-actions { display:contents }
+  .wordmark,.tabs button svg,.timeline-tools kbd { display:none!important }
+  .studio-header nav { margin-left:auto }
+  .shader-master { margin-bottom:12px }
+  .slider { height:18px; --knob:12px }
+  .slider-track { height:4px; background:var(--line-strong) }
+  .slider-track i { opacity:.85 }
+  .slider-value { background:var(--raised); padding:3px 2px; border:1px solid var(--line-strong); border-radius:4px }
+  .timeline { background:var(--base) }
+  .ruler {
+    height:20px; font-size:11px; display:flex; justify-content:space-between; color:var(--muted);
+    user-select:none; cursor:ew-resize; position:relative;
+  }
+  .scrub-handle {
+    position:absolute; top:14px; margin-left:-6px; width:12px; height:6px;
+    background:var(--text); border-radius:4px; box-shadow:0 0 8px #fff7; z-index:31; cursor:grab;
+  }
+  .timeline .show-words { position:absolute; left:4px; font-size:12px; z-index:1; background:var(--base) }
+  .show-words svg { display:none!important }
+  .zoom-tools { gap:2px }
+  .effect-choice { border:none; padding:0; gap:4px; background:none }
+  .effect-choice button { border:1px solid var(--line-strong); border-radius:3px }
+  .effect-choice [aria-pressed=true] { background:var(--line-strong) }
+}

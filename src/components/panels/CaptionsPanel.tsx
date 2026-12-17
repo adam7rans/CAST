@@ -9,7 +9,8 @@ import type { CaptionsSubTab } from '../../lib/constants';
 import { Section, Select, Slider, Toggle } from '../Controls';
 import { TabBar } from '../Tabs';
 import { PillToggle } from '../LayerToggle';
-import { CaptionFontControls, CaptionTypeControls } from '../CaptionFontControls';
+import { useBefore } from '../ui/InterfaceComparison';
+import { CaptionFontControls, CaptionPositionControls, CaptionStyleControls, CaptionTypeControls } from '../CaptionFontControls';
 import { CaptionsEditor } from '../CaptionsEditor';
 import { CaptionShaderAnimationSection } from '../CaptionShaderAnimationSection';
 import { resolveCaptionShaderParams } from '../../lib/captionShaderAnimation';
@@ -65,19 +66,37 @@ export const CaptionsPanel: React.FC<Props> = ({
   onEditorUpdate, onSearchMatchNavigate,
   cutGaps, cutGapDisabled, cutsEnabled,
 }) => {
+  const before = useBefore();
+  const tab = captionsSubTab === 'font' || (before && captionsSubTab === 'position') ? 'type' : captionsSubTab;
   const liveShader = resolveCaptionShaderParams(captionShader, playheadSecond);
   return (
     <>
-    <TabBar<CaptionsSubTab>
-      tabs={[
-        { value: 'editor', label: 'Transcript' },
-        { value: 'type',   label: 'Style' },
-        { value: 'shader', label: 'Effects' },
-      ]}
-      value={captionsSubTab === 'font' ? 'type' : captionsSubTab}
-      onChange={setCaptionsSubTab}
-      variant="sub"
-    />
+    {(before || tab !== 'editor') && (
+      <TabBar<CaptionsSubTab>
+        label="Caption settings"
+        tabs={before ? [
+          { value: 'editor', label: 'Transcript' },
+          { value: 'type', label: 'Style' },
+          { value: 'shader', label: 'Effects' },
+        ] : [
+          { value: 'type', label: 'Style' },
+          { value: 'position', label: 'Position' },
+          { value: 'shader', label: 'Effects' },
+        ]}
+        value={tab}
+        onChange={setCaptionsSubTab}
+        variant="sub"
+      />
+    )}
+
+    {tab === 'position' && (
+      <div className="caption-settings">
+        <CaptionPositionControls value={captionStyle} onChange={setCaptionStyle} />
+      </div>
+    )}
+    {!before && tab === 'type' && (
+      <CaptionStyleControls mode={captionMode} setMode={setCaptionMode} value={captionStyle} onChange={setCaptionStyle} />
+    )}
 
     {captionsSubTab === 'editor' && (
       <>
@@ -91,7 +110,7 @@ export const CaptionsPanel: React.FC<Props> = ({
       </>
     )}
 
-    {(captionsSubTab === 'type' || captionsSubTab === 'font') && (
+    {before && tab === 'type' && (
       <>
         <Section title="Caption type">
           <div style={{ display: 'flex', gap: 6 }}>
@@ -103,7 +122,7 @@ export const CaptionsPanel: React.FC<Props> = ({
       </>
     )}
 
-    {(captionsSubTab === 'type' || captionsSubTab === 'font') && (
+    {before && tab === 'type' && (
       <CaptionFontControls value={captionStyle} onChange={setCaptionStyle} onReset={() => setCaptionStyle(DEFAULT_CAPTION_STYLE)} />
     )}
 
@@ -207,7 +226,7 @@ const EditorViewSwitch: React.FC<Pick<Props, 'transcript' | 'captionStyle' | 'pl
   const onNavigate = useCallback((startMs: number, endMs: number) => latest.current.onSearchMatchNavigate(startMs, endMs), []);
   return (
     <>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+      <div data-level="choice" style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
         <PillToggle label="Lines" on={view === 'lines'} onClick={() => setView('lines')} />
         <PillToggle label="JSON" on={view === 'json'} onClick={() => setView('json')} />
       </div>

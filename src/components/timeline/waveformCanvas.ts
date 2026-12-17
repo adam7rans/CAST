@@ -1,10 +1,10 @@
 import type { WaveformPeaks } from './useWaveformPeaks';
 import { CUT_FADE_SEC } from '../../lib/cutFades';
 
-const PEAK_COLOR = 'rgba(215, 218, 223, 0.28)';
-const WAVE_COLOR = 'rgba(215, 218, 223, 0.85)';
-const CUT_PEAK = 'rgba(114, 116, 121, 0.25)';
-const CUT_COLOR = 'rgba(114, 116, 121, 0.7)';
+const WAVE_COLOR = 'rgba(218, 218, 218, 0.85)';
+const PEAK_COLOR = 'rgba(218, 218, 218, 0.28)';
+const CUT_PEAK = 'rgba(116, 116, 116, 0.25)';
+const CUT_COLOR = 'rgba(116, 116, 116, 0.7)';
 const FADE_LINE = 'rgba(244, 244, 244, 0.95)';
 
 /**
@@ -37,6 +37,7 @@ export function drawWaveform(
   const { peaks, rate, reference, floor } = data;
   const range = Math.max(1, reference - floor);
   const sorted = [...cuts].sort((a, b) => a.startMs - b.startMs);
+  const scale = (level: number) => Math.sqrt(Math.min(1, Math.max(0, level - floor) / range)) * (cssH - 1);
   let cutIdx = 0;
   for (let x = 0; x < cssW; x++) {
     const t0 = viewStart + (x / cssW) * span;
@@ -48,7 +49,6 @@ export function drawWaveform(
     for (let i = i0; i < i1; i++) { if (peaks[i] > v) v = peaks[i]; sum += peaks[i]; }
     if (v === 0) continue;
     // Subtract the room's background noise first, so silence draws as nothing rather than a low shelf.
-    const scale = (level: number) => Math.sqrt(Math.min(1, Math.max(0, level - floor) / range)) * (cssH - 1);
     const h = scale(v);
     const avgH = scale(sum / (i1 - i0));
     const midMs = ((t0 + t1) / 2) * 1000;

@@ -32,7 +32,7 @@ export const BackgroundPanel: React.FC<Props> = ({
   <>
     {!bgLayerOn && (
       <Section title="Off state">
-        <TabBar<'grid'|'color'> tabs={[{value:'grid',label:'Transparency'},{value:'color',label:'Solid color'}]}
+        <TabBar<'grid'|'color'> variant="choice" tabs={[{value:'grid',label:'Transparency'},{value:'color',label:'Solid color'}]}
           value={bgOffMode} onChange={setBgOffMode} />
         {bgOffMode === 'color' && (
           <ColorInput label="color" value={bgOffColor} onChange={setBgOffColor} />

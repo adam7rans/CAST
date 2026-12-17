@@ -161,11 +161,14 @@ export function useAppUndoRedo(
         (ae?.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button', 'color', 'file'].includes((ae as HTMLInputElement).type));
       if (isTextEntry) return;
       e.preventDefault();
-      if (e.shiftKey) {
-        historyRef.current.redo(getLatest, restoreRef.current);
-      } else {
-        historyRef.current.undo(getLatest, restoreRef.current);
-      }
+      // An immediate undo can flush an in-flight batch before canUndo updates.
+      // Only label an action when the stack actually restores a snapshot.
+      const apply = (snapshot: SettingsSnapshot) => {
+        window.dispatchEvent(new CustomEvent('cast:history', { detail: e.shiftKey ? 'redo' : 'undo' }));
+        restoreRef.current(snapshot);
+      };
+      if (e.shiftKey) historyRef.current.redo(getLatest, apply);
+      else historyRef.current.undo(getLatest, apply);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

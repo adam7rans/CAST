@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { projectDir, readSettings, writeSettings, SETTINGS_FILE } from './helpers.js';
+import { recordSave } from './editorial/journal.js';
 import type { Settings } from './types';
 
 const SETTINGS_HISTORY_DIR = 'settings-history';
@@ -77,7 +78,7 @@ export function writeSettingsGuarded(id: string, rawBody: Record<string, any>): 
   // Every save bumps saveRev. A window sends the revision its copy is based on
   // (baseRev); if another window saved since, this copy is stale and saving it
   // would silently undo that window's newer edits, so it's refused.
-  const { baseRev, saveRev: _ignored, ...body } = rawBody;
+  const { baseRev, saveRev: _ignored, editorialFrames, ...body } = rawBody;
   const storedRev = typeof (stored as any).saveRev === 'number' ? (stored as any).saveRev : 0;
   if (typeof baseRev === 'number' && baseRev !== storedRev) {
     return { preservedCustomCuts: false, preservedCount: 0, conflict: true, saveRev: storedRev };
@@ -118,5 +119,6 @@ export function writeSettingsGuarded(id: string, rawBody: Record<string, any>): 
   next.saveRev = storedRev + 1;
   backupSettings(id);
   writeSettings(id, next as Settings);
+  recordSave(id, stored, next, editorialFrames, preservedCustomCuts);
   return { preservedCustomCuts, preservedCount, saveRev: next.saveRev };
 }

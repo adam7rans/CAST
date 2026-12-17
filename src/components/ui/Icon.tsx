@@ -21,11 +21,20 @@ export const Icon: React.FC<{
   strokeWidth?: number;
   style?: React.CSSProperties;
 }> = ({ name, size = 14, color = 'currentColor', strokeWidth = 1.6, style }) => {
+  // Content Content's 24 px transport glyphs, shared without an icon package.
+  if (name === 'play' || name === 'pause') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth={2}
+        aria-hidden="true" style={{ display:'block', flexShrink:0, ...style }}>
+        {name === 'play'
+          ? <polygon points="6 3 20 12 6 21 6 3" strokeLinecap="round" strokeLinejoin="round" />
+          : <><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></>}
+      </svg>
+    );
+  }
   const p = { fill: 'none', stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const f = { fill: color, stroke: 'none' };
-  const paths: Record<IconName, React.ReactNode> = {
-    play: <path d="M5 3.5v13l11-6.5z" {...f} />,
-    pause: <g {...f}><rect x="4.5" y="3.5" width="4" height="13" rx="1" /><rect x="11.5" y="3.5" width="4" height="13" rx="1" /></g>,
+  const paths: Record<Exclude<IconName, "play" | "pause">, React.ReactNode> = {
     skipPrev: <g {...f}><rect x="4" y="4" width="2.4" height="12" rx="1" /><path d="M16 4.5v11l-8.5-5.5z" /></g>,
     skipNext: <g {...f}><rect x="13.6" y="4" width="2.4" height="12" rx="1" /><path d="M4 4.5v11l8.5-5.5z" /></g>,
     vol: <g {...p}><path d="M4 7.5v5h3l4 3.5V4L7 7.5z" /><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5" /></g>,

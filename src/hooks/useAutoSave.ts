@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEditorialTrail } from './useEditorialTrail';
 import { saveSettings } from '../lib/projectApi';
 import { SaveConflictError, withBaseRev } from '../lib/settingsRev';
 import type { ProjectTaskStatus, MainTab, BgSubTab, VideoSubTab, VideoShaderSubTab, AudioSubTab, GuideKey, CaptionsSubTab, EditorMode, EditorSubTab } from '../lib/constants';
@@ -137,6 +138,7 @@ function buildSavePayload(settings: AutoSaveSettings) {
  * surfaced in that status instead of being silently swallowed.
  */
 export function useAutoSave(activeProjectId: string | null, ready: boolean, settings: AutoSaveSettings): SaveStatus {
+  const trail = useEditorialTrail(activeProjectId, ready);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Keep a ref to the latest payload so the beforeunload handler can flush it.
   const pendingPayloadRef = useRef<{ projectId: string; payload: Record<string, any> } | null>(null);
@@ -199,6 +201,7 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
     if (projectHasAudio && !projectHasVideo && !audioInfoLoaded) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     const payload = buildSavePayload(settings);
+    trail.note(payload);
     pendingPayloadRef.current = { projectId: activeProjectId, payload };
     setStatus((prev) => (prev.state === 'saved' || prev.state === 'idle' ? { ...prev, state: 'pending' } : prev));
     const projectId = activeProjectId;
@@ -206,7 +209,7 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
       pendingPayloadRef.current = null;
       saveTimerRef.current = null;
       setStatus((prev) => ({ ...prev, state: 'saving' }));
-      saveSettings(projectId, payload).then((res) => {
+      saveSettings(projectId, { ...payload, editorialFrames: trail.take() }).then((res) => {
         setStatus((prev) => ({
           ...prev,
           state: 'saved',
