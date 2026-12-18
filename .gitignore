@@ -38,3 +38,8 @@ __pycache__/
 transcript.json
 caption.json
 /exports/
+
+# iPhone recorder: machine-local signing and Xcode user state
+mobile/ios/Local.xcconfig
+mobile/ios/**/xcuserdata/
+mobile/ios/build/

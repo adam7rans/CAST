@@ -9,7 +9,12 @@ export function useEditorialTrail(project: string | null, ready: boolean) {
   const replace = useRef(false);
   const intent = useRef('edit');
   const previous = useRef('');
+  const prepared = useRef<unknown>(undefined);
+  // Hands-on time: gaps under 90 s between interactions in a visible window.
+  const active = useRef(0);
+  const last = useRef(0);
   useEffect(() => {
+    active.current = last.current = 0;
     pending.current = [];
     previous.current = '';
     intent.current = 'edit';
@@ -30,7 +35,18 @@ export function useEditorialTrail(project: string | null, ready: boolean) {
     window.addEventListener('pointerup', stop);
     window.addEventListener('pointercancel', stop);
     window.addEventListener('cast:history', markUndo);
+    const touch = () => {
+      const now = performance.now();
+      if (document.visibilityState !== 'visible') last.current = 0;
+      else if (last.current && now - last.current < 90_000) active.current += now - last.current;
+      last.current = now;
+    };
+    const hidden = () => document.visibilityState !== 'visible' && (last.current = 0);
+    for (const type of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(type, touch, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', hidden);
     return () => {
+      for (const type of ['pointerdown', 'keydown', 'wheel']) window.removeEventListener(type, touch, { capture: true });
+      document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('pointerdown', start, true);
       window.removeEventListener('pointerup', stop);
       window.removeEventListener('pointercancel', stop);
@@ -49,6 +65,13 @@ export function useEditorialTrail(project: string | null, ready: boolean) {
         fullChunkOverrides: payload.ui?.fullChunkOverrides,
       };
       const key = JSON.stringify(state);
+      if (prepared.current !== payload.preparation) {
+        // The server already recorded this transition as automatic.
+        prepared.current = payload.preparation;
+        previous.current = key;
+        pending.current = [];
+        return;
+      }
       const action = intent.current;
       intent.current = 'edit';
       if (key === previous.current) return;
@@ -61,6 +84,11 @@ export function useEditorialTrail(project: string | null, ready: boolean) {
         replace.current = dragging.current;
       }
       previous.current = key;
+    },
+    activeMs() {
+      const ms = Math.round(active.current);
+      active.current = 0;
+      return ms;
     },
     take() {
       replace.current = false;

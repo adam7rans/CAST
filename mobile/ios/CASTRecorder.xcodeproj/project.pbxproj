@@ -1,0 +1,343 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D58B0F4FD1B00DB2ABAD409 /* RecordingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7725086680689071C8DC545B /* RecordingsView.swift */; };
+		197E94CB4CE48B32E6D9B51A /* CaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC47F1802FD47A792A84196 /* CaptureEngine.swift */; };
+		4653EC306579DE9B7349F64E /* MacLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07D8A1883F5056D9DE0E5614 /* MacLink.swift */; };
+		5C8E09B8D3A711B60FCEC5F7 /* OrientationWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AD56504D120C7735D0914E /* OrientationWatcher.swift */; };
+		680EB21BE1F49E5E01E7992F /* SegmentRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EEDBD612669D968FF23C3DC /* SegmentRecorder.swift */; };
+		896C0E5D5D93792378838B0C /* Uploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D838B23B7FCBE6DD02A9872F /* Uploader.swift */; };
+		B9396A230981FA48E24CB2C5 /* RecordingManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F1F84091D7A80D7B28B048 /* RecordingManifest.swift */; };
+		C82ADFB64B0A1C2FFE317377 /* MonoConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B93E66834E96CEB277F34ED /* MonoConverter.swift */; };
+		E3B73C185F56F514CCA0C8E1 /* RecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5094B0B91059C0710076F778 /* RecorderView.swift */; };
+		F868C5904C3B9115B9BBAA78 /* CASTRecorderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52AB56BB2573D5ACD0003FC9 /* CASTRecorderApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		06AD56504D120C7735D0914E /* OrientationWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrientationWatcher.swift; sourceTree = "<group>"; };
+		07D8A1883F5056D9DE0E5614 /* MacLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLink.swift; sourceTree = "<group>"; };
+		2A06F61207409F869E54A8B0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5094B0B91059C0710076F778 /* RecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderView.swift; sourceTree = "<group>"; };
+		52AB56BB2573D5ACD0003FC9 /* CASTRecorderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CASTRecorderApp.swift; sourceTree = "<group>"; };
+		5D3A89B5AF45917D458490D5 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
+		6B93E66834E96CEB277F34ED /* MonoConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonoConverter.swift; sourceTree = "<group>"; };
+		6EEDBD612669D968FF23C3DC /* SegmentRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentRecorder.swift; sourceTree = "<group>"; };
+		7725086680689071C8DC545B /* RecordingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingsView.swift; sourceTree = "<group>"; };
+		91666DB68E3DFE356597BEE7 /* CASTRecorder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CASTRecorder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D838B23B7FCBE6DD02A9872F /* Uploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
+		DCC47F1802FD47A792A84196 /* CaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEngine.swift; sourceTree = "<group>"; };
+		E0F1F84091D7A80D7B28B048 /* RecordingManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingManifest.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0F5F821C55C06BB5AB11F3BC /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				5D3A89B5AF45917D458490D5 /* Local.xcconfig */,
+			);
+			name = ios;
+			path = .;
+			sourceTree = "<group>";
+		};
+		614A6DE7BD6C9FB59F22A15D /* CASTRecorder */ = {
+			isa = PBXGroup;
+			children = (
+				DCC47F1802FD47A792A84196 /* CaptureEngine.swift */,
+				52AB56BB2573D5ACD0003FC9 /* CASTRecorderApp.swift */,
+				2A06F61207409F869E54A8B0 /* Info.plist */,
+				07D8A1883F5056D9DE0E5614 /* MacLink.swift */,
+				6B93E66834E96CEB277F34ED /* MonoConverter.swift */,
+				06AD56504D120C7735D0914E /* OrientationWatcher.swift */,
+				5094B0B91059C0710076F778 /* RecorderView.swift */,
+				E0F1F84091D7A80D7B28B048 /* RecordingManifest.swift */,
+				7725086680689071C8DC545B /* RecordingsView.swift */,
+				6EEDBD612669D968FF23C3DC /* SegmentRecorder.swift */,
+				D838B23B7FCBE6DD02A9872F /* Uploader.swift */,
+			);
+			path = CASTRecorder;
+			sourceTree = "<group>";
+		};
+		A2492BF957677BE60E5FCB3D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				91666DB68E3DFE356597BEE7 /* CASTRecorder.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D40EDA27DCDE0F69422451F3 = {
+			isa = PBXGroup;
+			children = (
+				614A6DE7BD6C9FB59F22A15D /* CASTRecorder */,
+				0F5F821C55C06BB5AB11F3BC /* ios */,
+				A2492BF957677BE60E5FCB3D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		991B487971D15060973F2236 /* CASTRecorder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE9BD636B105C0BF3513C4E6 /* Build configuration list for PBXNativeTarget "CASTRecorder" */;
+			buildPhases = (
+				B5127CBEEDF2E6F4F7B6E60A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CASTRecorder;
+			packageProductDependencies = (
+			);
+			productName = CASTRecorder;
+			productReference = 91666DB68E3DFE356597BEE7 /* CASTRecorder.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0B0DE6C53142A6DC0B65ED90 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					991B487971D15060973F2236 = {
+						DevelopmentTeam = 9RGW34CMA2;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5A594045E3F4BB30038271A1 /* Build configuration list for PBXProject "CASTRecorder" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D40EDA27DCDE0F69422451F3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A2492BF957677BE60E5FCB3D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				991B487971D15060973F2236 /* CASTRecorder */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B5127CBEEDF2E6F4F7B6E60A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F868C5904C3B9115B9BBAA78 /* CASTRecorderApp.swift in Sources */,
+				197E94CB4CE48B32E6D9B51A /* CaptureEngine.swift in Sources */,
+				4653EC306579DE9B7349F64E /* MacLink.swift in Sources */,
+				C82ADFB64B0A1C2FFE317377 /* MonoConverter.swift in Sources */,
+				5C8E09B8D3A711B60FCEC5F7 /* OrientationWatcher.swift in Sources */,
+				E3B73C185F56F514CCA0C8E1 /* RecorderView.swift in Sources */,
+				B9396A230981FA48E24CB2C5 /* RecordingManifest.swift in Sources */,
+				0D58B0F4FD1B00DB2ABAD409 /* RecordingsView.swift in Sources */,
+				680EB21BE1F49E5E01E7992F /* SegmentRecorder.swift in Sources */,
+				896C0E5D5D93792378838B0C /* Uploader.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		17065DBE20236BB0456978E3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5D3A89B5AF45917D458490D5 /* Local.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4B1F7EA0118D64D6EFBFE37A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = CASTRecorder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.adam7rans.CASTRecorder;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		74F6B8C6598F96C9C916C479 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5D3A89B5AF45917D458490D5 /* Local.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D3CA6F1606E8558968DF9A13 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = CASTRecorder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.adam7rans.CASTRecorder;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5A594045E3F4BB30038271A1 /* Build configuration list for PBXProject "CASTRecorder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				17065DBE20236BB0456978E3 /* Debug */,
+				74F6B8C6598F96C9C916C479 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EE9BD636B105C0BF3513C4E6 /* Build configuration list for PBXNativeTarget "CASTRecorder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B1F7EA0118D64D6EFBFE37A /* Debug */,
+				D3CA6F1606E8558968DF9A13 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0B0DE6C53142A6DC0B65ED90 /* Project object */;
+}

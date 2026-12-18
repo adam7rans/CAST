@@ -7,6 +7,7 @@ import {
   captionPath, hasCaption, sseClients,
 } from '../helpers.js';
 import { writeSettingsGuarded } from '../settingsGuard.js';
+import { preparationUpdate } from '../preparation/state.js';
 import { writeLatest } from '../archive.js';
 
 export const projectRoutes = Router();
@@ -109,6 +110,12 @@ projectRoutes.get('/:id/stream', (req, res) => {
   };
   if (!sseClients.has(id)) sseClients.set(id, new Set());
   sseClients.get(id)!.add(send);
+  // A window can have loaded settings just before detection finished.
+  const current = readProject(id);
+  if (current?.mediaType === 'video') {
+    const update = preparationUpdate(readSettings(id),id);
+    if (update && update.preparation.importedAt === current.importedAt) send(update);
+  }
 
   // Heartbeat to keep connection alive
   const hb = setInterval(() => res.write(': ping\n\n'), 15000);

@@ -1,0 +1,36 @@
+# Generates CASTRecorder.xcodeproj: run `xcodegen` in this folder.
+name: CASTRecorder
+options:
+  bundleIdPrefix: com.adam7rans
+  deploymentTarget:
+    iOS: "17.0"
+configFiles:
+  Debug: Local.xcconfig
+  Release: Local.xcconfig
+targets:
+  CASTRecorder:
+    type: application
+    platform: iOS
+    sources: [CASTRecorder]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.adam7rans.CASTRecorder
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: CASTRecorder/Info.plist
+      properties:
+        CFBundleDisplayName: CAST
+        NSCameraUsageDescription: CAST records your video in black and white.
+        NSMicrophoneUsageDescription: CAST records your voice with the video.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSLocalNetworkUsageDescription: CAST sends your recordings to CAST on your Mac over Wi-Fi.
+        NSBonjourServices: [_castrec._tcp]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

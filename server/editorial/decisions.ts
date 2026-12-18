@@ -7,7 +7,7 @@ import type { Project } from '../types.js';
 type Data = Record<string, any>;
 export const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 export const recording = (p: Project) => digest([p.id, p.createdAt, p.importedAt ?? p.createdAt]);
-const ref = (id: unknown) => digest([id]).slice(0, 24);
+export const ref = (id: unknown) => digest([id]).slice(0, 24);
 const array = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const ms = (v: unknown) => (num(v) === null ? null : Math.round((v as number) * 1000));

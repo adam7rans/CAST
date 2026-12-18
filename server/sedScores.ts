@@ -1,3 +1,5 @@
+import { trackJob } from './transcribe.api.js';
+import { guardChildDiskSpace } from './diskSpace.js';
 import { spawn } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -41,6 +43,8 @@ function run(media: string, out: string, onProgress?: (done: number, total: numb
     let python: string;
     try { python = resolvePython(); } catch (e) { reject(e); return; }
     const proc = spawn(python, [SCRIPT, media, out], { stdio: ['ignore', 'ignore', 'pipe'] });
+    trackJob(proc,path.dirname(out));
+    const stopped = guardChildDiskSpace(proc, path.dirname(out), 'Mouth-sound detection');
     let tail = '';
     proc.stderr.on('data', (chunk: Buffer) => {
       const text = chunk.toString();
@@ -49,6 +53,7 @@ function run(media: string, out: string, onProgress?: (done: number, total: numb
     });
     proc.on('error', reject);
     proc.on('close', (code) => {
+      if (stopped()) return reject(new Error(stopped()!));
       if (code === 0) return resolve();
       const lines = tail.trim().split('\n').filter((l) => !l.startsWith('progress'));
       const last = lines.slice(-2).join(' ');
@@ -59,7 +64,7 @@ function run(media: string, out: string, onProgress?: (done: number, total: numb
   });
 }
 
-const jobs = new Map<string, Promise<SoundScores>>();
+const jobs = new Map<string, { key:string; job:Promise<SoundScores> }>();
 export const progress = new Map<string, { done: number; total: number }>();
 
 /** Scores for `media`, cached in `dir`. One analysis per project at a time. */
@@ -68,7 +73,7 @@ export function soundScores(dir: string, media: string): Promise<SoundScores> {
   const cached = readCache(dir, key);
   if (cached) return Promise.resolve(cached);
   const running = jobs.get(dir);
-  if (running) return running;
+  if (running) return running.key === key ? running.job : running.job.catch(() => null).then(() => soundScores(dir, media));
   const file = path.join(dir, CACHE_FILE);
   const job = run(media, file, (done, total) => progress.set(dir, { done, total }))
     .then(() => {
@@ -79,6 +84,6 @@ export function soundScores(dir: string, media: string): Promise<SoundScores> {
       return scores;
     })
     .finally(() => { jobs.delete(dir); progress.delete(dir); });
-  jobs.set(dir, job);
+  jobs.set(dir, {key, job});
   return job;
 }

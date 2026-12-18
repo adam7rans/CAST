@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { APP_ROOT, readProject, readSettings } from './helpers.js';
+import { APP_ROOT, PROJECTS_DIR, readProject, readSettings } from './helpers.js';
 
 /**
  * Permanent settings archive. Every settings save also writes
@@ -37,7 +37,7 @@ export function writeLatest(projectId: string): void {
       },
       settings,
     };
-    const dir = path.join(APP_ROOT, 'archive', projectId);
+    const dir = process.env.CAST_DATA_DIR ? path.join(PROJECTS_DIR, '.archive', projectId) : path.join(APP_ROOT, 'archive', projectId);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'latest.json'), JSON.stringify(snapshot, null, 2));
   } catch {

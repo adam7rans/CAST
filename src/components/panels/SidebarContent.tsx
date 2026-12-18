@@ -16,6 +16,7 @@ import { MetalCameraPanel } from './MetalCameraPanel';
 import { VisualizerPanel } from './VisualizerPanel';
 import { CaptionsPanel } from './CaptionsPanel';
 import { EditorPanel } from './EditorPanel';
+import { ClipDraftsPanel } from './ClipDraftsPanel';
 import { CutsListPanel } from './CutsListPanel';
 import { FinalizePanel } from '../finalize/FinalizePanel';
 
@@ -143,6 +144,22 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
 
     {p.mainTab === 'editor' && (
       <EditorPanel {...p} hasMedia={!!(p.videoInfo || p.audioInfo)} />
+    )}
+
+    {p.mainTab === 'editor' && p.editorSubTab === 'drafts' && p.activeProjectId && (
+      <ClipDraftsPanel
+        key={p.activeProjectId}
+        projectId={p.activeProjectId}
+        setMicroTimelines={p.setMicroTimelines}
+        setCustomCuts={p.setCustomCuts}
+        setSelectedClipId={p.setSelectedClipId}
+        setEditorMode={p.setEditorMode}
+        showManualCuts={p.showManualCuts}
+        setShowManualCuts={p.setShowManualCuts}
+        playing={p.playing}
+        togglePlay={p.togglePlay}
+        onSeekMs={(ms) => p.onSearchMatchNavigate(ms, ms)}
+      />
     )}
 
     {p.mainTab === 'editor' && p.editorSubTab === 'cuts' && (

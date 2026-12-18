@@ -7,7 +7,8 @@ import { checkSpace, formatGb, WRITE_RESERVE_BYTES } from '../diskSpace.js';
 import { locateDroppedFile } from '../mediaLocate.js';
 import type { Project } from '../types.js';
 import { cancelVideoOptimization, encode, probe, videoShape } from './mediaOptimization.js';
-import { cleanupReplacedMedia, startVideoTranscription } from './mediaRoutes.shared.js';
+import { prepareVideo } from '../preparation/video.js';
+import { cleanupReplacedMedia } from './mediaRoutes.shared.js';
 
 /**
  * Drop-to-link import: the dropped video stays where it is (usually
@@ -40,8 +41,10 @@ const RETRY_MS = 60_000;
 const waitingForSpace = new Set<string>();
 
 function waitForSpace(id: string, needBytes: number, freeBytes: number | null) {
-  if (waitingForSpace.has(id)) return;
-  waitingForSpace.add(id);
+  const importedAt = readProject(id)?.importedAt;
+  const key = id + '/' + importedAt;
+  if (waitingForSpace.has(key)) return;
+  waitingForSpace.add(key);
   emit(id, {
     type: 'video_optimizing',
     message: `Waiting for free space before compressing (needs ${formatGb(needBytes)}, has ${formatGb(freeBytes ?? 0)}). ` +
@@ -49,10 +52,10 @@ function waitForSpace(id: string, needBytes: number, freeBytes: number | null) {
   });
   const timer = setInterval(() => {
     const p = readProject(id);
-    const stillWaiting = p?.linkedSource && p.videoOptimization?.status === 'pending';
+    const stillWaiting = p?.linkedSource && p.importedAt === importedAt && p.videoOptimization?.status === 'pending';
     if (stillWaiting && !compressionSpace(projectDir(id), p.linkedSource!.size).ok) return;
     clearInterval(timer);
-    waitingForSpace.delete(id);
+    waitingForSpace.delete(key);
     if (stillWaiting) void compressLinkedVideo(id);
   }, RETRY_MS);
   timer.unref();
@@ -144,7 +147,9 @@ function linkVideo(id: string, project: Project, sourcePath: string) {
   writeProject(id, project);
   emit(id, { type: 'video_saved', message: `Using the original from ${path.basename(path.dirname(sourcePath))} — transcribing, then compressing into the project` });
   // Transcribe first, then compress, so two heavy jobs never run at once.
-  void startVideoTranscription(id, sourcePath).then(() => compressLinkedVideo(id));
+  void prepareVideo(id, sourcePath).then(() => {
+    if (isCurrent(id, project.importedAt)) return compressLinkedVideo(id);
+  });
 }
 
 export function registerLinkRoute(router: Router) {
@@ -187,7 +192,8 @@ export function resumeLinkedImports() {
     for (const name of fs.readdirSync(projectDir(id))) {
       if (name.startsWith('.optimizing-')) { try { fs.unlinkSync(path.join(projectDir(id), name)); } catch {} }
     }
-    const transcription = project.captionFile ? Promise.resolve() : startVideoTranscription(id, project.linkedSource.path);
-    void transcription.then(() => compressLinkedVideo(id));
+    void prepareVideo(id, project.linkedSource.path).then(() => {
+      if (isCurrent(id, project.importedAt)) return compressLinkedVideo(id);
+    });
   }
 }

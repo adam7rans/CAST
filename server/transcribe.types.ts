@@ -1,4 +1,5 @@
 export type TranscribeEvent =
+  | import('../src/lib/preparation.js').PreparedUpdate
   | { type: 'video_saved'; message: string }
   | { type: 'video_optimizing'; message: string }
   | { type: 'video_optimized'; message: string; originalBytes: number; optimizedBytes: number }

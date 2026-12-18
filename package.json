@@ -11,7 +11,10 @@
     "preview": "vite preview",
     "start:app": "CAST_SERVE_STATIC=1 tsx server/index.ts",
     "build:launcher": "node scripts/build-launcher.mjs",
-    "install:launcher": "node scripts/install-launcher.mjs"
+    "install:launcher": "node scripts/install-launcher.mjs",
+    "receiver:install": "node scripts/install-receiver.mjs",
+    "test:phone-receiver": "tsx scripts/test-phone-receiver.ts",
+    "phone:pair": "node scripts/pair-phone.mjs"
   },
   "dependencies": {
     "cors": "^2.8.6",

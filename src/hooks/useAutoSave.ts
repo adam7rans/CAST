@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { preparationFor } from './preparedVideo';
 import { useEditorialTrail } from './useEditorialTrail';
 import { saveSettings } from '../lib/projectApi';
 import { SaveConflictError, withBaseRev } from '../lib/settingsRev';
@@ -200,7 +201,7 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
     if (projectHasVideo && !videoInfoLoaded) return;
     if (projectHasAudio && !projectHasVideo && !audioInfoLoaded) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    const payload = buildSavePayload(settings);
+    const payload = { ...buildSavePayload(settings), preparation: preparationFor(activeProjectId) };
     trail.note(payload);
     pendingPayloadRef.current = { projectId: activeProjectId, payload };
     setStatus((prev) => (prev.state === 'saved' || prev.state === 'idle' ? { ...prev, state: 'pending' } : prev));
@@ -209,7 +210,7 @@ export function useAutoSave(activeProjectId: string | null, ready: boolean, sett
       pendingPayloadRef.current = null;
       saveTimerRef.current = null;
       setStatus((prev) => ({ ...prev, state: 'saving' }));
-      saveSettings(projectId, { ...payload, editorialFrames: trail.take() }).then((res) => {
+      saveSettings(projectId, { ...payload, editorialFrames: trail.take(), editorialActiveMs: trail.activeMs() }).then((res) => {
         setStatus((prev) => ({
           ...prev,
           state: 'saved',

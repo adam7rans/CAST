@@ -53,6 +53,9 @@ export interface SidebarPanelProps {
   playbackRate: number;
   setPlaybackRate: React.Dispatch<React.SetStateAction<number>>;
   editorSubTab: EditorSubTab;
+  setMicroTimelines: React.Dispatch<React.SetStateAction<import('../../lib/types').MicroTimeline[]>>;
+  setCustomCuts: React.Dispatch<React.SetStateAction<CustomCut[]>>;
+  setSelectedClipId: React.Dispatch<React.SetStateAction<string | null>>;
   setEditorSubTab: React.Dispatch<React.SetStateAction<EditorSubTab>>;
   editorMode: EditorMode;
   setEditorMode: React.Dispatch<React.SetStateAction<EditorMode>>;

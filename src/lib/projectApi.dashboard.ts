@@ -19,6 +19,7 @@ export interface ProjectSummary {
   hasThumbnail: boolean;
   thumbnailKey: string | null;
   processing: boolean;
+  preparationLabel?: string;
   linkedFrom: string | null;
 }
 

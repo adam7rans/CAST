@@ -42,7 +42,7 @@ export function projectFacts(p: ProjectSummary): Fact[] {
   if (!p.mediaType) facts.push({ label: 'No media yet', tone: 'muted' });
   else if (p.mediaType === 'video') facts.push({ label: p.height ? `Video ${p.height}p` : 'Video' });
   else facts.push({ label: 'Audio' });
-  if (p.mediaType) facts.push(p.hasTranscript ? { label: 'Captions', tone: 'good' } : { label: 'No captions', tone: 'warn' });
+  if (p.mediaType && (p.hasTranscript || !p.preparationLabel)) facts.push(p.hasTranscript ? { label: 'Captions', tone: 'good' } : { label: 'No captions', tone: 'warn' });
   if (p.musicTrackCount > 0) {
     facts.push({ label: p.musicClipCount > 0
       ? `${plural(p.musicTrackCount, 'track')} · ${plural(p.musicClipCount, 'clip')}`
@@ -50,6 +50,7 @@ export function projectFacts(p: ProjectSummary): Fact[] {
   }
   if (p.cutCount > 0) facts.push({ label: plural(p.cutCount, 'cut') });
   if (p.exportCount > 0) facts.push({ label: plural(p.exportCount, 'export') });
-  if (p.processing) facts.push({ label: p.linkedFrom ? 'Compressing' : 'Processing', tone: 'warn' });
+  if (p.preparationLabel) facts.push({ label: p.preparationLabel, tone: 'warn' });
+  else if (p.processing) facts.push({ label: p.linkedFrom ? 'Compressing' : 'Processing', tone: 'warn' });
   return facts;
 }

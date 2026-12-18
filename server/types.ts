@@ -23,8 +23,10 @@ export interface Project {
   videoOptimizationResult?: {
     originalBytes: number;
     optimizedBytes: number;
-    profile: 'bw-crf28';
+    profile: 'bw-crf28' | 'phone-bw-h264';
   };
+  /** Recorded by CAST for iPhone and delivered by the phone receiver. */
+  phoneRecording?: { id: string; recordedAt?: string; seenAt?: string | null };
   /**
    * A dropped video still in its original location (e.g. ~/Downloads). The
    * project plays it from there until the compressed copy replaces it, so a
@@ -39,6 +41,8 @@ export interface Project {
 }
 
 export interface Settings {
+  preparation?: import('../src/lib/preparation.js').Preparation;
+  customCutsClearedAt?: number | null;
   background?: any;
   backgroundDither?: any;
   video?: any;
@@ -64,6 +68,7 @@ export interface Settings {
     customPaddingMs?: number;
     showSilence?: boolean;
     showFiller?: boolean;
+    showMouth?: boolean;
     showManual?: boolean;
     fillerCategories?: string[];
     overrides?: Record<string, { startMs: number; endMs: number }>;

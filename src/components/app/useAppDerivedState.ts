@@ -116,6 +116,11 @@ export function useAppDerivedState({
     },
     [activeSkipTimeGaps, captionClipEdits, editorMode, selectedProjectClip, transcript],
   );
+  // Scrubbing can leave the selected clip. Keep its edited transcript for
+  // export and the stopped end frame, but show source captions beyond it.
+  const outsideClip = editorMode === 'clips' && selectedProjectClip &&
+    (playheadSecond < selectedProjectClip.startSecond || playheadSecond > selectedProjectClip.endSecond);
+  const previewTranscript = outsideClip ? transcript : effectiveTranscript;
   const activeExportParams = useMemo(() => {
     if (selectedTimelineSegment) {
       const isLastFullChunk = editorMode === 'full' && selectedTimelineSegment.id === fullExportChunks[fullExportChunks.length - 1]?.id;
@@ -175,6 +180,7 @@ export function useAppDerivedState({
     selectedTimelineSegment,
     selectedGap,
     effectiveTranscript,
+    previewTranscript,
     activeExportParams,
     timelineDuration,
     activeSkipTimeGaps,

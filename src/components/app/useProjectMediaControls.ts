@@ -5,6 +5,7 @@ import { createImportNativeMedia, createLoadFile, createLoadMusicFile, createHan
 import { switchToOptimizedVideo } from '../../hooks/useMediaLoader.shared';
 import { createTogglePlay, createHandleSeekPlayhead, usePlaybackKeyboard } from '../../hooks/usePlayback';
 import { createExportComposition } from '../../hooks/useExporter';
+import { applyPreparation } from '../../hooks/preparedVideo';
 import { useProjectRouting, useSSEStream } from '../../hooks/useProjectEffects';
 import type { ProjectHandlerSetters } from '../../hooks/useProjectHandlers.types';
 import { useTranscriptHandlers } from '../../hooks/useTranscript';
@@ -140,6 +141,7 @@ export function useProjectMediaControls({ refs, state, setters, toasts }: Args) 
     setProjects: setters.setProjects,
     addToast: toasts.addToast,
     updateToast: toasts.updateToast,
+    onPreparation: (id, event) => applyPreparation(id,event,setters),
     onVideoOptimized: (id) => {
       void getProject(id).then((project) => {
         if (refs.activeProjectIdRef.current !== id) return;

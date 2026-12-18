@@ -50,13 +50,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
         tabs={[
           { value: 'edits', label: 'Edits' },
           { value: 'cuts', label: 'Cuts' },
+          { value: 'drafts', label: 'Drafts' },
         ]}
         value={editorSubTab === 'mode' ? 'edits' : editorSubTab}
         onChange={setEditorSubTab}
         variant="sub"
       />
 
-      {editorSubTab === 'cuts' ? null /* rendered by SidebarContent: CutsListPanel */ : (
+      {editorSubTab === 'cuts' || editorSubTab === 'drafts' ? null /* rendered by SidebarContent */ : (
         <>
           <Section title="Skip silence" help="Skip pauses longer than the minimum gap. Trim keeps a little sound on each side." enabled={showSilenceGaps} onToggle={transcript ? setShowSilenceGaps : undefined}>
             <Slider

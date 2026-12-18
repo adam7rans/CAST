@@ -57,7 +57,7 @@ export function decodePeaks(file: string): Promise<Buffer> {
   });
 }
 
-const jobs = new Map<string, Promise<Buffer>>();
+const jobs = new Map<string, { key:string; job:Promise<Buffer> }>();
 
 /** Cached peaks for `file`, stored in `dir`; computed once per media version. */
 export function waveformPeaks(dir: string, file: string): Promise<Buffer> {
@@ -69,7 +69,7 @@ export function waveformPeaks(dir: string, file: string): Promise<Buffer> {
     if (meta.key === key && meta.rate === PEAKS_PER_SECOND && meta.sampleRate === SAMPLE_RATE) return Promise.resolve(fs.readFileSync(cacheFile));
   } catch {}
   const running = jobs.get(cacheFile);
-  if (running) return running;
+  if (running) return running.key === key ? running.job : running.job.catch(() => null).then(() => waveformPeaks(dir, file));
   const job = decodePeaks(file).then((peaks) => {
     try {
       fs.writeFileSync(cacheFile, peaks);
@@ -77,6 +77,6 @@ export function waveformPeaks(dir: string, file: string): Promise<Buffer> {
     } catch {}
     return peaks;
   }).finally(() => jobs.delete(cacheFile));
-  jobs.set(cacheFile, job);
+  jobs.set(cacheFile, {key,job});
   return job;
 }

@@ -18,7 +18,7 @@ let loaded = false;
 let warning = false;
 export const journalWarning = () => warning;
 type Data = Record<string, any>;
-type Mode = 'baseline' | 'snapshot' | 'save' | 'export';
+type Mode = 'baseline' | 'snapshot' | 'save' | 'preparation' | 'export' | 'proposal' | 'review';
 export type Entry = {
   schema: 1;
   id: string;
@@ -28,6 +28,8 @@ export type Entry = {
   revision: number | null;
   steps: { action: string; changes: ReturnType<typeof differences> }[];
   render?: ReturnType<typeof exportOutcome>;
+  /** Hands-on editing time since the previous recorded save, in ms. */
+  activeMs?: number;
 };
 
 export function readEntries(): Entry[] {
@@ -50,7 +52,7 @@ export function observation(e: Entry) {
   const summary = Object.entries(counts)
     .map(([k, n]) => n + ' ' + k)
     .join(', ');
-  const action = e.mode === 'save' ? 'Saved timeline changes' : 'Historical settings, review unknown';
+  const action = e.mode === 'preparation' ? 'Automatic suggestions, review unknown' : e.mode === 'save' ? 'Saved timeline changes' : 'Historical settings, review unknown';
   const examples: string[] = [];
   if (e.mode === 'save')
     for (const step of e.steps)
@@ -68,9 +70,15 @@ export function observation(e: Entry) {
             );
         }
       }
+  const review = e.mode === 'review' ? e.steps[0] : null;
+  const verdict = review?.changes[0]?.to?.reason ? ' (' + review.changes[0].to.reason + ')' : '';
   const text = e.render
     ? 'Completed a CAST export lasting ' + e.render.duration + ' ms.'
-    : 'CAST · ' + action + ' · ' + [summary, ...examples].join(' · ');
+    : e.mode === 'proposal'
+      ? 'CAST · Clip suggestions from a coding agent · ' + (counts.proposal ?? 0) + ' proposed, review pending'
+      : review
+        ? 'CAST · Clip suggestion ' + review.action + verdict
+        : 'CAST · ' + action + ' · ' + [summary, ...examples].join(' · ');
   return {
     source: 'cast',
     external_id: e.id,
@@ -82,6 +90,7 @@ export function observation(e: Entry) {
       revision: e.revision,
       eventKind: e.mode,
       counts,
+      ...(e.activeMs ? { activeMs: e.activeMs } : {}),
       evidence: 'cast:decision:' + e.id,
     },
   };
@@ -116,7 +125,7 @@ function safely(fn: () => void) {
     console.error('[editorial] History incomplete. Check free space and the local journal.');
   }
 }
-function record(
+export function record(
   p: Project,
   mode: Mode,
   timestamp: number,
@@ -124,6 +133,7 @@ function record(
   revision: number | null,
   steps: Entry['steps'],
   render?: Entry['render'],
+  activeMs?: number,
 ) {
   const source = recording(p);
   append({
@@ -135,10 +145,30 @@ function record(
     revision: Number.isSafeInteger(revision) ? revision : null,
     steps,
     render,
+    ...(activeMs ? { activeMs } : {}),
   });
 }
 
-export function recordSave(id: string, stored: Data, next: Data, frames: unknown, protectedCuts: boolean) {
+// Hands-on time from saves that changed nothing editorial waits for the next entry.
+const idle = new Map<string, number>();
+function activeTime(p: Project, ms: unknown) {
+  const key = recording(p);
+  const add = typeof ms === 'number' && ms > 0 && ms < 3_600_000 ? Math.round(ms) : 0;
+  const total = (idle.get(key) ?? 0) + add;
+  idle.delete(key);
+  return total;
+}
+const keep = (p: Project, ms: number) => ms && idle.set(recording(p), ms);
+
+export function recordSave(
+  id: string,
+  stored: Data,
+  next: Data,
+  frames: unknown,
+  protectedCuts: boolean,
+  automatic?: string,
+  activeMs?: unknown,
+) {
   safely(() => {
     const p = readProject(id);
     if (!p) return;
@@ -167,10 +197,15 @@ export function recordSave(id: string, stored: Data, next: Data, frames: unknown
         customCuts: customCuts ?? next.customCuts,
         ui: { fullChunkOverrides: fullChunkOverrides ?? next.ui?.fullChunkOverrides },
       });
-      step(frame.action === 'undo' || frame.action === 'redo' ? frame.action : 'edit', state);
+      step(['undo', 'redo', 'draft'].includes(frame.action) ? frame.action : 'edit', state);
     }
     step('saved', projectDecisions(next));
-    if (steps.length) record(p, 'save', Date.now(), String(next.saveRev), next.saveRev, steps);
+    const active = activeTime(p, activeMs);
+    if (steps.length && automatic) {
+      keep(p, active);
+      record(p, 'preparation', Date.now(), automatic, next.saveRev ?? null, steps);
+    } else if (steps.length) record(p, 'save', Date.now(), String(next.saveRev), next.saveRev, steps, undefined, active);
+    else keep(p, active);
   });
 }
 

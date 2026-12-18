@@ -22,8 +22,15 @@ export function evidence(events: Entry[]) {
   const states = new Map<string, Map<string, any>>();
   const moved = new Map<string, { first: number[]; last: number[] }>();
   const exported: number[] = [];
+  const verdicts = new Map<string, { status: string; reason: string | null }>();
+  let active = 0;
   for (const e of events) {
-    if (e.mode === 'snapshot') continue;
+    active += e.activeMs ?? 0;
+    if (e.mode === 'snapshot' || e.mode === 'proposal') continue;
+    if (e.mode === 'review') {
+      for (const { key, to } of e.steps[0]?.changes ?? []) verdicts.set(key, { status: to?.status, reason: to?.reason ?? null });
+      continue;
+    }
     if (e.render) {
       const ms = e.render.kept.reduce((sum, [a, b]) => sum + (a !== null && b !== null ? Math.max(0, b - a) : 0), 0);
       if (ms > 0) exported.push(ms);
@@ -102,13 +109,29 @@ export function evidence(events: Entry[]) {
           .map(({ first, last }) => '(' + (last[0] - first[0]) + ', ' + (last[1] - first[1]) + ')')
           .join(' '),
     );
+  const reviewed = [...verdicts.values()].filter((v) => v.status !== 'proposed');
+  if (reviewed.length) {
+    const count = (f: (v: { status: string; reason: string | null }) => boolean) => reviewed.filter(f).length;
+    const reasons = ['selection', 'boundaries', 'editing', 'duplicate', 'other']
+      .map((r) => [r, count((v) => v.reason === r)] as const)
+      .filter(([, n]) => n)
+      .map(([r, n]) => r + ' ' + n);
+    lines.push(
+      'Earlier clip suggestions: kept ' + count((v) => v.status === 'kept') + ', passed ' + count((v) => v.status === 'passed') +
+        ', rejected ' + count((v) => v.status === 'rejected') + (reasons.length ? ' (reasons: ' + reasons.join(', ') + ')' : '') + '.',
+    );
+  }
+  if (active) lines.push('Recorded hands-on editing time ' + Math.round(active / 60000) + ' min.');
   return lines.join('\n');
 }
+
+export const readBrief = () =>
+  fs.existsSync(tasteFile) ? fs.readFileSync(tasteFile, 'utf8').trim().slice(0, 4000) : starter;
 
 export function makePrompt(id: string, events: Entry[]) {
   const base = 'http://127.0.0.1:' + APP_PORT;
   const api = base + '/api/projects/' + encodeURIComponent(id);
-  const rules = fs.existsSync(tasteFile) ? fs.readFileSync(tasteFile, 'utf8').trim().slice(0, 4000) : starter;
+  const rules = readBrief();
   return `Find up to three distinct clips I would choose for social video from this CAST project on this Mac.
 ${base}/${encodeURIComponent(id)}
 Use only read-only local GET requests to ${api}/transcript for the timed words and ${api} for microTimelines, customCuts and jumpCuts.

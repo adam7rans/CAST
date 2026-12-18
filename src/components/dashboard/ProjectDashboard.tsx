@@ -31,6 +31,11 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
   }, []);
   useEffect(refresh, [refresh]);
   useEffect(() => {
+    if (!data?.projects.some(p => p.processing)) return;
+    const timer = setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+    return () => clearInterval(timer);
+  }, [data, refresh]);
+  useEffect(() => {
     window.addEventListener(SNAPSHOT_SAVED_EVENT, refresh);
     return () => window.removeEventListener(SNAPSHOT_SAVED_EVENT, refresh);
   }, [refresh]);

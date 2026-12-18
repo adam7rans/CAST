@@ -17,6 +17,7 @@ export interface SSEDeps {
   setProjects: React.Dispatch<React.SetStateAction<ProjectMeta[]>>;
   addToast: (message: string, type?: Toast['type'], sticky?: boolean) => number;
   updateToast: (id: number, message: string, type: Toast['type']) => void;
+  onPreparation: (id:string,event:import('../lib/preparation').PreparedUpdate) => boolean;
   onVideoOptimized?: (id: string) => void;
 }
 
@@ -27,7 +28,33 @@ export function useSSEStream(deps: SSEDeps) {
     if (!activeProjectId) return;
     let progressToastId: number | null = null;
     let optimizationToastId: number | null = null;
+    let gotTranscript = false;
+    const loadTranscript = () => {
+      gotTranscript = true;
+      getTranscript(activeProjectId).then(data => {
+        if (data && activeProjectIdRef.current === activeProjectId) {
+          try { setTranscript(parseTranscript(data)); setTranscriptName('caption.json'); } catch {}
+        } else gotTranscript = false;
+      }).catch(() => { gotTranscript = false; });
+    };
     const close = openEventStream(activeProjectId, (event) => {
+      if (activeProjectIdRef.current !== activeProjectId) return;
+      if (event.type === 'preparation') {
+        const update = event as import('../lib/preparation').PreparedUpdate;
+        const changed = deps.onPreparation(activeProjectId,update);
+        const stage = update.preparation.stage;
+        const failed = stage === 'partial' || stage === 'failed';
+        if (changed && stage === 'queued') gotTranscript = false;
+        // A reconnect may have missed the transcription's done event.
+        if (changed && !gotTranscript && stage !== 'queued' && stage !== 'failed') loadTranscript();
+        if (!changed && stage === 'ready') return;
+        const kind = failed ? 'error' : stage === 'ready' ? 'success' : 'progress';
+        setProjectStatus({kind,message:event.message});
+        if (progressToastId) updateToast(progressToastId,event.message,kind);
+        else if (changed) progressToastId = addToast(event.message,kind,kind==='progress');
+        if (kind !== 'progress') progressToastId = null;
+        return;
+      }
       const statusKind: ProjectTaskStatus['kind'] =
         event.type === 'done' || event.type === 'caption_saved' || event.type === 'video_optimized' ? 'success' :
           event.type === 'error' || event.type === 'video_optimization_failed' ? 'error' :
@@ -58,7 +85,8 @@ export function useSSEStream(deps: SSEDeps) {
         else addToast(event.message, 'error');
         optimizationToastId = null;
       } else if (event.type === 'audio_extracting') {
-        progressToastId = addToast(event.message, 'progress', true);
+        if (progressToastId) updateToast(progressToastId,event.message,'progress');
+        else progressToastId = addToast(event.message, 'progress', true);
       } else if (event.type === 'audio_extracted') {
         if (progressToastId) updateToast(progressToastId, event.message, 'info');
         progressToastId = null;
@@ -72,12 +100,7 @@ export function useSSEStream(deps: SSEDeps) {
         if (progressToastId) updateToast(progressToastId, event.message, 'success');
         else addToast(event.message, 'success');
         progressToastId = null;
-        const pid = activeProjectIdRef.current;
-        if (pid) getTranscript(pid).then(data => {
-          if (data) {
-            try { setTranscript(parseTranscript(data)); setTranscriptName('caption.json'); } catch { }
-          }
-        });
+        loadTranscript();
         listProjects().then(setProjects);
       } else if (event.type === 'caption_saved') {
         addToast(event.message, 'success');
@@ -87,7 +110,11 @@ export function useSSEStream(deps: SSEDeps) {
         progressToastId = null;
       }
     });
-    return close;
+    return () => {
+      close();
+      if (progressToastId) updateToast(progressToastId,'Preparation continues in the background','info');
+      if (optimizationToastId) updateToast(optimizationToastId,'Compression continues in the background','info');
+    };
   }, [activeProjectId]);
 }
 
@@ -102,8 +129,15 @@ export function useProjectRouting(
   handleSelectProject: (id: string) => Promise<void>,
 ) {
   useEffect(() => {
-    listProjects().then((all) => {
+    listProjects().then(async (all) => {
       setProjects(all);
+      // A recording that arrived from the phone since you last looked opens first.
+      const unseen = await fetch('/api/phone-imports/unseen').then((r) => r.json()).catch(() => null);
+      if (unseen?.id && all.some((p) => p.id === unseen.id)) {
+        void fetch('/api/phone-imports/seen', { method: 'POST' });
+        handleSelectProject(unseen.id);
+        return;
+      }
       const slug = decodeURIComponent(window.location.pathname.replace(/^\/+/, '').replace(/\/+$/, ''));
       if (!slug) return;
       const match = all.find((p) => p.id === slug);

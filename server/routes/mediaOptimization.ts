@@ -142,7 +142,7 @@ export async function optimizeImportedVideo(id: string, sourceFile: string, tran
 }
 
 /** Resume an interrupted conversion after the dock app restarts. */
-export function resumeVideoOptimizations(startTranscription: (id: string, source: string) => Promise<void>) {
+export function resumeVideoOptimizations(prepareVideo: (id: string, source: string) => Promise<void>) {
   for (const id of fs.readdirSync(PROJECTS_DIR)) {
     const project = readProject(id);
     const source = project?.videoOptimization?.sourceFile;
@@ -154,11 +154,12 @@ export function resumeVideoOptimizations(startTranscription: (id: string, source
         writeProject(id, project);
         continue;
       }
-      const transcription = project.captionFile ? Promise.resolve() : startTranscription(id, replacement);
+      const transcription = prepareVideo(id, replacement);
       void transcription.then(() => {
-        try { fs.unlinkSync(path.join(projectDir(id), source)); } catch {}
         const finished = readProject(id);
-        if (finished?.videoFile === project.videoFile && finished.videoOptimization?.sourceFile === source) {
+        if (finished && finished.importedAt === project.importedAt && finished.videoFile === project.videoFile &&
+            finished.videoOptimization?.sourceFile === source) {
+          try { fs.unlinkSync(path.join(projectDir(id), source)); } catch {}
           delete finished.videoOptimization;
           writeProject(id, finished);
         }
@@ -173,7 +174,8 @@ export function resumeVideoOptimizations(startTranscription: (id: string, source
         try { fs.unlinkSync(path.join(projectDir(id), name)); } catch {}
       }
     }
-    const transcription = project.captionFile ? Promise.resolve() : startTranscription(id, sourcePath);
-    void transcription.then(() => optimizeImportedVideo(id, source, Promise.resolve()));
+    void prepareVideo(id, sourcePath).then(() => {
+      if (readProject(id)?.importedAt === project.importedAt) return optimizeImportedVideo(id, source, Promise.resolve());
+    });
   }
 }

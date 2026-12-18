@@ -11,6 +11,7 @@ import { DEFAULT_FILLER_CATEGORIES, sanitizeFillerCategories } from '../lib/fill
 import type { GuideKey } from '../lib/constants';
 import type { ProjectHandlerRefs, ProjectHandlerSetters } from './useProjectHandlers.types';
 import { applyProjectUiState, applyProjectVisualState, resetManagedMedia, resetProjectState } from './useProjectHandlers.shared';
+import { rememberPreparation } from './preparedVideo';
 import { rememberSettingsRev } from '../lib/settingsRev';
 
 export type { ProjectHandlerRefs, ProjectHandlerSetters } from './useProjectHandlers.types';
@@ -20,6 +21,7 @@ export function createHandleCreateProject(refs: ProjectHandlerRefs, setters: Pro
     try {
       const project = await createProject(name);
       const seededProject = await getProject(project.id);
+      rememberPreparation(project.id,seededProject.preparation);
       rememberSettingsRev(project.id, (seededProject as { saveRev?: unknown }).saveRev);
       setters.setProjects(await listProjects());
       setters.setActiveProjectId(project.id);
@@ -48,6 +50,7 @@ export function createHandleSelectProject(refs: ProjectHandlerRefs, setters: Pro
       setters.setSettingsReadyId(null);
       const project = await getProject(id);
       // Saves from here on are based on this copy; see settingsRev.ts.
+      rememberPreparation(id,project.preparation);
       rememberSettingsRev(id, (project as { saveRev?: unknown }).saveRev);
       setters.setActiveProjectId(id);
       setters.setPlaying(false);

@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { projectDir, readSettings, writeSettings, SETTINGS_FILE } from './helpers.js';
+import { reconcileCuts, type Preparation } from '../src/lib/preparation.js';
 import { recordSave } from './editorial/journal.js';
 import type { Settings } from './types';
 
@@ -29,7 +30,7 @@ function pruneSettingsHistory(id: string) {
 }
 
 /** Snapshot the current settings.json before overwriting it (time-gated). */
-function backupSettings(id: string) {
+export function backupSettings(id: string) {
   const current = path.join(projectDir(id), SETTINGS_FILE);
   if (!fs.existsSync(current)) return;
   const dir = historyDir(id);
@@ -78,11 +79,12 @@ export function writeSettingsGuarded(id: string, rawBody: Record<string, any>): 
   // Every save bumps saveRev. A window sends the revision its copy is based on
   // (baseRev); if another window saved since, this copy is stale and saving it
   // would silently undo that window's newer edits, so it's refused.
-  const { baseRev, saveRev: _ignored, editorialFrames, ...body } = rawBody;
+  const { baseRev, saveRev: _ignored, editorialFrames, editorialActiveMs, preparation: seen, ...body } = rawBody;
   const storedRev = typeof (stored as any).saveRev === 'number' ? (stored as any).saveRev : 0;
   if (typeof baseRev === 'number' && baseRev !== storedRev) {
     return { preservedCustomCuts: false, preservedCount: 0, conflict: true, saveRev: storedRev };
   }
+  const reconciled = reconcileSave(stored, body, seen);
   const storedCuts = Array.isArray((stored as any).customCuts) ? (stored as any).customCuts : [];
   const incomingCuts = Array.isArray(body.customCuts) ? body.customCuts : undefined;
   const storedClearedAt = typeof (stored as any).customCutsClearedAt === 'number' ? (stored as any).customCutsClearedAt : 0;
@@ -119,6 +121,22 @@ export function writeSettingsGuarded(id: string, rawBody: Record<string, any>): 
   next.saveRev = storedRev + 1;
   backupSettings(id);
   writeSettings(id, next as Settings);
-  recordSave(id, stored, next, editorialFrames, preservedCustomCuts);
+  recordSave(id, stored, next, editorialFrames, preservedCustomCuts || reconciled, undefined, editorialActiveMs);
   return { preservedCustomCuts, preservedCount, saveRev: next.saveRev };
+}
+
+// Protect only results a window hasn't received yet. Acknowledged removals
+// and toggle changes still pass through the normal guarded save.
+export function reconcileSave(stored:Settings, body:Record<string,any>, seen?:Preparation) {
+  const prep = stored.preparation;
+  if (!prep || (seen?.importedAt === prep.importedAt && seen.stage === prep.stage)) return false;
+  if (body.jumpCuts && seen?.importedAt !== prep.importedAt) {
+    const { showSilence,showFiller,showMouth } = stored.jumpCuts ?? {};
+    body.jumpCuts = {...body.jumpCuts,showSilence,showFiller,showMouth,
+      enabled:!!(showSilence || showFiller || showMouth || body.jumpCuts.showManual)};
+  }
+  if (Array.isArray(body.customCuts) && !(body.customCutsClearedAt > (stored.customCutsClearedAt ?? 0))) {
+    body.customCuts = reconcileCuts(body.customCuts,stored.customCuts ?? [],prep,seen);
+  }
+  return true;
 }

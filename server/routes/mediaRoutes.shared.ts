@@ -11,12 +11,15 @@ import {
   emit,
   projectDir,
   readProject,
+  readSettings,
+  writeSettings,
   safeAudioFilename,
   safeFilename,
   safeMusicFilename,
   writeProject,
 } from '../helpers.js';
-import { runAudioTranscriptionPipeline, runTranscriptionPipeline } from '../transcribe.js';
+import { prepareVideo } from '../preparation/video.js';
+import { runAudioTranscriptionPipeline } from '../transcribe.js';
 import type { MusicAsset, Project } from '../types.js';
 import { cancelVideoOptimization, optimizeImportedVideo } from './mediaOptimization.js';
 
@@ -61,16 +64,6 @@ function updateTranscriptionReady(id: string, importedAt: string) {
   writeProject(id, project);
 }
 
-export function startVideoTranscription(id: string, filePath: string): Promise<void> {
-  const importedAt = readProject(id)?.importedAt;
-  if (!importedAt) return Promise.resolve();
-  return runTranscriptionPipeline(filePath, projectDir(id), (event) => {
-    if (readProject(id)?.importedAt !== importedAt) return;
-    emit(id, event);
-    if (event.type === 'done') updateTranscriptionReady(id, importedAt);
-  });
-}
-
 export function finalizeVideoImport(
   id: string,
   project: Project,
@@ -84,6 +77,7 @@ export function finalizeVideoImport(
     project.videoFile = file.filename;
     project.originalVideoName = file.originalname;
     project.mediaType = 'video';
+    delete project.linkedSource;
     project.importedAt = new Date().toISOString();
     project.updatedAt = project.importedAt;
     delete project.audioFile;
@@ -95,8 +89,10 @@ export function finalizeVideoImport(
     writeProject(id, project);
     emit(id, { type: 'video_saved', message: 'Video imported into project folder' });
 
-    const transcription = startVideoTranscription(id, file.path);
-    void transcription.then(() => optimizeImportedVideo(id, file.filename, Promise.resolve()));
+    const importedAt = project.importedAt;
+    void prepareVideo(id, file.path).then(() => {
+      if (readProject(id)?.importedAt === importedAt) return optimizeImportedVideo(id, file.filename, Promise.resolve());
+    });
 
     res.json({
       ok: true,
@@ -124,6 +120,7 @@ export function finalizeAudioImport(
     project.audioFile = file.filename;
     project.originalAudioName = file.originalname;
     project.mediaType = 'audio';
+    delete project.linkedSource;
     project.importedAt = new Date().toISOString();
     project.updatedAt = project.importedAt;
     delete project.videoFile;
@@ -133,12 +130,18 @@ export function finalizeAudioImport(
     delete project.videoOptimization;
     delete project.videoOptimizationResult;
     writeProject(id, project);
+    const settings = readSettings(id);
+    if (settings.preparation) {
+      delete settings.preparation;
+      writeSettings(id,settings);
+    }
     emit(id, { type: 'video_saved', message: 'Audio imported into project folder' });
 
     runAudioTranscriptionPipeline(file.path, projectDir(id), (event) => {
+      if (readProject(id)?.importedAt !== project.importedAt) return;
       emit(id, event);
       if (event.type === 'done') updateTranscriptionReady(id, project.importedAt!);
-    });
+    }, () => readProject(id)?.importedAt === project.importedAt);
 
     res.json({
       ok: true,
