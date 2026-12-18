@@ -29,6 +29,12 @@ export type DraftState = {
   request: { id: string; answered: boolean; handoff: string; requestPath: string; answerPath: string } | null;
   drafts: Draft[];
   problems?: string[];
+  /** Claude Code finding clips by itself (server/clipFinder/agent.ts). */
+  auto?: {
+    enabled: boolean;
+    running: boolean;
+    last: { state: 'done' | 'failed' | 'signed-out' | 'missing'; at: string; message: string } | null;
+  };
 };
 
 export const REJECT_REASONS: { value: RejectReason; label: string }[] = [
@@ -48,6 +54,8 @@ const post = (body: unknown): RequestInit => ({
 
 export const getDrafts = (id: string) => fetchJson<DraftState>(root(id), { cache: 'no-store' });
 export const prepareRequest = (id: string) => fetchJson<DraftState>(root(id) + '/request', post({}));
+export const runAutoClips = (id: string) => fetchJson<DraftState>(root(id) + '/auto', post({}));
+export const setAutoClips = (id: string, enabled: boolean) => fetchJson<DraftState>(root(id) + '/auto-setting', post({ enabled }));
 export const reviewDraft = (id: string, draft: string, action: 'keep' | 'pass' | 'reject' | 'reopen', reason?: RejectReason) =>
   fetchJson<DraftState>(root(id) + '/' + draft + '/review', post({ action, reason }));
 

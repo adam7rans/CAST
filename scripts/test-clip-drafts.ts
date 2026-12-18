@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+process.env.CAST_AUTO_CLIPS = 'off'; // never start the real Claude Code from a test
 
 // Clip finder round trip with temporary fixtures: request file, answer checks,
 // review outcomes, journal privacy and hands-on time. No agent or network.

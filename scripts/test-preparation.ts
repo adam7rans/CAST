@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { FIT_VERSION } from '../src/lib/fitCutsToSound.js';
 import { reconcileCuts, type PreparedUpdate } from '../src/lib/preparation.js';
 import { buildCustomCutGaps, filterByVisibility } from '../src/hooks/useSkipGaps.js';
+process.env.CAST_AUTO_CLIPS = 'off'; // never start the real Claude Code from a test
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cast-preparation-'));
 // Force the import integration check to stay paused even on a large disk.

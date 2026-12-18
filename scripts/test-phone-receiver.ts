@@ -1,3 +1,4 @@
+process.env.CAST_AUTO_CLIPS = 'off'; // never start the real Claude Code from a test
 // Sends a real phone recording folder to a throwaway receiver, then imports it
 // into a throwaway CAST data folder. Usage:
 //   CAST_SUPPORT_DIR=… CAST_DATA_DIR=… tsx scripts/test-phone-receiver.ts <recording folder>

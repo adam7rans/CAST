@@ -14,7 +14,8 @@
     "install:launcher": "node scripts/install-launcher.mjs",
     "receiver:install": "node scripts/install-receiver.mjs",
     "test:phone-receiver": "tsx scripts/test-phone-receiver.ts",
-    "phone:pair": "node scripts/pair-phone.mjs"
+    "phone:pair": "node scripts/pair-phone.mjs",
+    "test:auto-clips": "tsx scripts/test-auto-clips.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",

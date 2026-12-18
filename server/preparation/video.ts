@@ -10,6 +10,7 @@ import { soundScores } from '../sedScores.js';
 import { runTranscriptionPipeline, TRANSCRIBE_SCRATCH_BYTES } from '../transcribe.js';
 import { PEAKS_PER_SECOND, waveformPeaks } from '../waveformPeaks.js';
 import { setWaiting, updateStage } from './state.js';
+import { queueAutoClips } from '../clipFinder/agent.js';
 
 const services = {
   transcribe: runTranscriptionPipeline,
@@ -89,6 +90,8 @@ export async function processVideo(id: string, importedAt: string, media: string
     label,
   }));
   updateStage(id, importedAt, 'ready', cuts);
+  // Only a recording that has just finished preparing finds clips by itself.
+  void queueAutoClips(id);
 }
 
 // Keep only one heavy local recognition job active at a time. Compression

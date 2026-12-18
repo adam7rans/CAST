@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+process.env.CAST_AUTO_CLIPS = 'off'; // never start the real Claude Code from a test
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cast-history-'));
 process.env.CAST_DATA_DIR = path.join(tmp, 'projects');

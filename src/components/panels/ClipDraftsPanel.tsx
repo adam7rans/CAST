@@ -6,9 +6,10 @@ import type { EditorMode } from '../../lib/constants';
 import type { CustomCut } from '../../lib/fillerDetector';
 import type { MicroTimeline } from '../../lib/types.models';
 import {
-  draftClip, draftCuts, getDrafts, loadAnswer, prepareRequest, reviewDraft,
+  draftClip, draftCuts, getDrafts, loadAnswer, prepareRequest, reviewDraft, runAutoClips, setAutoClips,
   type Draft, type DraftState, type RejectReason,
 } from '../../lib/clipDrafts';
+import { AutoFinderStatus } from './AutoFinderStatus';
 
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 export interface ClipDraftsPanelProps {
@@ -32,14 +33,24 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
   const [pasting, setPasting] = useState(false);
   const [pasted, setPasted] = useState('');
   const [copied, setCopied] = useState(false);
+  // The copy-into-a-chat route, shown only after choosing it.
+  const [manual, setManual] = useState(false);
   const id = p.projectId;
 
   useEffect(() => {
     getDrafts(id).then(setState, (e: Error) => setError(e.message));
   }, [id]);
 
+  // Follow Claude Code while it works.
+  const autoRunning = !!state?.auto?.running;
+  useEffect(() => {
+    if (!autoRunning) return;
+    const timer = window.setInterval(() => getDrafts(id).then(setState, () => {}), 4000);
+    return () => window.clearInterval(timer);
+  }, [id, autoRunning]);
+
   // Pick up the answer file as soon as the agent writes it.
-  const waiting = !!state?.request && !state.request.answered;
+  const waiting = !!state?.request && !state.request.answered && !autoRunning;
   useEffect(() => {
     if (!waiting) return;
     let live = true;
@@ -102,7 +113,8 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
   // One click: write a fresh request with the current brief and copy the message for the agent.
   // The clipboard write starts inside the click, so the browser still counts it
   // as the user's action while the request is being written.
-  async function findClips() {
+  async function copyForChat() {
+    setManual(true);
     setCopied(false);
     const pending = run(() => prepareRequest(id));
     const text = pending.then((next) => {
@@ -144,15 +156,19 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <Section
         title="Find clips"
-        help="CAST writes a request file with the timed transcript, your editing brief and what it has learned from your edits. Your coding agent answers with up to three clips. CAST checks every range against the transcript before showing it."
+        help="CAST writes a request with the timed transcript, your editing brief and what it has learned from your edits. Claude Code on this Mac answers with up to three clips, using your subscription; only the transcript leaves the Mac. CAST checks every range against the transcript before showing it."
       >
         {!state.transcript && <span className="muted">Needs a transcript first.</span>}
         {state.transcript && (
-          <button className="action" disabled={busy} onClick={() => void findClips()}>
-            {busy ? 'Preparing…' : 'Find clips'}
-          </button>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="action" disabled={busy || autoRunning} onClick={() => void run(() => runAutoClips(id))}>
+              {autoRunning ? 'Finding clips…' : 'Find clips'}
+            </button>
+            <button className="action quiet" disabled={busy || autoRunning} onClick={() => void copyForChat()}>Copy for a chat instead</button>
+          </div>
         )}
-        {waiting && request && (
+        {state.auto && <AutoFinderStatus auto={state.auto} onToggle={(on) => void run(() => setAutoClips(id, on))} />}
+        {waiting && manual && request && (
           <>
             <span role="status">
               {copied
@@ -167,7 +183,7 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
               <button className="action quiet" onClick={() => void copy(request.handoff)}>{copied ? 'Copy again' : 'Copy'}</button>
               <button className="action quiet" aria-expanded={pasting} onClick={() => setPasting(!pasting)}>Paste answer instead</button>
             </div>
-            <span className="muted">Waiting for the answer. Pressing Find clips again replaces this request. The agent can send the transcript to its provider.</span>
+            <span className="muted">Waiting for the answer. Finding clips again replaces this request. The agent can send the transcript to its provider.</span>
             {pasting && (
               <>
                 <textarea rows={6} value={pasted} aria-label="Agent's answer" placeholder='{"schema": "cast.clips.v1", …}'

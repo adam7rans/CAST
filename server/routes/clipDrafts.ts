@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { readProject } from '../helpers.js';
 import { DraftError, createRequest, draftState, importAnswer, reviewDraft } from '../clipFinder/service.js';
+import { queueAutoClips, setAutoEnabled } from '../clipFinder/agent.js';
 
 export const clipDraftRoutes = Router();
 const SAFE_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -29,3 +30,14 @@ clipDraftRoutes.post(
   '/:id/clip-drafts/:draft/review',
   handle((id, req) => reviewDraft(id, String(req.params.draft), req.body?.action, req.body?.reason)),
 );
+
+// Ask Claude Code now, e.g. after signing it in or to try again.
+clipDraftRoutes.post('/:id/clip-drafts/auto', handle((id) => {
+  void queueAutoClips(id, true);
+  return draftState(id);
+}));
+// Whether new recordings get clips found automatically.
+clipDraftRoutes.post('/:id/clip-drafts/auto-setting', handle((id, req) => {
+  setAutoEnabled(req.body?.enabled !== false);
+  return draftState(id);
+}));

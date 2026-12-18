@@ -8,6 +8,7 @@ import { handoffText, writeRequest } from './request.js';
 import { answerFile, latestRequest, readStore, requestFile, writeStore, type Store } from './store.js';
 import type { DraftStatus, RejectReason } from './store.js';
 import { loadTranscript } from './words.js';
+import { autoEnabled, autoRunning } from './agent.js';
 
 // A coding agent the owner already uses answers a request file. CAST checks
 // the answer against the transcript before showing anything as a draft.
@@ -44,6 +45,7 @@ export function draftState(id: string, store = readStore(id), problems?: string[
         }
       : null,
     drafts: store.drafts,
+    auto: { enabled: autoEnabled(), running: autoRunning(id), last: store.auto ?? null },
     ...(problems ? { problems } : {}),
   };
 }

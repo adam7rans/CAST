@@ -1,3 +1,4 @@
+process.env.CAST_AUTO_CLIPS = 'off'; // never start the real Claude Code from a test
 // Run with node --import tsx scripts/test-caption-preview.ts
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

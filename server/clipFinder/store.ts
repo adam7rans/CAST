@@ -29,7 +29,15 @@ export type Draft = {
   reviewedAt?: string;
 };
 export type RequestRecord = { id: string; createdAt: string; transcript: string; answeredAt?: string };
-export type Store = { version: 1; requests: RequestRecord[]; drafts: Draft[] };
+/** The last automatic run for a recording (see agent.ts). */
+export type AutoRun = {
+  importedAt: string;
+  state: 'done' | 'failed' | 'signed-out' | 'missing';
+  at: string;
+  message: string;
+  problems?: number;
+};
+export type Store = { version: 1; requests: RequestRecord[]; drafts: Draft[]; auto?: AutoRun };
 
 const FILE = 'clip-drafts.json';
 export const finderDir = (id: string, request: string) => path.join(projectDir(id), 'clip-finder', request);
