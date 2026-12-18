@@ -134,7 +134,6 @@ export function useProjectRouting(
       // A recording that arrived from the phone since you last looked opens first.
       const unseen = await fetch('/api/phone-imports/unseen').then((r) => r.json()).catch(() => null);
       if (unseen?.id && all.some((p) => p.id === unseen.id)) {
-        void fetch('/api/phone-imports/seen', { method: 'POST' });
         handleSelectProject(unseen.id);
         return;
       }
@@ -158,6 +157,10 @@ export function useProjectRouting(
 
   useEffect(() => {
     if (!activeProjectId) return;
+    // Opening a phone recording clears its New badge.
+    void fetch('/api/phone-imports/seen', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: activeProjectId }),
+    }).catch(() => {});
     const target = `/${encodeURIComponent(activeProjectId)}`;
     if (window.location.pathname !== target) {
       window.history.replaceState(null, '', target);

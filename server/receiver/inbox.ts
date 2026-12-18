@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import { inboxDir } from './auth.js';
+import { createPhoneProject } from './project.js';
 
 // Each phone recording lands in PhoneInbox/<recording id>/ as the segments the
 // phone wrote. Once all of them check out, they are joined into recording.mp4
@@ -72,6 +73,7 @@ export function saveManifest(id: string, body: Buffer) {
   if (manifest?.format !== 'cast.recording.v1' || manifest.id !== id || !Array.isArray(manifest.segments))
     throw new InboxError(400, 'Bad manifest');
   const dir = recordingDir(id);
+  if (fs.existsSync(path.join(dir, 'received.json'))) return;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2), { mode: 0o600 });
 }
@@ -80,6 +82,20 @@ const run = (cmd: string, args: string[]) =>
   new Promise<string>((resolve, reject) =>
     execFile(cmd, args, { maxBuffer: 4 << 20 }, (e, out, err) => (e ? reject(new Error(err || e.message)) : resolve(out))),
   );
+
+// One completion at a time per recording: several uploads can finish together.
+const finishing = new Map<string, Promise<ReturnType<typeof status>>>();
+
+/** Completes the recording once its manifest and every listed segment are here. */
+export async function completeIfReady(id: string) {
+  const dir = recordingDir(id);
+  const manifest = readJson(path.join(dir, 'manifest.json'));
+  const ready = manifest?.segments?.length && manifest.segments.every((s: any) => fs.existsSync(path.join(dir, s.file)));
+  if (!ready || fs.existsSync(path.join(dir, 'received.json'))) return status(id);
+  const running = finishing.get(id) ?? complete(id).finally(() => finishing.delete(id));
+  finishing.set(id, running);
+  return running;
+}
 
 /** Verifies every listed segment, then joins and tidies them into one MP4. */
 export async function complete(id: string) {
@@ -110,5 +126,11 @@ export async function complete(id: string) {
   const received = { id, receivedAt: new Date().toISOString(), recordedAt: manifest.createdAt ?? null,
     durationSeconds: duration, bytes: fs.statSync(output).size, complete: !!manifest.complete };
   fs.writeFileSync(path.join(dir, 'received.json'), JSON.stringify(received, null, 2));
+  try {
+    createPhoneProject(dir);
+  } catch (error) {
+    // CAST creates it at startup instead, e.g. if macOS blocks the projects folder.
+    console.error(`[phone] Left ${id} for CAST to import:`, error instanceof Error ? error.message : error);
+  }
   return status(id);
 }

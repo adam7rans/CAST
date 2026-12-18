@@ -54,7 +54,19 @@ final class MacLink {
       do {
         let nonce = Data((0..<16).map { _ in UInt8.random(in: 0...255) }).hex
         let hello = try await request("GET", "/v1/hello?nonce=" + nonce)
-        if hello["proof"] as? String == sign("hello\n" + nonce) { return }
+        let name = hello["name"] as? String ?? "", port = hello["port"] as? Int ?? 0
+        if hello["proof"] as? String == sign("hello\n\(nonce)\n\(name)\n\(port)") {
+          // Remember the Mac by name for background uploads, which can't browse.
+          // Name and port are covered by the proof; accept only a plain local name.
+          if name.range(of: #"^[A-Za-z0-9-]{1,63}(\.local)?$"#, options: .regularExpression) != nil, (1...65535).contains(port) {
+            var named = URLComponents()
+            named.scheme = "http"
+            named.host = name.hasSuffix(".local") ? name : name + ".local"
+            named.port = port
+            BackgroundUploads.macURL = named.url
+          }
+          return
+        }
         base = nil
         throw MacLinkError.impostor
       } catch {
@@ -71,11 +83,7 @@ final class MacLink {
     guard let base, let url = URL(string: path, relativeTo: base) else { throw MacLinkError.notFound }
     var request = URLRequest(url: url)
     request.httpMethod = method
-    let sha = bodySha ?? SHA256.hash(data: body ?? Data()).hex
-    let time = String(Int64(Date().timeIntervalSince1970 * 1000))
-    request.setValue(time, forHTTPHeaderField: "x-cast-time")
-    request.setValue(sha, forHTTPHeaderField: "x-cast-body")
-    request.setValue(sign([method, path, time, sha].joined(separator: "\n")), forHTTPHeaderField: "x-cast-sig")
+    Self.sign(&request, path: path, bodySha: bodySha ?? SHA256.hash(data: body ?? Data()).hex, pairing: pairing)
     let (data, response): (Data, URLResponse)
     if let body {
       (data, response) = try await session.upload(for: request, from: body)
@@ -88,8 +96,19 @@ final class MacLink {
     return json
   }
 
-  private func sign(_ text: String) -> String {
+  private func sign(_ text: String) -> String { Self.hmac(text, pairing: pairing) }
+
+  static func hmac(_ text: String, pairing: Pairing) -> String {
     HMAC<SHA256>.authenticationCode(for: Data(text.utf8), using: SymmetricKey(data: Data(pairing.token.utf8))).hex
+  }
+
+  /// Signs method, path, time and the body's SHA-256 with the pairing secret.
+  static func sign(_ request: inout URLRequest, path: String, bodySha: String, pairing: Pairing) {
+    let method = request.httpMethod ?? "GET"
+    let time = String(Int64(Date().timeIntervalSince1970 * 1000))
+    request.setValue(time, forHTTPHeaderField: "x-cast-time")
+    request.setValue(bodySha, forHTTPHeaderField: "x-cast-body")
+    request.setValue(hmac([method, path, time, bodySha].joined(separator: "\n"), pairing: pairing), forHTTPHeaderField: "x-cast-sig")
   }
 
   /// Browses for `_castrec._tcp` with this pairing's receiver id and resolves

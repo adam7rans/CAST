@@ -159,7 +159,7 @@ export interface PresetMeta {
   updatedAt: string;
 }
 
-const DEFAULT_NEW_PROJECT_PRESET_ID = 'white-sand-v3';
+const DEFAULT_NEW_PROJECT_PRESET_ID = 'todaystan';
 const DEFAULT_NEW_PROJECT_SETTING_KEYS = [
   'background',
   'backgroundDither',

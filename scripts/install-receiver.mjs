@@ -44,7 +44,11 @@ fs.writeFileSync(plist, `<?xml version="1.0" encoding="UTF-8"?>
   <array><string>${xml(node)}</string><string>${xml(path.join(target, 'receiver.mjs'))}</string></array>
   <key>WorkingDirectory</key><string>${xml(target)}</string>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>CAST_DATA_DIR</key><string>${xml(path.join(repo, 'projects'))}</string>
+    <key>CAST_PRESETS_DIR</key><string>${xml(path.join(repo, 'presets'))}</string>
+  </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>10</integer>

@@ -12,6 +12,7 @@
 		4653EC306579DE9B7349F64E /* MacLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07D8A1883F5056D9DE0E5614 /* MacLink.swift */; };
 		5C8E09B8D3A711B60FCEC5F7 /* OrientationWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AD56504D120C7735D0914E /* OrientationWatcher.swift */; };
 		680EB21BE1F49E5E01E7992F /* SegmentRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EEDBD612669D968FF23C3DC /* SegmentRecorder.swift */; };
+		740453204AC6A5E8E7EE413E /* BackgroundUploads.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95119EFAF893ABA820B0EED /* BackgroundUploads.swift */; };
 		896C0E5D5D93792378838B0C /* Uploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D838B23B7FCBE6DD02A9872F /* Uploader.swift */; };
 		B9396A230981FA48E24CB2C5 /* RecordingManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F1F84091D7A80D7B28B048 /* RecordingManifest.swift */; };
 		C82ADFB64B0A1C2FFE317377 /* MonoConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B93E66834E96CEB277F34ED /* MonoConverter.swift */; };
@@ -33,6 +34,7 @@
 		D838B23B7FCBE6DD02A9872F /* Uploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
 		DCC47F1802FD47A792A84196 /* CaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEngine.swift; sourceTree = "<group>"; };
 		E0F1F84091D7A80D7B28B048 /* RecordingManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingManifest.swift; sourceTree = "<group>"; };
+		E95119EFAF893ABA820B0EED /* BackgroundUploads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundUploads.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -48,6 +50,7 @@
 		614A6DE7BD6C9FB59F22A15D /* CASTRecorder */ = {
 			isa = PBXGroup;
 			children = (
+				E95119EFAF893ABA820B0EED /* BackgroundUploads.swift */,
 				DCC47F1802FD47A792A84196 /* CaptureEngine.swift */,
 				52AB56BB2573D5ACD0003FC9 /* CASTRecorderApp.swift */,
 				2A06F61207409F869E54A8B0 /* Info.plist */,
@@ -139,6 +142,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				740453204AC6A5E8E7EE413E /* BackgroundUploads.swift in Sources */,
 				F868C5904C3B9115B9BBAA78 /* CASTRecorderApp.swift in Sources */,
 				197E94CB4CE48B32E6D9B51A /* CaptureEngine.swift in Sources */,
 				4653EC306579DE9B7349F64E /* MacLink.swift in Sources */,

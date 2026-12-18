@@ -35,6 +35,8 @@ export interface ProjectSummary {
   thumbnailKey: string | null;
   processing: boolean;
   preparationLabel?: string;
+  /** A phone recording you haven't opened yet. */
+  isNew?: boolean;
   /** Path of an original still outside the project folder (never deleted with it). */
   linkedFrom: string | null;
 }
@@ -139,6 +141,7 @@ export async function summarizeProject(id: string): Promise<ProjectSummary | nul
     thumbnailKey: previewKey(id) ?? (media?.type === 'video' ? probe?.key ?? null : null),
     preparationLabel: settings.preparation?.importedAt === proj.importedAt ? preparationLabel(id,settings.preparation) : undefined,
     processing: proj.videoOptimization?.status === 'pending',
+    isNew: !!proj.phoneRecording && !proj.phoneRecording.seenAt,
     linkedFrom: proj.linkedSource ? path.dirname(proj.linkedSource.path) : null,
   };
 }

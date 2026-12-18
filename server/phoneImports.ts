@@ -2,52 +2,16 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { inboxDir } from './receiver/auth.js';
-import { PROJECTS_DIR, defaultNewProjectSettings, projectDir, readProject, readSettings, slugify, uniqueSlug, writeProject, writeSettings } from './helpers.js';
+import { createPhoneProject } from './receiver/project.js';
+import { PROJECTS_DIR, projectDir, readProject, readSettings, writeProject } from './helpers.js';
 import { prepareVideo } from './preparation/video.js';
 
-// Turns recordings the phone receiver verified (PhoneInbox/<id>/received.json)
-// into ordinary CAST projects, then prepares them like any import. The phone
-// already recorded compact black-and-white video, so there is no compression.
-const readJson = (file: string) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
-
-function projectName(recordedAt: string | null, id: string) {
-  const when = recordedAt ? new Date(recordedAt) : null;
-  if (!when || Number.isNaN(when.getTime())) return 'iPhone ' + id;
-  const day = when.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const time = when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  return `iPhone ${day} ${time}`;
-}
-
+// Prepares phone recordings like any import: the receiver normally creates the
+// project folder itself, and CAST creates any it couldn't. The phone already
+// recorded compact black-and-white video, so there is no compression.
 function importOne(id: string) {
-  const dir = path.join(inboxDir, id);
-  const received = readJson(path.join(dir, 'received.json'));
-  const source = path.join(dir, 'recording.mp4');
-  if (!received || fs.existsSync(path.join(dir, 'imported.json')) || !fs.existsSync(source)) return;
-  const name = projectName(received.recordedAt, id);
-  const project = uniqueSlug(slugify(name));
-  const file = `phone-${id}.mp4`;
-  fs.mkdirSync(projectDir(project), { recursive: true });
-  const target = path.join(projectDir(project), file);
-  try {
-    fs.renameSync(source, target);
-  } catch {
-    fs.copyFileSync(source, target);
-    fs.rmSync(source);
-  }
-  const now = new Date().toISOString();
-  const bytes = fs.statSync(target).size;
-  writeProject(project, {
-    id: project, name, createdAt: now, updatedAt: now,
-    videoFile: file, originalVideoName: id + '.mp4', mediaType: 'video', importedAt: now,
-    videoOptimizationResult: { originalBytes: bytes, optimizedBytes: bytes, profile: 'phone-bw-h264' },
-    phoneRecording: { id, recordedAt: received.recordedAt ?? undefined, seenAt: null },
-  });
-  writeSettings(project, defaultNewProjectSettings());
-  fs.writeFileSync(path.join(dir, 'imported.json'), JSON.stringify({ project, importedAt: now }, null, 2));
-  // The joined video now lives in the project; the segments are no longer needed.
-  for (const entry of fs.readdirSync(dir)) if (/^(init\.mp4|seg-\d{5}\.m4s)$/.test(entry)) fs.rmSync(path.join(dir, entry));
-  console.log(`[phone] Imported recording ${id} as project ${project}`);
-  void prepareVideo(project, target);
+  const project = createPhoneProject(path.join(inboxDir, id));
+  if (project) void prepareVideo(project, path.join(projectDir(project), readProject(project)!.videoFile!));
 }
 
 function phoneProjects() {
@@ -87,10 +51,10 @@ phoneImportRoutes.get('/unseen', (_req, res) => {
   res.json({ id: unseen[0]?.id ?? null, count: unseen.length });
 });
 
-/** Marks every phone recording seen, so later launches reopen your last project. */
-phoneImportRoutes.post('/seen', (_req, res) => {
-  const now = new Date().toISOString();
-  for (const p of phoneProjects())
-    if (!p.phoneRecording!.seenAt) writeProject(p.id, { ...p, phoneRecording: { ...p.phoneRecording!, seenAt: now } });
+/** Marks a phone recording opened, which clears its New badge. */
+phoneImportRoutes.post('/seen', (req, res) => {
+  const p = readProject(String(req.body?.id ?? ''));
+  if (p?.phoneRecording && !p.phoneRecording.seenAt)
+    writeProject(p.id, { ...p, phoneRecording: { ...p.phoneRecording, seenAt: new Date().toISOString() } });
   res.json({ ok: true });
 });

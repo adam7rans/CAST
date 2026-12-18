@@ -8,7 +8,7 @@ import { DeleteProjectDialog } from './DeleteProjectDialog';
 import { DASHBOARD_CSS } from './dashboardStyles';
 import { formatBytes } from './dashboardFormat';
 import { NewProjectControl } from './NewProjectControl';
-import { ProjectCard, ProjectRow, ProjectRowHeader } from './ProjectTile';
+import { ProjectCard, ProjectRow } from './ProjectTile';
 
 type ViewMode = 'grid' | 'list';
 const VIEW_KEY = 'cast.dashboard.view';
@@ -17,10 +17,21 @@ function readView(): ViewMode {
   try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
 }
 
+// Grid thumbnail height, like REEL's size slider.
+const SIZE_KEY = 'cast.dashboard.cardHeight';
+const SIZE_MIN = 80, SIZE_MAX = 320, SIZE_DEFAULT = 160;
+function readSize(): number {
+  try {
+    const stored = Number(localStorage.getItem(SIZE_KEY));
+    return stored ? Math.min(Math.max(stored, SIZE_MIN), SIZE_MAX) : SIZE_DEFAULT;
+  } catch { return SIZE_DEFAULT; }
+}
+
 export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ control }) => {
   const [data, setData] = useState<ProjectSummaries | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>(readView);
+  const [cardHeight, setCardHeight] = useState(readSize);
   const [pendingDelete, setPendingDelete] = useState<ProjectSummary | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -55,6 +66,11 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  const chooseSize = (height: number) => {
+    setCardHeight(height);
+    try { localStorage.setItem(SIZE_KEY, String(height)); } catch {}
+  };
+
   const chooseView = (mode: ViewMode) => {
     setView(mode);
     try { localStorage.setItem(VIEW_KEY, mode); } catch {}
@@ -77,7 +93,7 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
   const projects = data?.projects ?? [];
   const disk = data?.disk;
   const lowDisk = !!disk && disk.freeBytes !== null && disk.freeBytes < disk.reserveBytes;
-  const tileProps = (p: ProjectSummary) => ({ project: p, active: p.id === control.activeProjectId, onOpen: open, onDelete: setPendingDelete });
+  const tileProps = (p: ProjectSummary) => ({ project: p, onOpen: open, onDelete: setPendingDelete });
 
   return (
     <div className="cdash-root" aria-busy={!!opening}>
@@ -86,7 +102,8 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
         display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '9px 16px', minHeight: 49,
         borderBottom: `1px solid ${C.line}`, background: C.bg,
       }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginRight: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 'auto' }}>
+          <span className="wordmark" aria-label="CAST"><i />CAST</span>
           <h1 className="title" tabIndex={-1}>Projects</h1>
           {data && <span style={{ fontSize: 12, color: C.faint }}>{projects.length}</span>}
         </div>
@@ -98,6 +115,10 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
           >
             {formatBytes(disk.freeBytes)} free{lowDisk ? ' (low)' : ''}
           </span>
+        )}
+        {view === 'grid' && (
+          <input type="range" className="cdash-size" min={SIZE_MIN} max={SIZE_MAX} step={4} value={cardHeight}
+            onChange={(e) => chooseSize(Number(e.target.value))} aria-label="Thumbnail size" title="Thumbnail size" />
         )}
         <div className="cdash-seg" role="group" aria-label="View">
           <button type="button" aria-pressed={view === 'grid'} onClick={() => chooseView('grid')} title="Grid view"><Icon name="grid" size={15} /></button>
@@ -121,11 +142,10 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
           </div>
         )}
         {projects.length > 0 && view === 'grid' && (
-          <div className="cdash-grid">{projects.map((p) => <ProjectCard key={p.id} {...tileProps(p)} />)}</div>
+          <div className="cdash-grid">{projects.map((p) => <ProjectCard key={p.id} {...tileProps(p)} height={cardHeight} />)}</div>
         )}
         {projects.length > 0 && view === 'list' && (
           <div className="cdash-list">
-            <ProjectRowHeader />
             {projects.map((p) => <ProjectRow key={p.id} {...tileProps(p)} />)}
           </div>
         )}

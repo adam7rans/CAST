@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import os from 'node:os';
 import { checkSignature, hmac, loadPairing } from './auth.js';
-import { complete, InboxError, saveManifest, saveSegment, status } from './inbox.js';
+import { complete, completeIfReady, InboxError, saveManifest, saveSegment, status } from './inbox.js';
 
 // CAST's phone receiver: a small always-on service, separate from the editor,
 // that accepts recordings from the paired iPhone over Wi-Fi and keeps them in
@@ -41,21 +41,30 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   if (method === 'GET' && pathname === '/v1/hello') {
     const nonce = searchParams.get('nonce') ?? '';
     if (!/^[0-9a-f]{32}$/.test(nonce)) return send(res, 400, { error: 'Bad nonce' });
-    return send(res, 200, { receiverId: pairing.receiverId, name: os.hostname(), proof: hmac(pairing.token, 'hello\n' + nonce) });
+    // The proof covers the name and port too, so nobody on the network can
+    // redirect the phone's later background uploads by altering them.
+    const name = os.hostname();
+    return send(res, 200, { receiverId: pairing.receiverId, name, port: PORT,
+      proof: hmac(pairing.token, `hello\n${nonce}\n${name}\n${PORT}`) });
   }
   if (parts[0] !== 'v1' || parts[1] !== 'recordings' || !parts[2]) return send(res, 404, { error: 'Not found' });
   const id = parts[2];
   if (method === 'GET' && parts.length === 3) return send(res, 200, status(id));
+  // Each upload's answer proves the Mac stored it, and says when the whole
+  // recording is complete, so the phone can finish without another request.
+  const stored = async (name: string) => ({
+    ok: true, stored: (await completeIfReady(id)).stored, proof: hmac(pairing.token, `ok\n${id}/${name}\n${signed.bodySha}`),
+  });
   if (method === 'PUT' && parts[3] === 'files' && parts[4] && parts.length === 5) {
     await saveSegment(id, parts[4], signed.bodySha, req);
-    return send(res, 200, { ok: true });
+    return send(res, 200, await stored(parts[4]));
   }
   if (method === 'PUT' && parts[3] === 'manifest' && parts.length === 4) {
     const body = await readBody(req, 1 << 20);
     if (crypto.createHash('sha256').update(body).digest('hex') !== signed.bodySha)
       return send(res, 400, { error: 'Manifest checksum mismatch' });
     saveManifest(id, body);
-    return send(res, 200, { ok: true });
+    return send(res, 200, await stored('manifest'));
   }
   if (method === 'POST' && parts[3] === 'complete' && parts.length === 4) return send(res, 200, await complete(id));
   send(res, 404, { error: 'Not found' });

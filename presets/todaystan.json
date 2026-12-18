@@ -1,0 +1,749 @@
+{
+  "id": "todaystan",
+  "name": "todaystan",
+  "createdAt": "2026-12-18T10:20:18.401Z",
+  "updatedAt": "2026-12-18T10:20:18.401Z",
+  "background": {
+    "noiseType": "simplex",
+    "complexity": 2,
+    "speed": 0.22,
+    "scale": 0.29,
+    "warp": 0.34,
+    "contrast": 2.33,
+    "bias": 0.2,
+    "rotation": -46,
+    "autoRotate": true,
+    "autoRotateSpeed": -3.8,
+    "colorA": "#16120f",
+    "colorB": "#73809C"
+  },
+  "backgroundDither": {
+    "enabled": true,
+    "ditherType": 4,
+    "ditherScale": 0.25,
+    "contrast": 1,
+    "brightness": 1,
+    "threshold": 0.5,
+    "levels": 2,
+    "colorA": "#16120f",
+    "colorB": "#73809C"
+  },
+  "video": {
+    "gradientEnabled": false,
+    "gradientType": 0,
+    "gradientStops": [
+      {
+        "id": "stop-1",
+        "color": "#ffffff",
+        "opacity": 1,
+        "position": 0
+      },
+      {
+        "id": "stop-2",
+        "color": "#ffffff",
+        "opacity": 0,
+        "position": 1
+      }
+    ],
+    "gradientGuideVisible": false,
+    "gradientColorA": "#ffffff",
+    "gradientOpacityA": 1,
+    "gradientColorB": "#ffffff",
+    "gradientOpacityB": 0,
+    "gradientOpacity": 1,
+    "gradientBlendMode": 0,
+    "gradientAngle": 1.6231562043547265,
+    "gradientScale": 1.65,
+    "gradientOffsetX": 0.045830228945939466,
+    "gradientOffsetY": -0.2304070132902299,
+    "shaderEnabled": true,
+    "blackPoint": 0.065,
+    "whitePoint": 1,
+    "brightness": 1.06,
+    "contrast": 1.21,
+    "shadows": 0,
+    "midtones": -0.31,
+    "highlights": -0.19,
+    "exposure": -0.05,
+    "gamma": 1,
+    "saturation": 1,
+    "clarity": 0,
+    "rezEnabled": false,
+    "rezCellWidth": 4,
+    "rezCellHeight": 1,
+    "rezColorLevels": 2,
+    "rezMix": 1,
+    "rezJitter": 0.81,
+    "positionX": -0.17,
+    "positionY": 0.33,
+    "positionRotation": 0,
+    "positionScale": 1,
+    "positionAnimation": {
+      "horizontal": {
+        "enabled": false,
+        "from": 0,
+        "to": 0.5,
+        "loop": 4
+      },
+      "vertical": {
+        "enabled": false,
+        "from": 0,
+        "to": 0.5,
+        "loop": 4
+      },
+      "rotation": {
+        "enabled": false,
+        "from": 0,
+        "to": 6.283185307179586,
+        "loop": 4
+      },
+      "scale": {
+        "enabled": false,
+        "from": 1,
+        "to": 0.5,
+        "loop": 4
+      }
+    },
+    "rotation": 0,
+    "scale": 0.4,
+    "distortionFrequency": 123,
+    "distortionAmplitude": 0.001,
+    "distortionSpeed": 1.65,
+    "distortionAngle": 2.81,
+    "distortionAnimation": {
+      "rotation": {
+        "enabled": false,
+        "from": 0,
+        "to": 0.7853981633974483,
+        "loop": 4
+      },
+      "scale": {
+        "enabled": false,
+        "from": 1,
+        "to": 2,
+        "loop": 4
+      },
+      "frequency": {
+        "enabled": false,
+        "from": 82,
+        "to": 150,
+        "loop": 4
+      },
+      "amplitude": {
+        "enabled": false,
+        "from": 0.005,
+        "to": 0.02,
+        "loop": 4
+      },
+      "speed": {
+        "enabled": false,
+        "from": 1.7,
+        "to": 4,
+        "loop": 4
+      },
+      "angle": {
+        "enabled": false,
+        "from": 1,
+        "to": 2.9,
+        "loop": 4
+      }
+    },
+    "ditherEnabled": true,
+    "ditherType": 2,
+    "ditherScale": 2.6,
+    "threshold": 1,
+    "alphaThreshold": 0.65,
+    "ditherGradient": true,
+    "ditherColor": "#b7bae1",
+    "ditherGradientColorA": "#93aae1",
+    "ditherGradientColorB": "#000000",
+    "ditherGradientAngle": 4.76474885794452,
+    "ditherGradientScale": 2.4,
+    "ditherGradientOffsetX": -1,
+    "ditherGradientOffsetY": -0.29,
+    "invertColors": false,
+    "pipeline": [
+      {
+        "id": "gradient-mx25z4rt1",
+        "type": "gradient",
+        "enabled": false,
+        "params": {
+          "gradientType": 0,
+          "gradientBlendMode": 0,
+          "gradientOpacity": 1,
+          "gradientAngle": 1.6231562043547265,
+          "gradientScale": 1.65,
+          "gradientOffsetX": 0.045830228945939466,
+          "gradientOffsetY": -0.2304070132902299,
+          "gradientGuideVisible": false,
+          "gradientStops": [
+            {
+              "id": "stop-1",
+              "color": "#ffffff",
+              "opacity": 1,
+              "position": 0
+            },
+            {
+              "id": "stop-2",
+              "color": "#ffffff",
+              "opacity": 0,
+              "position": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "distort-mx25z4rt2",
+        "type": "distort",
+        "enabled": true,
+        "params": {
+          "rotation": 0,
+          "scale": 0.94,
+          "waveFreq": 123,
+          "waveAmp": 0.0025,
+          "waveSpeed": 1.65,
+          "waveAngle": 161.00114043176134
+        },
+        "animation": {
+          "rotation": {
+            "enabled": false,
+            "from": 0,
+            "to": 45,
+            "loop": 4
+          },
+          "scale": {
+            "enabled": false,
+            "from": 1,
+            "to": 2,
+            "loop": 4
+          },
+          "waveFreq": {
+            "enabled": false,
+            "from": 82,
+            "to": 150,
+            "loop": 4
+          },
+          "waveAmp": {
+            "enabled": false,
+            "from": 0.0125,
+            "to": 0.05,
+            "loop": 4
+          },
+          "waveSpeed": {
+            "enabled": false,
+            "from": 1.7,
+            "to": 4,
+            "loop": 4
+          },
+          "waveAngle": {
+            "enabled": false,
+            "from": 57.29577951308232,
+            "to": 166.15776058793872,
+            "loop": 4
+          }
+        }
+      },
+      {
+        "id": "image-mx25z4rt3",
+        "type": "image",
+        "enabled": true,
+        "params": {
+          "blackPoint": 0.065,
+          "whitePoint": 1,
+          "brightness": 1.06,
+          "contrast": 1.21,
+          "shadows": 0,
+          "midtones": -0.31,
+          "highlights": -0.19,
+          "exposure": -0.05,
+          "gamma": 1,
+          "saturation": 1,
+          "clarity": 0
+        }
+      },
+      {
+        "id": "rez-mx25z4rt4",
+        "type": "rez",
+        "enabled": false,
+        "params": {
+          "cellWidth": 10,
+          "cellHeight": 2.5,
+          "colorLevels": 2,
+          "mix": 1,
+          "jitter": 0.81,
+          "angle": 0,
+          "progressive": false,
+          "axis": 0,
+          "steps": 8,
+          "ratio": 6,
+          "curve": 0,
+          "shape": 0,
+          "repeats": 1
+        }
+      },
+      {
+        "id": "dither-mx25z4rt5",
+        "type": "dither",
+        "enabled": true,
+        "params": {
+          "type": 2,
+          "scale": 3.4,
+          "threshold": 1,
+          "alphaThreshold": 1,
+          "pulse": 0.1,
+          "gradient": true,
+          "color": "#b7bae1",
+          "colorA": "#93aae1",
+          "colorB": "#000000",
+          "angle": 273,
+          "spread": 2.4,
+          "offsetX": -1,
+          "offsetY": -0.29,
+          "follow": true
+        }
+      }
+    ],
+    "pipelineVersion": 2,
+    "legacyFold": {
+      "rotation": 0,
+      "scale": 0.4
+    }
+  },
+  "audioReactivity": {
+    "enabled": true,
+    "attack": 0.6,
+    "release": 0.12,
+    "gain": 1,
+    "modSpeed": 0,
+    "modBrightness": 1.04
+  },
+  "music": {
+    "volume": 0.75,
+    "muted": false,
+    "sidechain": {
+      "enabled": true,
+      "threshold": 0.05,
+      "amount": 0.79,
+      "attackMs": 80,
+      "releaseMs": 350
+    }
+  },
+  "limiter": {
+    "enabled": true,
+    "inputGainDb": 8,
+    "thresholdDb": -12,
+    "releaseSec": 0.25,
+    "outputGainDb": 0
+  },
+  "captionMode": "line",
+  "captionStyle": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "lineFontSize": 32,
+    "wordFontSize": 82,
+    "fontWeight": 300,
+    "letterSpacing": 0.06,
+    "lineHeight": 1.05,
+    "horizontalPosition": 57,
+    "verticalPosition": 85,
+    "lineMaxWidth": 64,
+    "textAlign": "center",
+    "underlineMode": "off",
+    "underlineFadeMs": 150,
+    "wordHighlightEnabled": true,
+    "lineSplitMode": "balanced",
+    "lineMaxWords": 8,
+    "lineMaxChars": 60,
+    "lineMaxSeconds": 3,
+    "lineTargetWords": 8,
+    "color": "#8599ff",
+    "dimColor": "#8599ff",
+    "colorOpacity": 1,
+    "dimColorOpacity": 0.6,
+    "shadowEnabled": false
+  },
+  "captionShader": {
+    "enabled": true,
+    "waveType": "noise",
+    "frequency": 109.5,
+    "speed": 9,
+    "amplitude": 0.002,
+    "angleDeg": 159,
+    "pulseWidth": 0.5,
+    "animation": {
+      "speed": {
+        "enabled": false,
+        "from": 2,
+        "to": 5,
+        "loop": 4
+      },
+      "frequency": {
+        "enabled": false,
+        "from": 8,
+        "to": 20,
+        "loop": 4
+      },
+      "amplitude": {
+        "enabled": false,
+        "from": 0.01,
+        "to": 0.005,
+        "loop": 4
+      },
+      "angle": {
+        "enabled": false,
+        "from": 0,
+        "to": 90,
+        "loop": 4
+      },
+      "pulseWidth": {
+        "enabled": false,
+        "from": 0.5,
+        "to": 0.75,
+        "loop": 4
+      }
+    }
+  },
+  "layers": {
+    "background": true,
+    "video": true,
+    "captions": true,
+    "music": false,
+    "bgOffMode": "grid",
+    "bgOffColor": "#000000"
+  },
+  "activeGuide": "1920x1080",
+  "cropToGuide": true,
+  "captionStyleByGuide": {
+    "__none__": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "lineFontSize": 47,
+      "wordFontSize": 82,
+      "fontWeight": 300,
+      "letterSpacing": 0.06,
+      "lineHeight": 1.05,
+      "horizontalPosition": 57,
+      "verticalPosition": 85,
+      "lineMaxWidth": 64,
+      "textAlign": "center",
+      "underlineMode": "off",
+      "underlineFadeMs": 150,
+      "wordHighlightEnabled": true,
+      "lineSplitMode": "balanced",
+      "lineMaxWords": 8,
+      "lineMaxChars": 60,
+      "lineMaxSeconds": 3,
+      "lineTargetWords": 8,
+      "color": "#8599ff",
+      "dimColor": "#8599ff",
+      "colorOpacity": 1,
+      "dimColorOpacity": 0.6,
+      "shadowEnabled": false
+    },
+    "1080x1350": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "lineFontSize": 47,
+      "wordFontSize": 82,
+      "fontWeight": 300,
+      "letterSpacing": 0.06,
+      "lineHeight": 1.05,
+      "horizontalPosition": 57,
+      "verticalPosition": 85,
+      "lineMaxWidth": 64,
+      "textAlign": "center",
+      "underlineMode": "off",
+      "underlineFadeMs": 150,
+      "wordHighlightEnabled": true,
+      "lineSplitMode": "balanced",
+      "lineMaxWords": 8,
+      "lineMaxChars": 60,
+      "lineMaxSeconds": 3,
+      "lineTargetWords": 8,
+      "color": "#8599ff",
+      "dimColor": "#8599ff",
+      "colorOpacity": 1,
+      "dimColorOpacity": 0.6,
+      "shadowEnabled": false
+    },
+    "1080x1080": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "lineFontSize": 47,
+      "wordFontSize": 82,
+      "fontWeight": 300,
+      "letterSpacing": 0.06,
+      "lineHeight": 1.05,
+      "horizontalPosition": 57,
+      "verticalPosition": 85,
+      "lineMaxWidth": 64,
+      "textAlign": "center",
+      "underlineMode": "off",
+      "underlineFadeMs": 150,
+      "wordHighlightEnabled": true,
+      "lineSplitMode": "balanced",
+      "lineMaxWords": 8,
+      "lineMaxChars": 60,
+      "lineMaxSeconds": 3,
+      "lineTargetWords": 8,
+      "color": "#8599ff",
+      "dimColor": "#8599ff",
+      "colorOpacity": 1,
+      "dimColorOpacity": 0.6,
+      "shadowEnabled": false
+    },
+    "1920x1080": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "lineFontSize": 32,
+      "wordFontSize": 82,
+      "fontWeight": 300,
+      "letterSpacing": 0.06,
+      "lineHeight": 1.05,
+      "horizontalPosition": 57,
+      "verticalPosition": 85,
+      "lineMaxWidth": 64,
+      "textAlign": "center",
+      "underlineMode": "off",
+      "underlineFadeMs": 150,
+      "wordHighlightEnabled": true,
+      "lineSplitMode": "balanced",
+      "lineMaxWords": 8,
+      "lineMaxChars": 60,
+      "lineMaxSeconds": 3,
+      "lineTargetWords": 8,
+      "color": "#8599ff",
+      "dimColor": "#8599ff",
+      "colorOpacity": 1,
+      "dimColorOpacity": 0.6,
+      "shadowEnabled": false
+    },
+    "1080x1920": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "lineFontSize": 61,
+      "wordFontSize": 82,
+      "fontWeight": 300,
+      "letterSpacing": 0.06,
+      "lineHeight": 1.05,
+      "horizontalPosition": 57,
+      "verticalPosition": 85,
+      "lineMaxWidth": 64,
+      "textAlign": "center",
+      "underlineMode": "off",
+      "underlineFadeMs": 150,
+      "wordHighlightEnabled": true,
+      "lineSplitMode": "balanced",
+      "lineMaxWords": 8,
+      "lineMaxChars": 60,
+      "lineMaxSeconds": 3,
+      "lineTargetWords": 8,
+      "color": "#8599ff",
+      "dimColor": "#8599ff",
+      "colorOpacity": 1,
+      "dimColorOpacity": 0.6,
+      "shadowEnabled": false
+    }
+  },
+  "captionShaderByGuide": {
+    "__none__": {
+      "enabled": true,
+      "waveType": "noise",
+      "frequency": 109.5,
+      "speed": 9,
+      "amplitude": 0.002,
+      "angleDeg": 159,
+      "pulseWidth": 0.5,
+      "animation": {
+        "speed": {
+          "enabled": false,
+          "from": 2,
+          "to": 5,
+          "loop": 4
+        },
+        "frequency": {
+          "enabled": false,
+          "from": 8,
+          "to": 20,
+          "loop": 4
+        },
+        "amplitude": {
+          "enabled": false,
+          "from": 0.01,
+          "to": 0.005,
+          "loop": 4
+        },
+        "angle": {
+          "enabled": false,
+          "from": 0,
+          "to": 90,
+          "loop": 4
+        },
+        "pulseWidth": {
+          "enabled": false,
+          "from": 0.5,
+          "to": 0.75,
+          "loop": 4
+        }
+      }
+    },
+    "1080x1350": {
+      "enabled": true,
+      "waveType": "noise",
+      "frequency": 109.5,
+      "speed": 9,
+      "amplitude": 0.002,
+      "angleDeg": 159,
+      "pulseWidth": 0.5,
+      "animation": {
+        "speed": {
+          "enabled": false,
+          "from": 2,
+          "to": 5,
+          "loop": 4
+        },
+        "frequency": {
+          "enabled": false,
+          "from": 8,
+          "to": 20,
+          "loop": 4
+        },
+        "amplitude": {
+          "enabled": false,
+          "from": 0.01,
+          "to": 0.005,
+          "loop": 4
+        },
+        "angle": {
+          "enabled": false,
+          "from": 0,
+          "to": 90,
+          "loop": 4
+        },
+        "pulseWidth": {
+          "enabled": false,
+          "from": 0.5,
+          "to": 0.75,
+          "loop": 4
+        }
+      }
+    },
+    "1080x1080": {
+      "enabled": true,
+      "waveType": "noise",
+      "frequency": 109.5,
+      "speed": 9,
+      "amplitude": 0.002,
+      "angleDeg": 159,
+      "pulseWidth": 0.5,
+      "animation": {
+        "speed": {
+          "enabled": false,
+          "from": 2,
+          "to": 5,
+          "loop": 4
+        },
+        "frequency": {
+          "enabled": false,
+          "from": 8,
+          "to": 20,
+          "loop": 4
+        },
+        "amplitude": {
+          "enabled": false,
+          "from": 0.01,
+          "to": 0.005,
+          "loop": 4
+        },
+        "angle": {
+          "enabled": false,
+          "from": 0,
+          "to": 90,
+          "loop": 4
+        },
+        "pulseWidth": {
+          "enabled": false,
+          "from": 0.5,
+          "to": 0.75,
+          "loop": 4
+        }
+      }
+    },
+    "1920x1080": {
+      "enabled": true,
+      "waveType": "noise",
+      "frequency": 109.5,
+      "speed": 9,
+      "amplitude": 0.002,
+      "angleDeg": 159,
+      "pulseWidth": 0.5,
+      "animation": {
+        "speed": {
+          "enabled": false,
+          "from": 2,
+          "to": 5,
+          "loop": 4
+        },
+        "frequency": {
+          "enabled": false,
+          "from": 8,
+          "to": 20,
+          "loop": 4
+        },
+        "amplitude": {
+          "enabled": false,
+          "from": 0.01,
+          "to": 0.005,
+          "loop": 4
+        },
+        "angle": {
+          "enabled": false,
+          "from": 0,
+          "to": 90,
+          "loop": 4
+        },
+        "pulseWidth": {
+          "enabled": false,
+          "from": 0.5,
+          "to": 0.75,
+          "loop": 4
+        }
+      }
+    },
+    "1080x1920": {
+      "enabled": true,
+      "waveType": "noise",
+      "frequency": 109.5,
+      "speed": 9,
+      "amplitude": 0.002,
+      "angleDeg": 159,
+      "pulseWidth": 0.5,
+      "animation": {
+        "speed": {
+          "enabled": false,
+          "from": 2,
+          "to": 5,
+          "loop": 4
+        },
+        "frequency": {
+          "enabled": false,
+          "from": 8,
+          "to": 20,
+          "loop": 4
+        },
+        "amplitude": {
+          "enabled": false,
+          "from": 0.01,
+          "to": 0.005,
+          "loop": 4
+        },
+        "angle": {
+          "enabled": false,
+          "from": 0,
+          "to": 90,
+          "loop": 4
+        },
+        "pulseWidth": {
+          "enabled": false,
+          "from": 0.5,
+          "to": 0.75,
+          "loop": 4
+        }
+      }
+    }
+  }
+}

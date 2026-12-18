@@ -28,7 +28,8 @@ const check = (ok: boolean, what: string) => { console.log((ok ? 'PASS ' : 'FAIL
 try {
   const nonce = crypto.randomBytes(16).toString('hex');
   const hello = await call('GET', '/v1/hello?nonce=' + nonce);
-  check(hello.json.proof === hmac(pairing.token, 'hello\n' + nonce), 'receiver proves it holds the pairing secret');
+  check(hello.json.proof === hmac(pairing.token, `hello\n${nonce}\n${hello.json.name}\n${hello.json.port}`),
+    'receiver proves it holds the pairing secret, covering its name and port');
   check((await call('GET', '/v1/hello?nonce=' + nonce, undefined, 'wrong-secret-wrong-secret-wrong-secret-x')).code === 401, 'unsigned phone is refused');
   const id = manifest.id;
   const first = manifest.segments[1];
@@ -40,13 +41,20 @@ try {
   check(forged.status === 400, 'segment altered in transit is refused');
   check((await call('PUT', `/v1/recordings/${id}/files/..%2Fescape`, Buffer.from('x'))).code === 400, 'path escape refused');
   check((await call('POST', `/v1/recordings/${id}/complete`)).code === 409, 'complete refused before the manifest');
-  for (const s of manifest.segments)
-    check((await call('PUT', `/v1/recordings/${id}/files/${s.file}`, fs.readFileSync(path.join(folder, s.file)))).code === 200, 'sent ' + s.file);
-  await call('PUT', `/v1/recordings/${id}/manifest`, fs.readFileSync(path.join(folder, 'manifest.json')));
+  // Manifest first, as a background upload may arrive in any order.
+  const early = await call('PUT', `/v1/recordings/${id}/manifest`, fs.readFileSync(path.join(folder, 'manifest.json')));
+  check(early.code === 200 && early.json.stored === false, 'manifest accepted before the segments');
+  let last: any = null;
+  for (const s of manifest.segments) {
+    const body = fs.readFileSync(path.join(folder, s.file));
+    last = await call('PUT', `/v1/recordings/${id}/files/${s.file}`, body);
+    check(last.code === 200 && last.json.proof === hmac(pairing.token, `ok\n${id}/${s.file}\n${sha(body)}`), 'sent and confirmed ' + s.file);
+  }
+  check(last.json.stored === true, 'the last segment completes the recording by itself');
   const done = await call('POST', `/v1/recordings/${id}/complete`);
   check(done.code === 200 && done.json.stored, 'recording verified and stored ' + JSON.stringify(done.json).slice(0, 80));
   const again = await call('GET', `/v1/recordings/${id}`);
-  check(again.json.stored && Object.keys(again.json.files).length === manifest.segments.length, 'status lists every segment');
+  check(again.json.stored && !!again.json.project, 'the receiver made the CAST project itself and tidied the segments');
   const { scanPhoneInbox } = await import('../server/phoneImports.js');
   scanPhoneInbox();
   const after = await call('GET', `/v1/recordings/${id}`);

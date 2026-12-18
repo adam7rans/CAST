@@ -30,7 +30,10 @@ export const signingText = (method: string, url: string, time: string, bodySha: 
   [method.toUpperCase(), url, time, bodySha].join('\n');
 
 const EMPTY_SHA = crypto.createHash('sha256').digest('hex');
-const SKEW_MS = 5 * 60_000;
+// iOS may hold a background upload for days while the Mac sleeps, so signed
+// requests stay valid for a week. Every request is idempotent and its body is
+// checked against the signed SHA-256, so a replay can only resend the same bytes.
+const SKEW_MS = 8 * 24 * 3600_000;
 
 export function checkSignature(token: string, method: string, url: string, headers: Record<string, unknown>) {
   const time = String(headers['x-cast-time'] ?? '');

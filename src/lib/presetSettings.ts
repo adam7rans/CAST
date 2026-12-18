@@ -1,4 +1,4 @@
-export const DEFAULT_NEW_PROJECT_PRESET_ID = 'white-sand-v3';
+export const DEFAULT_NEW_PROJECT_PRESET_ID = 'todaystan';
 
 const PRESET_SETTING_KEYS = [
   'background',
