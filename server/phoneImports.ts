@@ -53,7 +53,10 @@ phoneImportRoutes.get('/unseen', (_req, res) => {
 
 /** Marks a phone recording opened, which clears its New badge. */
 phoneImportRoutes.post('/seen', (req, res) => {
-  const p = readProject(String(req.body?.id ?? ''));
+  const id = String(req.body?.id ?? '');
+  // A plain project folder name only, never a path.
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) return res.status(400).json({ error: 'Bad project id' });
+  const p = readProject(id);
   if (p?.phoneRecording && !p.phoneRecording.seenAt)
     writeProject(p.id, { ...p, phoneRecording: { ...p.phoneRecording, seenAt: new Date().toISOString() } });
   res.json({ ok: true });

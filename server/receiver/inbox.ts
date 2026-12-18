@@ -2,7 +2,6 @@ import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { IncomingMessage } from 'node:http';
 import { inboxDir } from './auth.js';
 import { createPhoneProject } from './project.js';
 
@@ -11,7 +10,7 @@ import { createPhoneProject } from './project.js';
 // and received.json marks it ready for CAST to turn into a project.
 const RECORDING = /^\d{8}-\d{6}-[0-9a-f]{4}$/;
 const SEGMENT = /^(init\.mp4|seg-\d{5}\.m4s)$/;
-const MAX_SEGMENT = 64 * 1024 * 1024;
+export const MAX_SEGMENT = 64 * 1024 * 1024;
 const MIN_FREE = 2 * 1024 ** 3;
 
 export class InboxError extends Error {
@@ -37,33 +36,23 @@ export function status(id: string) {
 }
 
 /** Streams one segment to disk, checking its size and the SHA-256 the phone signed. */
-export async function saveSegment(id: string, name: string, bodySha: string, req: IncomingMessage) {
+/** Stores one decrypted segment and remembers its checksum for completion. */
+export function saveSegment(id: string, name: string, plain: Buffer) {
   if (!SEGMENT.test(name)) throw new InboxError(400, 'Bad segment name');
   const dir = recordingDir(id);
   if (fs.existsSync(path.join(dir, 'received.json'))) return;
   fs.mkdirSync(dir, { recursive: true });
   if (fs.statfsSync(dir).bavail * fs.statfsSync(dir).bsize < MIN_FREE) throw new InboxError(507, 'The Mac is low on space');
   const temp = path.join(dir, name + '.part');
-  const hash = crypto.createHash('sha256');
-  const out = fs.createWriteStream(temp, { mode: 0o600 });
-  let bytes = 0;
   try {
-    for await (const chunk of req) {
-      bytes += chunk.length;
-      if (bytes > MAX_SEGMENT) throw new InboxError(413, 'Segment too large');
-      hash.update(chunk);
-      if (!out.write(chunk)) await new Promise((r) => out.once('drain', r));
-    }
-    await new Promise<void>((resolve, reject) => out.end((e?: Error | null) => (e ? reject(e) : resolve())));
-    if (hash.digest('hex') !== bodySha) throw new InboxError(400, 'Segment checksum mismatch');
+    fs.writeFileSync(temp, plain, { mode: 0o600 });
     fs.renameSync(temp, path.join(dir, name));
     const sumsFile = path.join(dir, 'sums.json');
     const sums = readJson(sumsFile) ?? {};
-    sums[name] = bodySha;
+    sums[name] = crypto.createHash('sha256').update(plain).digest('hex');
     fs.writeFileSync(sumsFile + '.tmp', JSON.stringify(sums));
     fs.renameSync(sumsFile + '.tmp', sumsFile);
   } finally {
-    out.destroy();
     fs.rmSync(temp, { force: true });
   }
 }

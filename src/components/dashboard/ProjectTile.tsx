@@ -57,7 +57,7 @@ const Thumb: React.FC<{ project: ProjectSummary; aspect: number; height?: number
   const url = projectThumbnailUrl(project);
   const placeholder: 'wave' | 'film' | 'plus' = project.mediaType === 'audio' ? 'wave' : project.mediaType ? 'film' : 'plus';
   return (
-    <div className="cdash-thumb" style={{ aspectRatio: String(aspect), height }}>
+    <div className="cdash-thumb" data-flip={`t:${project.id}`} style={{ aspectRatio: String(aspect), height, width: height ? Math.round(height * aspect) : undefined }}>
       {url && !failed ? (
         <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
       ) : (
@@ -103,8 +103,10 @@ export const ProjectCard: React.FC<TileProps & { height: number }> = ({ project,
         {duration && <span className="cdash-duration">{duration}</span>}
         <DeleteButton project={project} onDelete={onDelete} />
       </Thumb>
-      <div className="cdash-name"><span>{project.name}</span><NewBadge project={project} /></div>
-      <div className="cdash-sub">{subtitle(project)}</div>
+      <div data-flip={`cg:${project.id}`} data-flip-move="" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="cdash-name"><span>{project.name}</span><NewBadge project={project} /></div>
+        <div className="cdash-sub">{subtitle(project)}</div>
+      </div>
     </div>
   );
 };
@@ -112,7 +114,9 @@ export const ProjectCard: React.FC<TileProps & { height: number }> = ({ project,
 const ROW_THUMB = 60;
 const ROW_MAX_ASPECT = 16 / 9;
 
-/** A list row: the thumbnail keeps its shape between portrait-ish and 16:9 so titles line up. */
+/** A list row: the thumbnail keeps the video's own shape, right-aligned in a
+    column as wide as a 16:9 thumbnail, so titles line up and tall phone videos
+    show as they are. */
 export const ProjectRow: React.FC<TileProps> = ({ project, onOpen, onDelete }) => (
   <div
     role="button"
@@ -123,13 +127,15 @@ export const ProjectRow: React.FC<TileProps> = ({ project, onOpen, onDelete }) =
     aria-label={`Open ${project.name}`}
     title={project.name}
   >
-    <div style={{ width: ROW_THUMB * ROW_MAX_ASPECT, flexShrink: 0 }}>
-      <Thumb project={project} aspect={projectAspect(project, 0.75, ROW_MAX_ASPECT)} height={ROW_THUMB} />
+    <div style={{ width: ROW_THUMB * ROW_MAX_ASPECT, flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}>
+      <Thumb project={project} aspect={projectAspect(project, 0.3, ROW_MAX_ASPECT)} height={ROW_THUMB} />
     </div>
-    <div className="cdash-name" style={{ flex: 1 }}><span>{project.name}</span><NewBadge project={project} /></div>
-    <span className="cdash-meta cdash-wide" style={{ width: 150 }}>{subtitle(project)}</span>
-    <span className="cdash-meta cdash-wide" style={{ width: 56 }}>{formatDuration(project.durationSec) ?? ''}</span>
-    <span className="cdash-meta" style={{ width: 72 }}>{formatBytes(project.sizeBytes)}</span>
-    <DeleteButton project={project} onDelete={onDelete} />
+    <div data-flip={`cl:${project.id}`} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 16 }}>
+      <div className="cdash-name" style={{ flex: 1 }}><span>{project.name}</span><NewBadge project={project} /></div>
+      <span className="cdash-meta cdash-wide" style={{ width: 150 }}>{subtitle(project)}</span>
+      <span className="cdash-meta cdash-wide" style={{ width: 56 }}>{formatDuration(project.durationSec) ?? ''}</span>
+      <span className="cdash-meta" style={{ width: 72 }}>{formatBytes(project.sizeBytes)}</span>
+      <DeleteButton project={project} onDelete={onDelete} />
+    </div>
   </div>
 );

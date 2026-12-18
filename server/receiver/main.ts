@@ -2,8 +2,8 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import os from 'node:os';
-import { checkSignature, hmac, loadPairing } from './auth.js';
-import { complete, completeIfReady, InboxError, saveManifest, saveSegment, status } from './inbox.js';
+import { checkSignature, hmac, loadPairing, openSealed } from './auth.js';
+import { complete, completeIfReady, InboxError, MAX_SEGMENT, saveManifest, saveSegment, status } from './inbox.js';
 
 // CAST's phone receiver: a small always-on service, separate from the editor,
 // that accepts recordings from the paired iPhone over Wi-Fi and keeps them in
@@ -55,15 +55,22 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   const stored = async (name: string) => ({
     ok: true, stored: (await completeIfReady(id)).stored, proof: hmac(pairing.token, `ok\n${id}/${name}\n${signed.bodySha}`),
   });
+  // Uploads arrive encrypted with the pairing secret (see auth.ts): the signed
+  // checksum covers the encrypted body, and decrypting proves it came from the phone.
+  const opened = async (limit: number) => {
+    const sealed = await readBody(req, limit);
+    if (crypto.createHash('sha256').update(sealed).digest('hex') !== signed.bodySha)
+      throw new InboxError(400, 'Checksum mismatch');
+    const plain = openSealed(pairing.token, sealed);
+    if (!plain) throw new InboxError(400, 'Upload is not encrypted for this Mac');
+    return plain;
+  };
   if (method === 'PUT' && parts[3] === 'files' && parts[4] && parts.length === 5) {
-    await saveSegment(id, parts[4], signed.bodySha, req);
+    saveSegment(id, parts[4], await opened(MAX_SEGMENT + 28));
     return send(res, 200, await stored(parts[4]));
   }
   if (method === 'PUT' && parts[3] === 'manifest' && parts.length === 4) {
-    const body = await readBody(req, 1 << 20);
-    if (crypto.createHash('sha256').update(body).digest('hex') !== signed.bodySha)
-      return send(res, 400, { error: 'Manifest checksum mismatch' });
-    saveManifest(id, body);
+    saveManifest(id, await opened((1 << 20) + 28));
     return send(res, 200, await stored('manifest'));
   }
   if (method === 'POST' && parts[3] === 'complete' && parts.length === 4) return send(res, 200, await complete(id));

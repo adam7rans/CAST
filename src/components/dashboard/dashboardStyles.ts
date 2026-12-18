@@ -66,7 +66,8 @@ export const DASHBOARD_CSS = `
 .cdash-row .cdash-name { font-size: 12px; }
 .cdash-meta { flex-shrink: 0; font-size: 11px; color: #ffffff73; text-align: right; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.cdash-size { width: 110px; accent-color: var(--text); }
+.cdash-size { width: 110px; accent-color: var(--text); animation: cdash-fade .25s ease-out; }
+@keyframes cdash-fade { from { opacity: 0; } }
 @media (max-width: 860px) {
   .cdash-row .cdash-wide { display: none; }
   .cdash-scroll { padding: 16px; }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { C } from '../../lib/designTokens';
 import { listProjectSummaries, type ProjectSummaries, type ProjectSummary } from '../../lib/projectApi.dashboard';
 import type { DashboardControl } from '../app/useDashboard';
@@ -9,6 +9,7 @@ import { DASHBOARD_CSS } from './dashboardStyles';
 import { formatBytes } from './dashboardFormat';
 import { NewProjectControl } from './NewProjectControl';
 import { ProjectCard, ProjectRow } from './ProjectTile';
+import { useFlip } from './useFlip';
 
 type ViewMode = 'grid' | 'list';
 const VIEW_KEY = 'cast.dashboard.view';
@@ -32,6 +33,8 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
   const [loadError, setLoadError] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>(readView);
   const [cardHeight, setCardHeight] = useState(readSize);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const flip = useFlip(scrollRef);
   const [pendingDelete, setPendingDelete] = useState<ProjectSummary | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -66,12 +69,16 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  // Timings follow REEL: cards glide when resized, thumbnails travel between views.
   const chooseSize = (height: number) => {
+    flip(0.32);
     setCardHeight(height);
     try { localStorage.setItem(SIZE_KEY, String(height)); } catch {}
   };
 
   const chooseView = (mode: ViewMode) => {
+    if (mode === view) return;
+    flip(0.38);
     setView(mode);
     try { localStorage.setItem(VIEW_KEY, mode); } catch {}
   };
@@ -130,7 +137,7 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
         </button>}
       </header>
 
-      <div className="cdash-scroll">
+      <div className="cdash-scroll" ref={scrollRef}>
         {loadError && <div role="alert" style={{ color: C.red, fontSize: 13, marginBottom: 16 }}>{loadError}</div>}
         {!data && !loadError && <div style={{ color: C.faint, fontSize: 13 }}>Loading projects…</div>}
         {data && projects.length === 0 && (

@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// Hands every piece of a recording to iOS's background transfer service, which
+/// Encrypts every piece of a recording and hands it to iOS's background transfer service, which
 /// keeps sending after the app is closed and wakes the app when a piece lands.
 /// If the Mac is asleep or away, the piece is queued again for later, so a
 /// recording reaches the Mac without the app being opened. Force-quitting the
@@ -45,23 +45,38 @@ final class BackgroundUploads: NSObject, URLSessionDataDelegate {
     let pending = Set(await session.allTasks.compactMap { $0.state == .completed ? nil : $0.taskDescription })
     let id = manifest.id
     for segment in manifest.segments where !transfer.has(segment.file) && !pending.contains("\(id)/\(segment.file)") {
+      guard let plain = try? Data(contentsOf: folder.appendingPathComponent(segment.file)) else { continue }
       enqueue(key: "\(id)/\(segment.file)", path: "/v1/recordings/\(id)/files/\(segment.file)",
-              file: folder.appendingPathComponent(segment.file), sha: segment.sha256,
-              base: base, pairing: pairing, delay: delay)
+              plain: plain, folder: folder, base: base, pairing: pairing, delay: delay)
     }
     if finished, !transfer.has("manifest"), !pending.contains("\(id)/manifest") {
-      let snapshot = folder.appendingPathComponent("manifest-send.json")
-      guard (try? data.write(to: snapshot, options: .atomic)) != nil else { return }
-      enqueue(key: "\(id)/manifest", path: "/v1/recordings/\(id)/manifest", file: snapshot,
-              sha: SHA256.hash(data: data).hex, base: base, pairing: pairing, delay: delay)
+      enqueue(key: "\(id)/manifest", path: "/v1/recordings/\(id)/manifest",
+              plain: data, folder: folder, base: base, pairing: pairing, delay: delay)
     }
   }
 
-  private func enqueue(key: String, path: String, file: URL, sha: String, base: URL, pairing: Pairing, delay: TimeInterval) {
-    guard let url = URL(string: path, relativeTo: base) else { return }
+  /// Key for uploads: HKDF-SHA256 of the pairing secret, as the Mac derives it.
+  static func transferKey(_ pairing: Pairing) -> SymmetricKey {
+    HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: Data(pairing.token.utf8)),
+                           salt: Data("cast".utf8), info: Data("cast transfer v1".utf8), outputByteCount: 32)
+  }
+
+  /// Where an encrypted copy waits until iOS has sent it.
+  private static func outboxURL(_ folder: URL, _ name: String) -> URL {
+    folder.appendingPathComponent("outbox", isDirectory: true).appendingPathComponent(name + ".sealed")
+  }
+
+  /// Encrypts the piece (AES-GCM: nonce, ciphertext, tag), so only the paired
+  /// Mac can read it even if someone else on the network receives it.
+  private func enqueue(key: String, path: String, plain: Data, folder: URL, base: URL, pairing: Pairing, delay: TimeInterval) {
+    guard let url = URL(string: path, relativeTo: base),
+          let sealed = try? AES.GCM.seal(plain, using: Self.transferKey(pairing)).combined else { return }
+    let file = Self.outboxURL(folder, String(key[key.index(after: key.firstIndex(of: "/")!)...]))
+    try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    guard (try? sealed.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil else { return }
     var request = URLRequest(url: url)
     request.httpMethod = "PUT"
-    MacLink.sign(&request, path: path, bodySha: sha, pairing: pairing)
+    MacLink.sign(&request, path: path, bodySha: SHA256.hash(data: sealed).hex, pairing: pairing)
     let task = session.uploadTask(with: request, fromFile: file)
     task.taskDescription = key
     if delay > 0 { task.earliestBeginDate = Date().addingTimeInterval(delay) }
@@ -84,6 +99,7 @@ final class BackgroundUploads: NSObject, URLSessionDataDelegate {
     let sha = task.originalRequest?.value(forHTTPHeaderField: "x-cast-body") ?? ""
     if error == nil, code == 200, let pairing = Pairing.load(),
        json["proof"] as? String == MacLink.hmac("ok\n\(key)\n\(sha)", pairing: pairing) {
+      try? FileManager.default.removeItem(at: Self.outboxURL(folder, name))
       var transfer = Transfer.load(folder)
       transfer.mark(name)
       if json["stored"] as? Bool == true {

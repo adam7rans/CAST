@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { hmac, loadPairing, signingText } from '../server/receiver/auth.js';
+import { hmac, loadPairing, seal, signingText } from '../server/receiver/auth.js';
 
 const folder = process.argv[2];
 const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'));
@@ -17,12 +17,14 @@ const child = spawn('node_modules/.bin/tsx', ['server/receiver/main.ts'], {
   env: { ...process.env, CAST_RECEIVER_PORT: String(port), CAST_RECEIVER_NO_BONJOUR: '1' }, stdio: 'inherit' });
 await new Promise((r) => setTimeout(r, 2500));
 
-async function call(method: string, url: string, body?: Buffer, token = pairing.token) {
-  const time = String(Date.now());
+async function call(method: string, url: string, plain?: Buffer, token = pairing.token, ageMs = 0, encrypt = true) {
+  const time = String(Date.now() - ageMs);
+  // Uploads are encrypted with the pairing secret, as the phone does.
+  const body = plain && encrypt ? seal(pairing.token, plain) : plain;
   const bodySha = sha(body ?? Buffer.alloc(0));
   const res = await fetch(`http://127.0.0.1:${port}${url}`, { method, body,
     headers: { 'x-cast-time': time, 'x-cast-body': bodySha, 'x-cast-sig': hmac(token, signingText(method, url, time, bodySha)) } });
-  return { code: res.status, json: await res.json() };
+  return { code: res.status, json: await res.json(), bodySha };
 }
 const check = (ok: boolean, what: string) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) process.exitCode = 1; };
 try {
@@ -31,6 +33,8 @@ try {
   check(hello.json.proof === hmac(pairing.token, `hello\n${nonce}\n${hello.json.name}\n${hello.json.port}`),
     'receiver proves it holds the pairing secret, covering its name and port');
   check((await call('GET', '/v1/hello?nonce=' + nonce, undefined, 'wrong-secret-wrong-secret-wrong-secret-x')).code === 401, 'unsigned phone is refused');
+  const hour = 3600_000;
+  check((await call('GET', '/v1/hello?nonce=' + nonce, undefined, pairing.token, hour)).code === 401, 'an hour-old status request is refused');
   const id = manifest.id;
   const first = manifest.segments[1];
   const real = fs.readFileSync(path.join(folder, first.file));
@@ -39,6 +43,7 @@ try {
   const forged = await fetch(`http://127.0.0.1:${port}${url}`, { method: 'PUT', body: Buffer.from('tampered'),
     headers: { 'x-cast-time': time, 'x-cast-body': sha(real), 'x-cast-sig': hmac(pairing.token, signingText('PUT', url, time, sha(real))) } });
   check(forged.status === 400, 'segment altered in transit is refused');
+  check((await call('PUT', url, real, pairing.token, 0, false)).code === 400, 'an unencrypted upload is refused');
   check((await call('PUT', `/v1/recordings/${id}/files/..%2Fescape`, Buffer.from('x'))).code === 400, 'path escape refused');
   check((await call('POST', `/v1/recordings/${id}/complete`)).code === 409, 'complete refused before the manifest');
   // Manifest first, as a background upload may arrive in any order.
@@ -47,8 +52,9 @@ try {
   let last: any = null;
   for (const s of manifest.segments) {
     const body = fs.readFileSync(path.join(folder, s.file));
-    last = await call('PUT', `/v1/recordings/${id}/files/${s.file}`, body);
-    check(last.code === 200 && last.json.proof === hmac(pairing.token, `ok\n${id}/${s.file}\n${sha(body)}`), 'sent and confirmed ' + s.file);
+    // Signed two days ago, as iOS may hold a background upload while the Mac sleeps.
+    last = await call('PUT', `/v1/recordings/${id}/files/${s.file}`, body, pairing.token, 48 * hour);
+    check(last.code === 200 && last.json.proof === hmac(pairing.token, `ok\n${id}/${s.file}\n${last.bodySha}`), 'sent encrypted and confirmed ' + s.file);
   }
   check(last.json.stored === true, 'the last segment completes the recording by itself');
   const done = await call('POST', `/v1/recordings/${id}/complete`);
