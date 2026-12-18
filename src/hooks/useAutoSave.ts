@@ -138,8 +138,8 @@ function buildSavePayload(settings: AutoSaveSettings) {
  * Returns the live save status for the header indicator. Failures are
  * surfaced in that status instead of being silently swallowed.
  */
-export function useAutoSave(activeProjectId: string | null, ready: boolean, settings: AutoSaveSettings): SaveStatus {
-  const trail = useEditorialTrail(activeProjectId, ready);
+export function useAutoSave(activeProjectId: string | null, ready: boolean, settings: AutoSaveSettings, playing = false): SaveStatus {
+  const trail = useEditorialTrail(activeProjectId, ready, playing);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Keep a ref to the latest payload so the beforeunload handler can flush it.
   const pendingPayloadRef = useRef<{ projectId: string; payload: Record<string, any> } | null>(null);

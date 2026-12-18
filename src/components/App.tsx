@@ -259,7 +259,7 @@ export const App: React.FC = () => {
     showSilenceGaps, showFillerCuts, showManualCuts, showMouthCuts, mouthDetectClasses, fillerCategories, mainTab, bgSubTab, videoSubTab, audioSubTab, captionsSubTab, editorSubTab, editorMode, selectedFullSegmentId, fullChunkOverrides,
     muted, mediaVolume, outroVolume, currentPresetId, videoShaderSubTab, projectHasVideo: !!projects.find((p) => p.id === activeProjectId)?.hasVideo,
     projectHasAudio: !!projects.find((p) => p.id === activeProjectId)?.hasAudio, videoInfoLoaded: !!videoInfo, audioInfoLoaded: !!audioInfo,
-  });
+  }, playing);
 
   // Surface server-side guard interventions: an empty autosave tried to wipe
   // stored manual skips and was blocked — the user should know it happened.

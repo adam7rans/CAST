@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 // Keep meaningful transitions even when several actions share the 800 ms autosave.
 // Pointer movements during a single drag replace the pending frame.
 type Frame = { action: string; state: Record<string, unknown> };
-export function useEditorialTrail(project: string | null, ready: boolean) {
+export function useEditorialTrail(project: string | null, ready: boolean, playing = false) {
+  const isPlaying = useRef(playing);
+  isPlaying.current = playing;
   const pending = useRef<Frame[]>([]);
   const dragging = useRef(false);
   const replace = useRef(false);
@@ -11,8 +13,11 @@ export function useEditorialTrail(project: string | null, ready: boolean) {
   const previous = useRef('');
   const prepared = useRef<unknown>(undefined);
   // Hands-on time: gaps under 90 s between interactions in a visible window.
+  // Watching playback counts too: reviewing a cut is part of editing it.
   const active = useRef(0);
   const last = useRef(0);
+  const touchRef = useRef<() => void>(() => {});
+  useEffect(() => touchRef.current(), [playing]);
   useEffect(() => {
     active.current = last.current = 0;
     pending.current = [];
@@ -42,11 +47,14 @@ export function useEditorialTrail(project: string | null, ready: boolean) {
       last.current = now;
     };
     const hidden = () => document.visibilityState !== 'visible' && (last.current = 0);
+    touchRef.current = touch;
+    const watch = window.setInterval(() => isPlaying.current && touch(), 10_000);
     for (const type of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(type, touch, { capture: true, passive: true });
     document.addEventListener('visibilitychange', hidden);
     return () => {
       for (const type of ['pointerdown', 'keydown', 'wheel']) window.removeEventListener(type, touch, { capture: true });
       document.removeEventListener('visibilitychange', hidden);
+      window.clearInterval(watch);
       window.removeEventListener('pointerdown', start, true);
       window.removeEventListener('pointerup', stop);
       window.removeEventListener('pointercancel', stop);

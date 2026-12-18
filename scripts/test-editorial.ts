@@ -22,6 +22,8 @@ try {
   const project = { id, createdAt: date, updatedAt: date, name: 'Secret title' };
   fs.mkdirSync(projectDir(id));
   writeProject(id, project);
+  const words = [{ text: 'secret-word', start: 1500, end: 2000 }];
+  fs.writeFileSync(path.join(projectDir(id), 'caption.json'), JSON.stringify({ utterances: [{ words }] }));
   const clip = (startSecond: number) => [{ id: 'secret-clip', startSecond, endSecond: 30 }];
   const cut = { key: 'filler:secret', startMs: 1500, endMs: 2000, label: 'secret-phrase' };
   const initial = { customCuts: [cut], jumpCuts: {}, microTimelines: clip(2) };
@@ -30,6 +32,7 @@ try {
   seedHistory();
   ensureTasteFile();
   assert.equal(readEntries().length, 1);
+  assert.match(readEntries()[0].transcript ?? '', /^[0-9a-f]{16}$/, 'entries carry a transcript fingerprint');
   assert.equal(backupStatus().state, 'local only');
 
   const adjusted = { ...initial, jumpCuts: { overrides: { [cut.key]: { startMs: 1480, endMs: 1950 } } } };

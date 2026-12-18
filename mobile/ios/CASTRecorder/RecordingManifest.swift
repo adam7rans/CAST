@@ -98,7 +98,9 @@ struct RecordingManifest: Codable, Identifiable {
 }
 
 /// Recordings live in Documents/Recordings/<id>/, visible in Finder's iPhone
-/// Files tab and the Files app. The phone copy stays until the Mac confirms it.
+/// Files tab and the Files app. The phone copy stays until the Mac has
+/// confirmed every piece and kept it for `keepDays`, then only the video goes:
+/// the manifest and transfer record stay so the list still shows it.
 enum RecordingLibrary {
   static var root: URL {
     let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -112,6 +114,24 @@ enum RecordingLibrary {
   static func removeEmpty(except active: String?) {
     for item in all() where item.manifest.id != active && item.manifest.mediaSegmentCount == 0 {
       try? FileManager.default.removeItem(at: item.folder)
+    }
+  }
+
+  static let keepDays: Double = 3
+
+  /// Frees the video of recordings the Mac confirmed more than `keepDays` ago.
+  static func freeConfirmed(except active: String?, now: Date = Date()) {
+    for item in all() where item.manifest.id != active {
+      var transfer = Transfer.load(item.folder)
+      guard transfer.onMac, transfer.freed != true, let at = transfer.at,
+            now.timeIntervalSince(at) > keepDays * 86_400 else { continue }
+      let keep: Set<String> = ["manifest.json", "transfer.json"]
+      let files = (try? FileManager.default.contentsOfDirectory(at: item.folder, includingPropertiesForKeys: nil)) ?? []
+      for file in files where !keep.contains(file.lastPathComponent) {
+        try? FileManager.default.removeItem(at: file)
+      }
+      transfer.freed = true
+      transfer.save(item.folder)
     }
   }
 

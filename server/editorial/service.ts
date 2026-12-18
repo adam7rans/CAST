@@ -1,8 +1,8 @@
 import type { RequestHandler } from 'express';
-import { readProject, hasCaption } from '../helpers.js';
+import { readProject } from '../helpers.js';
 import { backupStatus, syncBackup } from './backup.js';
-import { readEntries, seedHistory } from './journal.js';
-import { ensureTasteFile, makePrompt } from './prompt.js';
+import { seedHistory } from './journal.js';
+import { ensureTasteFile } from './prompt.js';
 
 export function startEditorial() {
   try {
@@ -24,7 +24,7 @@ export const editorialTools: RequestHandler = (req, res) => {
     return;
   }
   try {
-    res.json({ backup: backupStatus(), prompt: hasCaption(id, p) ? makePrompt(id, readEntries()) : null });
+    res.json({ backup: backupStatus() });
   } catch {
     res.status(503).json({ error: 'Editorial history unavailable' });
   }

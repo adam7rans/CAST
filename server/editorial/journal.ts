@@ -3,6 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { digest, differences, exportOutcome, projectDecisions, recording, type Snapshot } from './decisions.js';
 import { APP_ROOT, PROJECTS_DIR, readProject, readSettings } from '../helpers.js';
+import { transcriptVersion } from './transcriptVersion.js';
 import type { Project } from '../types.js';
 
 export const root =
@@ -30,6 +31,8 @@ export type Entry = {
   render?: ReturnType<typeof exportOutcome>;
   /** Hands-on editing time since the previous recorded save, in ms. */
   activeMs?: number;
+  /** Fingerprint of the word timings these decisions were made against. */
+  transcript?: string;
 };
 
 export function readEntries(): Entry[] {
@@ -136,6 +139,7 @@ export function record(
   activeMs?: number,
 ) {
   const source = recording(p);
+  const transcript = transcriptVersion(p);
   append({
     schema: 1,
     id: digest([source, mode, tag]),
@@ -146,6 +150,7 @@ export function record(
     steps,
     render,
     ...(activeMs ? { activeMs } : {}),
+    ...(transcript ? { transcript } : {}),
   });
 }
 

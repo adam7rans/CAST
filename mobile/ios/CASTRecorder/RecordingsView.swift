@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Recordings on this phone, newest first, with the numbers the size test needs.
-/// Nothing is deleted here: the phone copy stays until the Mac confirms it.
+/// Nothing is deleted here by hand. The video leaves the phone by itself a few
+/// days after the Mac has confirmed every piece (RecordingLibrary.freeConfirmed).
 struct RecordingsView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var items = RecordingLibrary.all()
@@ -17,7 +18,7 @@ struct RecordingsView: View {
           row(item.manifest, folder: item.folder)
         }
         Section {
-          Text("Recordings go to CAST on your Mac by themselves over Wi-Fi. If the Mac is asleep or away, they wait here and go the next time this app is open near it.")
+          Text("Recordings go to CAST on your Mac by themselves over Wi-Fi, even with this app closed. If the Mac is asleep or away, they wait and go when it is back. Each one leaves this phone \(Int(RecordingLibrary.keepDays)) days after the Mac has it.")
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
@@ -41,7 +42,7 @@ struct RecordingsView: View {
         Spacer()
         if !m.complete { Text("Cut short").foregroundStyle(.orange).font(.caption) }
       }
-      Text(uploader.states[m.id] ?? (Transfer.load(folder).onMac ? "On your Mac" : "Not sent yet"))
+      Text(status(m, folder: folder))
         .font(.caption)
         .foregroundStyle(Transfer.load(folder).onMac ? .green : .secondary)
       Text("\(Format.duration(seconds)) · \(Format.megabytes(m.totalBytes)) · ≈ \(Format.megabytes(perHalfHour)) per 30 min")
@@ -54,6 +55,15 @@ struct RecordingsView: View {
       }
     }
     .padding(.vertical, 4)
+  }
+
+  private func status(_ m: RecordingManifest, folder: URL) -> String {
+    let transfer = Transfer.load(folder)
+    if transfer.freed == true { return "On your Mac · removed from this phone" }
+    if transfer.onMac {
+      return "On your Mac · leaves this phone after \(Int(RecordingLibrary.keepDays)) days"
+    }
+    return uploader.states[m.id] ?? "Not sent yet"
   }
 
   private func details(_ m: RecordingManifest) -> String {

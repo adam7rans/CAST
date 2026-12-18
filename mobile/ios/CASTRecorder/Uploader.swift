@@ -7,6 +7,8 @@ struct Transfer: Codable {
   var at: Date?
   /// Pieces the Mac has confirmed, by file name, plus "manifest".
   var sent: [String]?
+  /// The video was removed from the phone after the Mac had kept it a while.
+  var freed: Bool?
 
   func has(_ name: String) -> Bool { sent?.contains(name) ?? false }
   mutating func mark(_ name: String) { if !has(name) { sent = (sent ?? []) + [name] } }
@@ -22,7 +24,8 @@ struct Transfer: Codable {
 /// handed to iOS's background transfers as they are written, and the rest at
 /// Stop, so they keep going after the app closes and retry while the Mac is
 /// asleep. With the app open, this also finds the Mac on Wi-Fi, checks it is
-/// the paired one and asks what it already has. The phone copy is kept.
+/// the paired one and asks what it already has. The phone keeps its copy for
+/// a few days after the Mac confirms it, then frees the space.
 @MainActor
 final class Uploader: ObservableObject {
   static let shared = Uploader()
@@ -40,6 +43,7 @@ final class Uploader: ObservableObject {
 
   func start() {
     RecordingLibrary.removeEmpty(except: activeID)
+    RecordingLibrary.freeConfirmed(except: activeID)
     BackgroundUploads.shared.onChange = { id in Task { @MainActor in Uploader.shared.refresh(id) } }
     _ = BackgroundUploads.shared.session
     timer?.invalidate()
