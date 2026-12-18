@@ -123,7 +123,7 @@ enum RecordingLibrary {
   static func freeConfirmed(except active: String?, now: Date = Date()) {
     for item in all() where item.manifest.id != active {
       var transfer = Transfer.load(item.folder)
-      guard transfer.onMac, transfer.freed != true, let at = transfer.at,
+      guard transfer.onMac, transfer.verified == true, transfer.freed != true, let at = transfer.at,
             now.timeIntervalSince(at) > keepDays * 86_400 else { continue }
       let keep: Set<String> = ["manifest.json", "transfer.json"]
       let files = (try? FileManager.default.contentsOfDirectory(at: item.folder, includingPropertiesForKeys: nil)) ?? []

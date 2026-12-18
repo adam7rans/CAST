@@ -23,9 +23,10 @@ async function call(method: string, url: string, plain?: Buffer, token = pairing
   // Uploads are encrypted with the pairing secret, as the phone does.
   const body = plain && encrypt ? seal(pairing.token, plain) : plain;
   const bodySha = sha(body ?? Buffer.alloc(0));
+  const sig = hmac(token, signingText(method, url, time, bodySha));
   const res = await fetch(`http://127.0.0.1:${port}${url}`, { method, body,
-    headers: { 'x-cast-time': time, 'x-cast-body': bodySha, 'x-cast-sig': hmac(token, signingText(method, url, time, bodySha)) } });
-  return { code: res.status, json: await res.json(), bodySha };
+    headers: { 'x-cast-time': time, 'x-cast-body': bodySha, 'x-cast-sig': sig } });
+  return { code: res.status, json: await res.json(), bodySha, sig };
 }
 const check = (ok: boolean, what: string) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) process.exitCode = 1; };
 try {
@@ -55,13 +56,17 @@ try {
     const body = fs.readFileSync(path.join(folder, s.file));
     // Signed two days ago, as iOS may hold a background upload while the Mac sleeps.
     last = await call('PUT', `/v1/recordings/${id}/files/${s.file}`, body, pairing.token, 48 * hour);
-    check(last.code === 200 && last.json.proof === hmac(pairing.token, `ok\n${id}/${s.file}\n${last.bodySha}`), 'sent encrypted and confirmed ' + s.file);
+    check(last.code === 200 && last.json.proof === hmac(pairing.token, `ok\n${id}/${s.file}\n${last.bodySha}\n${last.json.stored ? 'stored' : 'partial'}`), 'sent encrypted and confirmed ' + s.file);
   }
   check(last.json.stored === true, 'the last segment completes the recording by itself');
   const done = await call('POST', `/v1/recordings/${id}/complete`);
   check(done.code === 200 && done.json.stored, 'recording verified and stored ' + JSON.stringify(done.json).slice(0, 80));
   const again = await call('GET', `/v1/recordings/${id}`);
   check(again.json.stored && !!again.json.project, 'the receiver made the CAST project itself and tidied the segments');
+  const proofFor = (sig: string) => hmac(pairing.token, `status\n${id}\nstored\n${sig}`);
+  check(again.json.proof === proofFor(again.sig), '"stored" is signed and bound to this request');
+  const later = await call('GET', `/v1/recordings/${id}`);
+  check(later.json.proof !== proofFor(again.sig) || later.sig === again.sig, 'an old "stored" answer cannot be replayed');
   const { scanPhoneInbox } = await import('../server/phoneImports.js');
   scanPhoneInbox();
   const after = await call('GET', `/v1/recordings/${id}`);

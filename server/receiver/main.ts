@@ -49,12 +49,21 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   }
   if (parts[0] !== 'v1' || parts[1] !== 'recordings' || !parts[2]) return send(res, 404, { error: 'Not found' });
   const id = parts[2];
-  if (method === 'GET' && parts.length === 3) return send(res, 200, status(id));
+  // The phone frees its copy once the Mac says it has the whole recording, so
+  // every answer that says so is signed: the status answer is bound to the
+  // phone's own fresh request signature, an upload's answer to its checksum.
+  const state = (stored: boolean) => (stored ? 'stored' : 'partial');
+  if (method === 'GET' && parts.length === 3) {
+    const now = status(id);
+    const sig = String(req.headers['x-cast-sig'] ?? '');
+    return send(res, 200, { ...now, proof: hmac(pairing.token, `status\n${id}\n${state(now.stored)}\n${sig}`) });
+  }
   // Each upload's answer proves the Mac stored it, and says when the whole
   // recording is complete, so the phone can finish without another request.
-  const stored = async (name: string) => ({
-    ok: true, stored: (await completeIfReady(id)).stored, proof: hmac(pairing.token, `ok\n${id}/${name}\n${signed.bodySha}`),
-  });
+  const stored = async (name: string) => {
+    const done = (await completeIfReady(id)).stored;
+    return { ok: true, stored: done, proof: hmac(pairing.token, `ok\n${id}/${name}\n${signed.bodySha}\n${state(done)}`) };
+  };
   // Uploads arrive encrypted with the pairing secret (see auth.ts): the signed
   // checksum covers the encrypted body, and decrypting proves it came from the phone.
   const opened = async (limit: number) => {

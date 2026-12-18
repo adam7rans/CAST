@@ -93,7 +93,17 @@ final class MacLink {
     let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     let code = (response as? HTTPURLResponse)?.statusCode ?? 0
     guard code == 200 else { throw MacLinkError.refused(code, json["error"] as? String ?? "") }
+    lastSignature = request.value(forHTTPHeaderField: "x-cast-sig") ?? ""
     return json
+  }
+
+  /// Signature of the last request, which the Mac's status answer is bound to.
+  private(set) var lastSignature = ""
+
+  /// Whether the Mac has the whole recording, believed only with a valid proof.
+  func storedProof(_ json: [String: Any], id: String) -> Bool {
+    guard json["stored"] as? Bool == true, !lastSignature.isEmpty else { return false }
+    return json["proof"] as? String == sign("status\n\(id)\nstored\n\(lastSignature)")
   }
 
   private func sign(_ text: String) -> String { Self.hmac(text, pairing: pairing) }

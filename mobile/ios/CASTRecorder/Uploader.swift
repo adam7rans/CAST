@@ -9,6 +9,8 @@ struct Transfer: Codable {
   var sent: [String]?
   /// The video was removed from the phone after the Mac had kept it a while.
   var freed: Bool?
+  /// The Mac's "stored" answer carried a valid proof; only then is the copy freed.
+  var verified: Bool?
 
   func has(_ name: String) -> Bool { sent?.contains(name) ?? false }
   mutating func mark(_ name: String) { if !has(name) { sent = (sent ?? []) + [name] } }
@@ -82,7 +84,11 @@ final class Uploader: ObservableObject {
 
   private func sync() async {
     let all = RecordingLibrary.all()
-    let pending = all.reversed().filter { !Transfer.load($0.folder).onMac }
+    // Also recheck recordings marked as on the Mac before answers were signed.
+    let pending = all.reversed().filter {
+      let t = Transfer.load($0.folder)
+      return !t.onMac || (t.verified != true && t.freed != true)
+    }
     for item in all { refresh(item.manifest.id) }
     guard !pending.isEmpty else { return }
     guard let pairing = Pairing.load() else {
@@ -107,10 +113,11 @@ final class Uploader: ObservableObject {
       do {
         let remote = try await link.request("GET", "/v1/recordings/\(id)")
         var transfer = Transfer.load(item.folder)
-        if remote["stored"] as? Bool == true {
+        if link.storedProof(remote, id: id) {
+          if transfer.verified != true { transfer.at = Date() }
           transfer.onMac = true
-          transfer.at = Date()
-        } else {
+          transfer.verified = true
+        } else if !transfer.onMac {
           let have = remote["files"] as? [String: String] ?? [:]
           for segment in item.manifest.segments where have[segment.file] == segment.sha256 { transfer.mark(segment.file) }
         }

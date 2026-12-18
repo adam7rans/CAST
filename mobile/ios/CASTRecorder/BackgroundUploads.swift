@@ -97,13 +97,15 @@ final class BackgroundUploads: NSObject, URLSessionDataDelegate {
     let code = (task.response as? HTTPURLResponse)?.statusCode ?? 0
     let json = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
     let sha = task.originalRequest?.value(forHTTPHeaderField: "x-cast-body") ?? ""
+    let whole = json["stored"] as? Bool == true
     if error == nil, code == 200, let pairing = Pairing.load(),
-       json["proof"] as? String == MacLink.hmac("ok\n\(key)\n\(sha)", pairing: pairing) {
+       json["proof"] as? String == MacLink.hmac("ok\n\(key)\n\(sha)\n\(whole ? "stored" : "partial")", pairing: pairing) {
       try? FileManager.default.removeItem(at: Self.outboxURL(folder, name))
       var transfer = Transfer.load(folder)
       transfer.mark(name)
-      if json["stored"] as? Bool == true {
+      if whole {
         transfer.onMac = true
+        transfer.verified = true
         transfer.at = Date()
       }
       transfer.save(folder)
