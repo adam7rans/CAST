@@ -38,6 +38,7 @@ clipDraftRoutes.post('/:id/clip-drafts/auto', handle((id) => {
 }));
 // Whether new recordings get clips found automatically.
 clipDraftRoutes.post('/:id/clip-drafts/auto-setting', handle((id, req) => {
-  setAutoEnabled(req.body?.enabled !== false);
+  if (typeof req.body?.enabled !== 'boolean') throw new DraftError(400, 'Say whether automatic clip finding is on.');
+  setAutoEnabled(req.body.enabled);
   return draftState(id);
 }));

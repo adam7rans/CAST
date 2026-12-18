@@ -19,10 +19,12 @@ const settingsFile = () => path.join(editorialDir, 'auto-clips.json');
 
 export function autoEnabled(): boolean {
   if (process.env.CAST_AUTO_CLIPS === 'off') return false; // tests and other tools
+  // On by default; a settings file that can't be read keeps it off.
+  if (!fs.existsSync(settingsFile())) return true;
   try {
-    return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')).enabled !== false;
+    return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')).enabled === true;
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -98,14 +100,19 @@ export async function findClipsAutomatically(id: string, force = false) {
     const reply = await ask(bin, fs.readFileSync(requestFile(id, request.id), 'utf8'));
     const at = new Date().toISOString();
     if (!reply.ok) {
+      // Only fixed messages are stored or shown; Claude Code's own output stays in the server log.
       const signedOut = /authenticat|log ?in|logged|oauth/i.test(reply.text);
-      return save(id, { importedAt, state: signedOut ? 'signed-out' : 'failed', at, message: reply.text.slice(0, 300) });
+      console.error('[clips] Claude Code did not answer:', reply.text.slice(0, 300));
+      return save(id, { importedAt, state: signedOut ? 'signed-out' : 'failed', at,
+        message: signedOut ? 'Claude Code is not signed in.' : 'Claude Code did not return an answer. Try again.' });
     }
     const result = importAnswer(id, jsonIn(reply.text));
     const found = readStore(id).drafts.filter((d) => d.request === request.id).length;
     save(id, { importedAt, state: 'done', at, message: found ? `Found ${found} clip${found === 1 ? '' : 's'}` : 'No strong clips in this recording', problems: 'problems' in result ? result.problems?.length ?? 0 : 0 });
   } catch (error) {
-    const message = error instanceof DraftError || error instanceof Error ? error.message : 'Could not find clips';
+    // CAST's own answer checks explain themselves; anything else is logged, not shown.
+    if (!(error instanceof DraftError)) console.error('[clips] automatic run failed:', error);
+    const message = error instanceof DraftError ? error.message : 'Could not find clips. Try again.';
     save(id, { importedAt, state: 'failed', at: new Date().toISOString(), message });
   }
 }

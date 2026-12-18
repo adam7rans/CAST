@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -75,6 +74,7 @@ try {
   fs.writeFileSync(path.join(tmp, 'signed-out'), '');
   await findClipsAutomatically('signed-out');
   check(draftState('signed-out').auto.last?.state === 'signed-out', 'a signed-out Claude Code is reported as such');
+  check(draftState('signed-out').auto.last?.message === 'Claude Code is not signed in.', 'only a fixed message is stored, not Claude Code output');
   check(draftState('signed-out').drafts.length === 0, 'no drafts appear without an answer');
   fs.rmSync(path.join(tmp, 'signed-out'));
 
@@ -85,7 +85,9 @@ try {
   await findClipsAutomatically('switched-off', true);
   check(readStore('switched-off').drafts.length === 1, 'pressing Find clips still works when switched off');
   setAutoEnabled(true);
-  assert.ok(true);
+  fs.writeFileSync(path.join(process.env.CAST_EDITORIAL_DIR!, 'auto-clips.json'), '{ not json');
+  check(draftState('good').auto.enabled === false, 'an unreadable setting keeps it off');
+  setAutoEnabled(true);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
