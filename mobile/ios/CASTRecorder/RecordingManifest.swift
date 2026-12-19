@@ -1,26 +1,38 @@
 import AVFoundation
 import Foundation
+import VideoToolbox
 
-/// Encoder settings for the first phone test: 720p black-and-white H.264 plus
-/// clear mono speech, about 110 MB per 30 minutes. See docs/personal-editor.md.
+/// Encoder settings: 720p black-and-white video plus clear mono speech.
+/// Video is HEVC sized by quality, so still talking-head shots stay small and
+/// movement gets the data it needs. Older choices remain as fallbacks for a
+/// phone whose encoder refuses them. Sound is left at its original quality.
 enum RecordingProfile {
+  static let quality = 0.5
+  static let fallbackHevcBitrate = 300_000
   static let videoBitrate = 450_000
   static let audioBitrate = 96_000
   static let sampleRate = 48_000
   static let frameRate = 30
   static let segmentSeconds: Int64 = 6
 
-  static func videoSettings(width: Int, height: Int) -> [String: Any] {
-    [
-      AVVideoCodecKey: AVVideoCodecType.h264,
-      AVVideoWidthKey: width,
-      AVVideoHeightKey: height,
-      AVVideoCompressionPropertiesKey: [
-        AVVideoAverageBitRateKey: videoBitrate,
+  /// Tried in order; the first the writer accepts is used.
+  static func videoChoices(width: Int, height: Int) -> [(name: String, settings: [String: Any])] {
+    let size: [String: Any] = [AVVideoWidthKey: width, AVVideoHeightKey: height]
+    func make(_ codec: AVVideoCodecType, _ props: [String: Any]) -> [String: Any] {
+      var common: [String: Any] = [
         AVVideoExpectedSourceFrameRateKey: frameRate,
         AVVideoMaxKeyFrameIntervalDurationKey: 2,
-        AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
-      ],
+      ]
+      common.merge(props) { _, new in new }
+      return size.merging([AVVideoCodecKey: codec, AVVideoCompressionPropertiesKey: common]) { _, new in new }
+    }
+    return [
+      ("hevc-quality", make(.hevc, [AVVideoQualityKey: quality,
+                                     AVVideoProfileLevelKey: kVTProfileLevel_HEVC_Main_AutoLevel as String])),
+      ("hevc-bitrate", make(.hevc, [AVVideoAverageBitRateKey: fallbackHevcBitrate,
+                                     AVVideoProfileLevelKey: kVTProfileLevel_HEVC_Main_AutoLevel as String])),
+      ("h264-bitrate", make(.h264, [AVVideoAverageBitRateKey: videoBitrate,
+                                     AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel])),
     ]
   }
 

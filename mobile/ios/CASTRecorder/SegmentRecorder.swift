@@ -15,6 +15,7 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
   private let audio = AVAssetWriterInput(mediaType: .audio, outputSettings: RecordingProfile.audioSettings)
   private var video: AVAssetWriterInput?
   private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
+  private(set) var encoderName = ""
   private var manifest: RecordingManifest
   /// Capture clock time of the first frame. Everything written is shifted so the
   /// recording starts at zero instead of at the phone's uptime.
@@ -87,8 +88,13 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
   // MARK: - Writer
 
   private func begin(width: Int, height: Int, at time: CMTime) {
-    let input = AVAssetWriterInput(
-      mediaType: .video, outputSettings: RecordingProfile.videoSettings(width: width, height: height))
+    let choices = RecordingProfile.videoChoices(width: width, height: height)
+    guard let choice = choices.first(where: { writer.canApply(outputSettings: $0.settings, forMediaType: .video) }) else {
+      return fail("Couldn't set up the encoder")
+    }
+    print("CAST encoder:", choice.name)
+    encoderName = choice.name
+    let input = AVAssetWriterInput(mediaType: .video, outputSettings: choice.settings)
     input.expectsMediaDataInRealTime = true
     guard writer.canAdd(input), writer.canAdd(audio) else { return fail("Couldn't set up the encoder") }
     writer.add(input)
