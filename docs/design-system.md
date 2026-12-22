@@ -138,8 +138,9 @@ A toggle chip is `action quiet` with `aria-pressed`. When pressed, it fills with
 | Field row | `label.field`: label left, control right. |
 | Section | `Section` from `Controls.tsx`: title, optional switch, ⓘ help, reset. |
 | Slider row | `Slider` from `Controls.tsx`: label, track, number box. |
-| Help | A small ⓘ `Popover`. Never hide a consequence inside help. |
-| Dialog | `confirmDialog`, `promptDialog`, `alertDialog` from `ui/Dialog.tsx`. Never the browser's `confirm` / `prompt` / `alert`. Pass `danger` for destructive actions: red button, Cancel focused first. |
+| Help | A small ⓘ `Popover`. Never hide a consequence inside help. For a one-line hint in a crowded bar, use `InfoTip` from `ui/InfoTip.tsx`: it opens on hover or focus. |
+| Text field | `.text-field` for a text box or read-only value beside an action button, as in Presets. |
+| Dialog | `confirmDialog`, `promptDialog`, `alertDialog` from `ui/Dialog.tsx`. A dialog that must show progress in place (Delete project) uses the same `dialog-scrim`, `dialog` and `dialog-actions` classes. Never the browser's `confirm` / `prompt` / `alert`. Pass `danger` for destructive actions: red button, Cancel focused first. |
 | Toasts | Routine success stays quiet. Errors use the danger tokens and stay until closed. |
 
 ## States
@@ -208,16 +209,12 @@ Static shader illustrations and subtle translucent highlights live alongside the
 
 ## Not on the system yet
 
-A full sweep of the app (also shown at the bottom of the live page):
+A full sweep of the app (also shown at the bottom of the live page). Fixed on Dec 22: the two label styles now match, and the crash screen, Music, Presets and Export tests buttons and the Delete project dialog use the shared classes.
 
 | What | Where | Problem |
 | --- | --- | --- |
-| Two label styles | Inspector fields vs. slider and color rows | Field labels are white 13px; slider and color labels are grey 12px. |
-| Crash screen buttons | `ErrorBoundary` | Plain browser buttons. |
-| Hand-built buttons | Music, Import presets, Export tests | Inline styles that only roughly match `action`. |
-| Delete-project dialog | Project library | Built before the shared dialog; should move onto it. |
+| Hand-set layout | About 390 inline `style={{…}}` blocks | They use tokens but repeat spacing and layout by hand. |
 
 ## What's next
 
 - There are still about 390 inline `style={{…}}` blocks. They use tokens now but repeat layout by hand. Move repeated patterns into classes as each panel is next touched.
-- Some older panels (Music, Finalize) still have hand-built buttons. Switch them to the `action` classes.

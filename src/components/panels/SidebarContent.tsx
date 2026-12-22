@@ -175,6 +175,8 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
         cutsEnabled={p.jumpCutsEnabled}
         selectedKey={p.selectedCutKey}
         onSelect={p.onSelectCut}
+        editorPlaying={p.playing}
+        onPauseEditor={p.togglePlay}
         onSeekMs={(ms) => p.onSearchMatchNavigate(ms, ms)}
         onRemove={p.onRemoveSelectedCustomCut}
         onToggleDisabled={p.onToggleSelectedGapDisabled}

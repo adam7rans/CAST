@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { C } from '../../lib/designTokens';
 import { deleteProject, type ProjectSummary } from '../../lib/projectApi.dashboard';
 import { formatBytes } from './dashboardFormat';
 
@@ -46,42 +45,28 @@ export const DeleteProjectDialog: React.FC<Props> = ({ project, onCancel, onDele
     }
   };
 
+  // Same window, scrim and buttons as ui/Dialog.tsx's confirmDialog. It stays
+  // its own component so it can show "Deleting…" and a failure in place.
   return (
-    <div
-      role="presentation"
-      onClick={() => !busy && onCancel()}
-      style={{ position: 'fixed', inset: 0, zIndex: 950, background: 'var(--scrim)', display: 'grid', placeItems: 'center', padding: 16 }}
-    >
+    <div className="dialog-scrim" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onCancel(); }}>
       <div
+        className="dialog"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="cdash-del-title"
         aria-describedby="cdash-del-body"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: 'min(440px, 100%)', background: 'var(--panel)', border: `1px solid ${C.line3}`, borderRadius: 12,
-          padding: 22, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--shadow)',
-        }}
       >
-        <h2 id="cdash-del-title" style={{ margin: 0, fontSize: 16, fontWeight: 600, color: C.text }}>
-          Delete “{project.name}”?
-        </h2>
-        <div id="cdash-del-body" style={{ fontSize: 12, lineHeight: 1.6, color: C.dim, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span>This permanently removes the project folder from disk: {contents(project)}.</span>
-          <span style={{ color: C.text }}>
-            Frees {formatBytes(project.sizeBytes)}. This can’t be undone.
-          </span>
-          {project.linkedFrom && (
-            <span>The original video in {project.linkedFrom} is not touched.</span>
-          )}
-          {project.processing && (
-            <span style={{ color: C.red }}>Background processing for this project will be stopped.</span>
-          )}
+        <h2 id="cdash-del-title">Delete “{project.name}”?</h2>
+        <div id="cdash-del-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
+          <p>This permanently removes the project folder from disk: {contents(project)}.</p>
+          <p style={{ color: 'var(--text)' }}>Frees {formatBytes(project.sizeBytes)}. This can’t be undone.</p>
+          {project.linkedFrom && <p>The original video in {project.linkedFrom} is not touched.</p>}
+          {project.processing && <p style={{ color: 'var(--danger)' }}>Background processing for this project will be stopped.</p>}
         </div>
-        {error && <div role="alert" style={{ fontSize: 12, color: C.red }}>{error}</div>}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-          <button ref={cancelRef} type="button" className="cdash-btn" onClick={onCancel} disabled={busy}>Cancel</button>
-          <button type="button" className="cdash-btn danger" onClick={confirm} disabled={busy}>
+        {error && <p role="alert" style={{ color: 'var(--danger)' }}>{error}</p>}
+        <div className="dialog-actions">
+          <button ref={cancelRef} type="button" className="action quiet" onClick={onCancel} disabled={busy}>Cancel</button>
+          <button type="button" className="action danger-solid" onClick={confirm} disabled={busy}>
             {busy ? 'Deleting…' : 'Delete project'}
           </button>
         </div>

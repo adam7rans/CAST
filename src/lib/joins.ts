@@ -12,7 +12,16 @@ export interface Join {
   after: [number, number];
 }
 
-const SLIVER_SEC = 0.05; // same as export: a sliver this short between cuts is dropped
+const SLIVER_SEC = 0.05;
+/** Seconds of kept audio played on each side of a join (server/routes/joinAudio.ts). */
+export const JOIN_CONTEXT_SEC = 1.2;
+
+/** Where in the source a moment of the join audio comes from, to move the playhead with it. */
+export function joinSourceTime(join: Join, t: number): number {
+  const beforeStart = Math.max(join.before[0], join.before[1] - JOIN_CONTEXT_SEC);
+  const beforeLen = join.before[1] - beforeStart;
+  return t < beforeLen ? beforeStart + t : Math.min(join.after[1], join.after[0] + (t - beforeLen));
+} // same as export: a sliver this short between cuts is dropped
 
 /** The joins the export will make for the active (not turned off) cuts in a range. */
 export function buildJoins(rows: CutRow[], range: { start: number; end: number }): Join[] {

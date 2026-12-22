@@ -131,25 +131,16 @@ export const MusicControls: React.FC<{
               ♪ {musicName ?? 'music'}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                style={{ flex: 1, background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
-              >
+              <button type="button" className="action" style={{ flex: 1 }} onClick={() => fileInputRef.current?.click()}>
                 Replace music…
               </button>
-              <button
-                onClick={onClear}
-                style={{ background: 'var(--panel)', color: 'var(--muted)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
-              >
+              <button type="button" className="action quiet danger" onClick={onClear}>
                 Remove
               </button>
             </div>
           </>
         ) : (
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            style={{ width: '100%', background: 'var(--selected)', color: 'var(--text)', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
+          <button type="button" className="action" style={{ width: '100%' }} onClick={() => fileInputRef.current?.click()}>
             Upload music…
           </button>
         )}

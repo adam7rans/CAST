@@ -131,36 +131,17 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
         <div>
           <div style={{ color: 'var(--muted)', fontSize: 11, marginBottom: 4 }}>Current preset</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <div
-              style={{
-                flex: 1,
-                background: 'var(--base)',
-                color: currentPresetMeta ? 'var(--text)' : 'var(--faint)',
-                border: '1px solid var(--edge)',
-                padding: '4px 6px',
-                borderRadius: 3,
-                fontFamily: 'inherit',
-                fontSize: 12,
-              }}
-            >
+            <div className="text-field truncate" style={{ flex: 1, color: currentPresetMeta ? 'var(--text)' : 'var(--faint)' }}>
               {currentPresetMeta?.name ?? currentPresetId ?? 'No preset linked'}
             </div>
             <button
               onClick={handleUpdatePreset}
               disabled={!currentPresetId || updatingPreset}
-              style={{
-                padding: '4px 12px',
-                background: currentPresetId && !updatingPreset ? 'var(--selected)' : 'var(--surface)',
-                color: currentPresetId && !updatingPreset ? 'var(--text)' : 'var(--faint)',
-                border: 'none',
-                borderRadius: 3,
-                cursor: currentPresetId && !updatingPreset ? 'pointer' : 'not-allowed',
-                fontFamily: 'inherit',
-                fontSize: 12,
-                flexShrink: 0,
-              }}
+              type="button"
+              className="action"
+              style={{ flexShrink: 0 }}
             >
-              {updatingPreset ? 'Updating...' : 'Update Preset'}
+              {updatingPreset ? 'Updating…' : 'Update preset'}
             </button>
           </div>
         </div>
@@ -172,34 +153,18 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               type="text"
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}
-              placeholder="Preset name..."
-              style={{
-                flex: 1,
-                background: 'var(--base)',
-                color: 'var(--text)',
-                border: '1px solid var(--edge)',
-                padding: '4px 6px',
-                borderRadius: 3,
-                fontFamily: 'inherit',
-                fontSize: 12,
-              }}
+              placeholder="Preset name…"
+              className="text-field"
+              style={{ flex: 1 }}
             />
             <button
               onClick={handleSavePreset}
               disabled={!presetName.trim() || savingPreset}
-              style={{
-                padding: '4px 12px',
-                background: presetName.trim() && !savingPreset ? 'var(--selected)' : 'var(--surface)',
-                color: presetName.trim() && !savingPreset ? 'var(--text)' : 'var(--faint)',
-                border: 'none',
-                borderRadius: 3,
-                cursor: presetName.trim() && !savingPreset ? 'pointer' : 'not-allowed',
-                fontFamily: 'inherit',
-                fontSize: 12,
-                flexShrink: 0,
-              }}
+              type="button"
+              className="action"
+              style={{ flexShrink: 0 }}
             >
-              {savingPreset ? 'Saving...' : 'Save As Preset'}
+              {savingPreset ? 'Saving…' : 'Save as preset'}
             </button>
           </div>
         </div>
@@ -218,19 +183,11 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
             <button
               onClick={handleImportPreset}
               disabled={!presetId || importingPreset}
-              style={{
-                padding: '4px 12px',
-                background: presetId && !importingPreset ? 'var(--selected)' : 'var(--surface)',
-                color: presetId && !importingPreset ? 'var(--text)' : 'var(--faint)',
-                border: 'none',
-                borderRadius: 3,
-                cursor: presetId && !importingPreset ? 'pointer' : 'not-allowed',
-                fontFamily: 'inherit',
-                fontSize: 12,
-                flexShrink: 0,
-              }}
+              type="button"
+              className="action"
+              style={{ flexShrink: 0 }}
             >
-              {importingPreset ? 'Applying...' : 'Apply'}
+              {importingPreset ? 'Applying…' : 'Apply'}
             </button>
           </div>
         </div>
@@ -250,19 +207,11 @@ export const ImportPresetPanel: React.FC<ImportPresetProps> = ({
               <button
                 onClick={handleImportProject}
                 disabled={!sourceProjectId || importingProject}
-                style={{
-                  padding: '4px 12px',
-                  background: sourceProjectId && !importingProject ? 'var(--selected)' : 'var(--surface)',
-                  color: sourceProjectId && !importingProject ? 'var(--text)' : 'var(--faint)',
-                  border: 'none',
-                  borderRadius: 3,
-                  cursor: sourceProjectId && !importingProject ? 'pointer' : 'not-allowed',
-                  fontFamily: 'inherit',
-                  fontSize: 12,
-                  flexShrink: 0,
-                }}
+                type="button"
+                className="action"
+                style={{ flexShrink: 0 }}
               >
-                {importingProject ? 'Importing...' : 'Import'}
+                {importingProject ? 'Importing…' : 'Import'}
               </button>
             </div>
           </div>

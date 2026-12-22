@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { projectDir, readProject } from '../helpers.js';
 import { XF_RATE, crossfadeFilter } from './exportRoutes.crossfade.js';
+import { JOIN_CONTEXT_SEC } from '../../src/lib/joins.js';
 
 // "Listen to joins": renders about two seconds around one join exactly as the
 // export will (same crossfade), so you hear the real result, not the preview.
 export const joinAudioRoutes = Router();
 
-const CONTEXT_SEC = 1.2;
+const CONTEXT_SEC = JOIN_CONTEXT_SEC;
 
 function pair(v: unknown): [number, number] | null {
   if (typeof v !== 'string') return null;

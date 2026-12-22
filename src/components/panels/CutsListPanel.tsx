@@ -21,6 +21,9 @@ interface Props {
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
   onSeekMs: (ms: number) => void;
+  /** The editor is playing; hearing a cut pauses it first. */
+  editorPlaying: boolean;
+  onPauseEditor: () => void;
   onRemove: (key: string) => void;
   onToggleDisabled: (key: string) => void;
 }
@@ -50,18 +53,26 @@ export const CutsListPanel: React.FC<Props> = (p) => {
   const selectedRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => { selectedRef.current?.scrollIntoView({ block: 'nearest' }); }, [p.selectedKey]);
 
-  // Each active cut plays the join it makes (back-to-back cuts share one).
-  const joins = useMemo(() => (p.cutsEnabled ? buildJoins(rows, { start, end }) : []), [rows, start, end, p.cutsEnabled]);
-  const joinOf = useMemo(() => new Map(joins.flatMap((j, i) => j.keys.map((k) => [k, i] as const))), [joins]);
-  const player = useCutPlayer(p.projectId, joins, joinOf);
-  const playingKey = player.current;
-  const playingRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { playingRef.current?.scrollIntoView({ block: 'nearest' }); }, [playingKey]);
-
   // The sidebar re-renders on every playhead tick (~60×/s while playing); keep
   // the row list identical between ticks so hundreds of silence cuts cost nothing.
   const actions = useRef(p);
   actions.current = p;
+
+  // Each active cut plays the join it makes (back-to-back cuts share one).
+  const joins = useMemo(() => (p.cutsEnabled ? buildJoins(rows, { start, end }) : []), [rows, start, end, p.cutsEnabled]);
+  const joinOf = useMemo(() => new Map(joins.flatMap((j, i) => j.keys.map((k) => [k, i] as const))), [joins]);
+  const player = useCutPlayer(p.projectId, joins, joinOf, {
+    // Show where the cut is: select it on the timeline and move the playhead with the sound.
+    onStart: (key) => {
+      if (actions.current.editorPlaying) actions.current.onPauseEditor();
+      actions.current.onSelect(key);
+    },
+    onSourceTime: (sec) => actions.current.onSeekMs(sec * 1000),
+  });
+  const playingKey = player.current;
+  const playingRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { playingRef.current?.scrollIntoView({ block: 'nearest' }); }, [playingKey]);
+
   const playerRef = useRef(player);
   playerRef.current = player;
   const rowElements = useMemo(() => shown.map((row) => {

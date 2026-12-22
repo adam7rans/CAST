@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { joinAudioUrl, type Join } from '../../lib/joins';
-import { Icon } from '../ui/Icon';
+import { joinAudioUrl, joinSourceTime, type Join } from '../../lib/joins';
+import { InfoTip } from '../ui/InfoTip';
 
 export type JoinStatus = 'loading' | 'playing' | 'error';
 export interface CutPlayer {
@@ -18,14 +18,26 @@ export interface CutPlayer {
  * the export will sound (not the editor's playback). Cuts that touch are one
  * join in the export, so they sound the same; "Play all" plays that sound once.
  */
-export function useCutPlayer(projectId: string | null, joins: Join[], joinOf: Map<string, number>): CutPlayer {
+export function useCutPlayer(
+  projectId: string | null,
+  joins: Join[],
+  joinOf: Map<string, number>,
+  timeline: {
+    /** A cut starts playing: show it (select it, pause the editor). */
+    onStart: (key: string) => void;
+    /** Where in the source the sound is now, to move the playhead with it. */
+    onSourceTime: (sec: number) => void;
+  },
+): CutPlayer {
   const [current, setCurrent] = useState<string | null>(null);
   const [status, setStatus] = useState<JoinStatus | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
-  const live = useRef({ joins, joinOf });
-  live.current = { joins, joinOf };
+  const live = useRef({ joins, joinOf, timeline });
+  live.current = { joins, joinOf, timeline };
+  const frame = useRef(0);
 
   const stop = useCallback(() => {
+    cancelAnimationFrame(frame.current);
     audio.current?.pause();
     audio.current = null;
     setCurrent(null);
@@ -42,6 +54,17 @@ export function useCutPlayer(projectId: string | null, joins: Join[], joinOf: Ma
     audio.current = a;
     setCurrent(key);
     setStatus('loading');
+    live.current.timeline.onStart(key);
+    live.current.timeline.onSourceTime(joinSourceTime(join, 0));
+    // Move the playhead with the sound, about 15 times a second.
+    cancelAnimationFrame(frame.current);
+    let last = 0;
+    const follow = (now: number) => {
+      if (audio.current !== a) return;
+      if (!a.paused && now - last > 66) { last = now; live.current.timeline.onSourceTime(joinSourceTime(join, a.currentTime)); }
+      frame.current = requestAnimationFrame(follow);
+    };
+    frame.current = requestAnimationFrame(follow);
     a.onplaying = () => { if (audio.current === a) setStatus('playing'); };
     a.onerror = () => { if (audio.current === a) setStatus('error'); };
     a.onended = () => {
@@ -91,9 +114,7 @@ export const CutPlayerBar: React.FC<{
       <span className={busy ? undefined : 'muted'} style={{ flex: 1, minWidth: 0, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {text}
       </span>
-      <span title={HELP} aria-label={HELP} role="img" style={{ display: 'grid', placeItems: 'center', cursor: 'help', color: 'var(--faint, #888)' }}>
-        <Icon name="info" size={14} />
-      </span>
+      <InfoTip text={HELP} />
     </div>
   );
 };

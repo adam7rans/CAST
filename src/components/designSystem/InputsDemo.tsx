@@ -54,10 +54,7 @@ export function InputsSection() {
 }
 
 const GAPS: [string, string, string][] = [
-  ['Two label styles', 'Inspector fields vs. slider and color rows', 'Field labels are white 13px; slider and color labels are grey 12px. Pick one.'],
-  ['Crash screen buttons', 'ErrorBoundary', 'Plain browser buttons, not the shared action buttons.'],
-  ['Hand-built buttons', 'Music, Import presets, Export tests', 'Inline styles that only roughly match the action buttons.'],
-  ['Delete-project dialog', 'Project library', 'Built before the shared dialog; should move onto it.'],
+  ['Hand-set layout', 'About 390 inline style blocks across the panels', 'They use tokens but repeat spacing and layout by hand. Move repeated patterns into classes as each panel is next touched.'],
 ];
 
 export function GapsSection() {

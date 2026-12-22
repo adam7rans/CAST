@@ -66,10 +66,7 @@ export const MusicLibraryControls: React.FC<{
             if (fileInputRef.current) fileInputRef.current.value = '';
           }}
         />
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          style={{ width: '100%', background: 'var(--selected)', color: 'var(--text)', border: 'none', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
-        >
+        <button type="button" className="action" style={{ width: '100%' }} onClick={() => fileInputRef.current?.click()}>
           Upload music files…
         </button>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', color: 'var(--muted)', fontSize: 12 }}>
@@ -79,17 +76,10 @@ export const MusicLibraryControls: React.FC<{
         </div>
         {assets.length > 0 && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button
-              onClick={() => onSelectedAssetIdsChange(allSelected ? [] : assets.map((asset) => asset.id))}
-              style={{ background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
-            >
+            <button type="button" className="action quiet" onClick={() => onSelectedAssetIdsChange(allSelected ? [] : assets.map((asset) => asset.id))}>
               {allSelected ? 'Clear selection' : 'Select all'}
             </button>
-            <button
-              onClick={onAutoArrangeSelected}
-              disabled={selectedCount === 0}
-              style={{ background: selectedCount === 0 ? 'var(--panel)' : 'var(--raised)', color: selectedCount === 0 ? 'var(--faint)' : 'var(--text)', border: `1px solid ${selectedCount === 0 ? 'var(--edge)' : 'var(--line-strong)'}`, padding: '6px 10px', borderRadius: 3, cursor: selectedCount === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
-            >
+            <button type="button" className="action" onClick={onAutoArrangeSelected} disabled={selectedCount === 0}>
               Auto arrange selected
             </button>
           </div>
@@ -127,15 +117,14 @@ export const MusicLibraryControls: React.FC<{
                     <div style={{ color: 'var(--muted)', fontSize: 11 }}>{fmt(durations[asset.id])}</div>
                   </div>
                   <button
+                    type="button"
+                    className="action quiet"
+                    aria-pressed={selected}
                     onClick={() => onSelectedAssetIdsChange(selected ? selectedAssetIds.filter((id) => id !== asset.id) : [...selectedAssetIds, asset.id])}
-                    style={{ background: 'var(--panel)', color: 'var(--muted)', border: '1px solid var(--edge)', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11 }}
                   >
                     {selected ? 'Deselect' : 'Select'}
                   </button>
-                  <button
-                    onClick={() => onDeleteAsset(asset.id)}
-                    style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid var(--danger-line)', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11 }}
-                  >
+                  <button type="button" className="action quiet danger" onClick={() => onDeleteAsset(asset.id)}>
                     Delete
                   </button>
                 </div>
@@ -151,10 +140,7 @@ export const MusicLibraryControls: React.FC<{
           {arrangedClipCount} arranged clip{arrangedClipCount === 1 ? '' : 's'}
         </div>
         {arrangedClipCount > 0 && (
-          <button
-            onClick={onClearTimeline}
-            style={{ alignSelf: 'flex-start', background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--edge)', padding: '6px 10px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
+          <button type="button" className="action quiet danger" style={{ alignSelf: 'flex-start' }} onClick={onClearTimeline}>
             Clear arranged clips
           </button>
         )}
@@ -167,10 +153,7 @@ export const MusicLibraryControls: React.FC<{
               <div style={{ color: 'var(--muted)', fontSize: 12, minWidth: 0 }}>
                 {selectedMusicClipName ?? 'clip'} · track {selectedMusicClip.trackIndex + 1}
               </div>
-              <button
-                onClick={onDeleteSelectedClip}
-                style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid var(--danger-line)', padding: '4px 8px', borderRadius: 3, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, flexShrink: 0 }}
-              >
+              <button type="button" className="action quiet danger" style={{ flexShrink: 0 }} onClick={onDeleteSelectedClip}>
                 Delete clip
               </button>
             </div>

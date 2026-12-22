@@ -12,11 +12,14 @@ button:enabled:hover { filter:brightness(1.17) }
 .muted { color:var(--muted); font-size:var(--fs-sm) }
 p { max-width:var(--measure) }
 .title { font-size:var(--fs-lg); font-weight:600; letter-spacing:-.25px; margin:0 }
-.action,.tabs button,.field select,.field input:not([type=checkbox]) {
+.action,.tabs button,.field select,.field input:not([type=checkbox]),.text-field {
   padding:5px 10px; min-height:var(--control-h); border:0; border-radius:var(--radius); background:var(--raised);
   color:var(--text); justify-content:center; font-size:var(--fs-md); max-width:100%;
 }
 button.action { gap:6px; white-space:nowrap; display:inline-flex }
+/* A text box or read-only value that sits beside an action button. */
+.text-field { display:flex; align-items:center; justify-content:flex-start; min-width:0; font-family:inherit }
+.text-field::placeholder { color:var(--faint) }
 .action.quiet,.tabs button { background:transparent; color:var(--muted) }
 .action.quiet:hover,.tabs button:enabled:hover { background:var(--hover); color:var(--text) }
 .action.primary { background:var(--text); color:var(--on-text); font-weight:600; min-height:var(--control-h-lg) }

@@ -40,11 +40,10 @@ export class ErrorBoundary extends React.Component<Props, State> {
             padding: 24,
             background: 'var(--base)',
             color: 'var(--text)',
-            fontFamily: 'system-ui, sans-serif',
             textAlign: 'center',
           }}
         >
-          <h2 style={{ margin: 0 }}>Something went wrong</h2>
+          <h2 className="title">Something went wrong</h2>
           <pre
             style={{
               maxWidth: 'var(--measure)',
@@ -57,17 +56,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
           >
             {this.state.error.message}
           </pre>
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button
-              onClick={() => this.setState({ error: null })}
-              style={{ padding: '8px 16px', cursor: 'pointer' }}
-            >
+          <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
+            <button type="button" className="action" onClick={() => this.setState({ error: null })}>
               Try again
             </button>
-            <button
-              onClick={() => window.location.reload()}
-              style={{ padding: '8px 16px', cursor: 'pointer' }}
-            >
+            <button type="button" className="action primary" onClick={() => window.location.reload()}>
               Reload
             </button>
           </div>

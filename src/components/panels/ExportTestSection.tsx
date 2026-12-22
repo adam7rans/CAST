@@ -102,16 +102,7 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
               options={[{ value: 5, label: '5s' }, { value: 10, label: '10s' }]}
               onChange={setLengthSec}
             />
-            <button
-              onClick={run}
-              disabled={running || !sourceName}
-              style={{
-                background: 'var(--raised)', border: '1px solid var(--line-strong)', color: 'var(--text)',
-                borderRadius: 4, padding: '4px 12px', fontSize: 12, fontFamily: 'inherit',
-                cursor: running || !sourceName ? 'default' : 'pointer',
-                opacity: running || !sourceName ? 0.5 : 1,
-              }}
-            >
+            <button type="button" className="action" onClick={run} disabled={running || !sourceName}>
               {running ? '◌ Testing…' : '▶ Test quality'}
             </button>
           </div>
@@ -162,8 +153,10 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
               </table>
               {folder && exportId && projectId && (
                 <button
+                  type="button"
+                  className="action quiet"
+                  style={{ alignSelf: 'flex-start' }}
                   onClick={() => openExportFolder(projectId, exportId).catch(() => addToast('Could not open folder', 'error'))}
-                  style={{ background: 'var(--panel)', border: '1px solid var(--edge)', color: 'var(--text)', borderRadius: 4, padding: '4px 12px', fontSize: 12, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' }}
                 >
                   Open test files
                 </button>
