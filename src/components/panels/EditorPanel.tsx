@@ -1,5 +1,7 @@
 import React from 'react';
 import { formatGapKind, isMouthCutKey } from '../../lib/skipTypes';
+import { SkipReasonRow } from './SkipReasonRow';
+import { useReasonLabels } from '../../lib/skipReasonLabel';
 import { TabBar } from '../Tabs';
 import { Section, Slider } from '../Controls';
 import { MouthSoundsSection } from './MouthSoundsSection';
@@ -38,6 +40,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
   selectedGap, selectedGapDisabled, selectedGapHasOverride,
   onAdjustSelectedGap, onToggleSelectedGapDisabled, onResetSelectedGap, onRemoveSelectedCustomCut,
 }) => {
+  const reasonLabel = useReasonLabels();
   const selectedStartSec = selectedGap ? selectedGap.startMs / 1000 : 0;
   const selectedEndSec = selectedGap ? selectedGap.endMs / 1000 : 0;
   const fillerCuts = customCuts.filter((cut) => cut.key.startsWith('filler:') || cut.key.startsWith('stutter:'));
@@ -51,13 +54,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
           { value: 'edits', label: 'Edits' },
           { value: 'cuts', label: 'Cuts' },
           { value: 'drafts', label: 'Drafts' },
+          { value: 'taste', label: 'Taste' },
         ]}
         value={editorSubTab === 'mode' ? 'edits' : editorSubTab}
         onChange={setEditorSubTab}
         variant="sub"
       />
 
-      {editorSubTab === 'cuts' || editorSubTab === 'drafts' ? null /* rendered by SidebarContent */ : (
+      {editorSubTab === 'cuts' || editorSubTab === 'drafts' || editorSubTab === 'taste' ? null /* rendered by SidebarContent */ : (
         <>
           <Section title="Skip silence" help="Skip pauses longer than the minimum gap. Trim keeps a little sound on each side." enabled={showSilenceGaps} onToggle={transcript ? setShowSilenceGaps : undefined}>
             <Slider
@@ -117,7 +121,8 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
 
                 <div style={{ color: 'var(--muted)', fontSize: 12, lineHeight: 1.45 }}>
                   {formatGapKind(selectedGap)}
-                  {selectedGap.label ? ` · ${selectedGap.label}` : ''}
+                  {selectedGap.label && !reasonLabel(selectedGap.key) ? ` · ${selectedGap.label}` : ''}
+                  {reasonLabel(selectedGap.key) ? ` · ${reasonLabel(selectedGap.key)}` : ''}
                   {selectedGapDisabled ? ' · disabled' : ''}
                   {selectedGapHasOverride ? ' · edited' : ''}
                 </div>
@@ -156,6 +161,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 <div style={{ color: 'var(--muted)', fontSize: 11 }}>
                   {fmt(selectedStartSec)} → {fmt(selectedEndSec)} ({((selectedGap.endMs - selectedGap.startMs) / 1000).toFixed(2)}s)
                 </div>
+                <SkipReasonRow gap={selectedGap} disabled={selectedGapDisabled} edited={selectedGapHasOverride} />
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button onClick={() => onToggleSelectedGapDisabled(selectedGap.key)} className="action">
                     {selectedGapDisabled ? 'Skip in video' : 'Keep in video'}

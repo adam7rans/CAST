@@ -17,6 +17,7 @@ import { VisualizerPanel } from './VisualizerPanel';
 import { CaptionsPanel } from './CaptionsPanel';
 import { EditorPanel } from './EditorPanel';
 import { ClipDraftsPanel } from './ClipDraftsPanel';
+import { TastePanel } from './TastePanel';
 import { CutsListPanel } from './CutsListPanel';
 import { FinalizePanel } from '../finalize/FinalizePanel';
 
@@ -161,6 +162,8 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
         onSeekMs={(ms) => p.onSearchMatchNavigate(ms, ms)}
       />
     )}
+
+    {p.mainTab === 'editor' && p.editorSubTab === 'taste' && <TastePanel />}
 
     {p.mainTab === 'editor' && p.editorSubTab === 'cuts' && (
       <CutsListPanel

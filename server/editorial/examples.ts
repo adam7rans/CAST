@@ -47,7 +47,8 @@ export function collectExamples(events: Entry[], verified?: LegacyCheck) {
   const examples = new Map<string, Example>();
   const seen = new Set<string>();
   for (const e of events) {
-    if (e.mode === 'snapshot' || seen.has(e.id)) continue;
+    // Reason entries label a skip; they don't describe its state.
+    if (e.mode === 'snapshot' || e.mode === 'reason' || seen.has(e.id)) continue;
     seen.add(e.id);
     let s = sources.get(e.recording);
     if (!s) {

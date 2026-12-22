@@ -10,6 +10,9 @@ import { DashboardContext, useDashboard } from './useDashboard';
 import { useProjectSnapshot } from './useProjectSnapshot';
 import { useSkipHotkey } from './useSkipHotkey';
 import { useClipHotkey } from './useClipHotkey';
+import { useSkipEditWatch } from '../../hooks/useSkipEditWatch';
+import { SkipReasonPrompt } from '../timeline/SkipReasonPrompt';
+import { useSkipReasons } from '../../lib/skipReasonsStore';
 
 interface Props {
   previewAreaProps: React.ComponentProps<typeof PreviewArea>;
@@ -78,6 +81,16 @@ export const AppLayout: React.FC<Props> = ({ previewAreaProps, timelineProps, si
     addToast: sidebarProps.addToast,
   });
 
+  const { reasons } = useSkipReasons();
+  useSkipEditWatch({
+    projectId: sidebarProps.activeProjectId,
+    customCuts: sidebarProps.customCuts,
+    disabled: sidebarProps.cutGapDisabled,
+    overrides: sidebarProps.cutOverrides,
+    gaps: sidebarProps.cutGaps,
+    reasons,
+  });
+
   return (
     <DashboardContext.Provider value={dashboard}>
       <ExportContext.Provider value={job}>
@@ -88,6 +101,7 @@ export const AppLayout: React.FC<Props> = ({ previewAreaProps, timelineProps, si
             <PreviewTools {...sidebarProps} />
             <PreviewArea {...previewAreaProps} />
             <PreviewTimeline key={[timelineProps.projectId, timelineProps.mediaKey].join(':')} {...timelineProps} />
+            <SkipReasonPrompt />
           </div>
           {/* The sidebar runs to the bottom of the window; the timeline sits under the preview only. */}
           <SidebarPanel {...sidebarProps} />

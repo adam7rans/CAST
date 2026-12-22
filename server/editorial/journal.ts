@@ -19,7 +19,7 @@ let loaded = false;
 let warning = false;
 export const journalWarning = () => warning;
 type Data = Record<string, any>;
-type Mode = 'baseline' | 'snapshot' | 'save' | 'preparation' | 'export' | 'proposal' | 'review';
+type Mode = 'baseline' | 'snapshot' | 'save' | 'preparation' | 'export' | 'proposal' | 'review' | 'reason';
 export type Entry = {
   schema: 1;
   id: string;
@@ -75,8 +75,11 @@ export function observation(e: Entry) {
       }
   const review = e.mode === 'review' ? e.steps[0] : null;
   const verdict = review?.changes[0]?.to?.reason ? ' (' + review.changes[0].to.reason + ')' : '';
+  const labelled = e.mode === 'reason' ? e.steps[0]?.changes[0]?.to : null;
   const text = e.render
     ? 'Completed a CAST export lasting ' + e.render.duration + ' ms.'
+    : e.mode === 'reason'
+      ? 'CAST · Skip ' + (e.steps[0]?.action ?? 'edited') + (labelled?.reason ? ' · reason: ' + labelled.reason : ' · reason cleared')
     : e.mode === 'proposal'
       ? 'CAST · Clip suggestions from a coding agent · ' + (counts.proposal ?? 0) + ' proposed, review pending'
       : review

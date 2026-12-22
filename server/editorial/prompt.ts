@@ -26,7 +26,7 @@ export function evidence(events: Entry[]) {
   let active = 0;
   for (const e of events) {
     active += e.activeMs ?? 0;
-    if (e.mode === 'snapshot' || e.mode === 'proposal') continue;
+    if (e.mode === 'snapshot' || e.mode === 'proposal' || e.mode === 'reason') continue;
     if (e.mode === 'review') {
       for (const { key, to } of e.steps[0]?.changes ?? []) verdicts.set(key, { status: to?.status, reason: to?.reason ?? null });
       continue;

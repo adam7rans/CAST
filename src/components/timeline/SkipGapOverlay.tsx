@@ -1,6 +1,7 @@
 import React from 'react';
 import { SKIP_TYPE_META, skipTypeOfGap, type SkipType } from '../../lib/skipTypes';
 import { clamp, fmt, type DragKind } from './timelineUtils';
+import { useReasonLabels } from '../../lib/skipReasonLabel';
 interface SkipGap { startMs: number; endMs: number; key: string; kind?: 'silence' | 'custom'; label?: string }
 
 function gapType(g: SkipGap): SkipType {
@@ -28,7 +29,9 @@ export const SkipGapOverlay: React.FC<Props> = ({
   skipGaps, skipGapsEffective, skipGapOverrides, skipGapDisabled,
   selectedGapKey, hoverGapKey, onHoverGap, dragKind,
   secToPct, timeAtClientX, onSelectGap, onPlayheadChange, startDrag, onResetSkipGap,
-}) => (
+}) => {
+  const reasonLabel = useReasonLabels();
+  return (
   <>
     {/* skip gaps (silence + custom/filler cuts) */}
     {skipGaps.map((g) => {
@@ -75,7 +78,7 @@ export const SkipGapOverlay: React.FC<Props> = ({
             }}
             title={
               `${typeLabel}: ${fmt(startSec)} – ${fmt(endSec)} (${(g.endMs - g.startMs).toFixed(0)}ms)` +
-              (g.label ? `\n"${g.label}"` : '') +
+              (reasonLabel(g.key) ? `\nReason: ${reasonLabel(g.key)}` : g.label ? `\n"${g.label}"` : '') +
               (isDisabled ? '\nDisabled — selected + Delete to restore' : '') +
               (isOverridden ? '\nEdited — right-click to reset' : '\nDrag the edges to adjust')
             }
@@ -166,3 +169,4 @@ export const SkipGapOverlay: React.FC<Props> = ({
     })}
   </>
 );
+};
