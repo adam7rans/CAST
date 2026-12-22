@@ -38,7 +38,12 @@ export const DialogHost: React.FC = () => {
   return current ? <DialogView key={current.id} request={current} /> : null;
 };
 
-const DialogView: React.FC<{ request: Request }> = ({ request }) => {
+/** A prompt dialog drawn in place, for the design system page: no scrim, no focus grab, no answer. */
+export const DialogPreview: React.FC<{ opts: PromptOptions }> = ({ opts }) => (
+  <DialogView inline request={{ id: 0, kind: 'prompt', opts, resolve: () => {} }} />
+);
+
+const DialogView: React.FC<{ request: Request; inline?: boolean }> = ({ request, inline }) => {
   const { kind, opts } = request;
   const danger = kind === 'confirm' && !!(opts as ConfirmOptions).danger;
   const [value, setValue] = useState(kind === 'prompt' ? (opts as PromptOptions).defaultValue ?? '' : '');
@@ -48,6 +53,7 @@ const DialogView: React.FC<{ request: Request }> = ({ request }) => {
   const tabbed = useRef(false);
 
   const close = (ok: boolean) => {
+    if (inline) return;
     if (request.kind === 'confirm') request.resolve(ok);
     else if (request.kind === 'prompt') request.resolve(ok ? value.trim() || null : null);
     else request.resolve();
@@ -57,14 +63,16 @@ const DialogView: React.FC<{ request: Request }> = ({ request }) => {
 
   // Text field first; for risky actions the safe button; otherwise the main button.
   useLayoutEffect(() => {
+    if (inline) return;
     const el = box.current;
     const input = el?.querySelector('input');
     if (input) { input.focus(); input.select(); return; }
     el?.querySelector<HTMLButtonElement>(danger ? '[data-cancel]' : '[data-confirm]')?.focus();
-  }, [danger]);
+  }, [danger, inline]);
 
   // Keep Tab inside the dialog while it is open.
   useEffect(() => {
+    if (inline) return;
     const trap = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || !box.current) return;
       const items = Array.from(box.current.querySelectorAll<HTMLElement>('button, input'));
@@ -74,11 +82,11 @@ const DialogView: React.FC<{ request: Request }> = ({ request }) => {
     };
     window.addEventListener('keydown', trap, true);
     return () => window.removeEventListener('keydown', trap, true);
-  }, []);
+  }, [inline]);
 
   const confirmLabel = opts.confirmLabel ?? (kind === 'alert' ? 'OK' : kind === 'prompt' ? 'Save' : 'Continue');
   return (
-    <div className="dialog-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) close(false); }}>
+    <div className={inline ? undefined : 'dialog-scrim'} onMouseDown={(e) => { if (e.target === e.currentTarget) close(false); }}>
       <div
         ref={box}
         className="dialog"

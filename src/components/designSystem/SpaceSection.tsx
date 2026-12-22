@@ -1,82 +1,78 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './space.css';
 import { useTokenValues } from './Foundations';
-import { Icon } from '../ui/Icon';
+import { Annotated, type MarkKind } from './Annotated';
+import { EXAMPLES } from './SpaceExamples';
+import { PageChoice } from './PageControls';
+import { useSwap } from './useSwap';
 
-const GROUPS: { title: string; tokens: [string, string][] }[] = [
-  { title: 'Spacing', tokens: [
-    ['--sp-1', 'Icon to label'], ['--sp-2', 'Between controls'], ['--sp-3', 'Popover padding'],
-    ['--sp-4', 'Panel padding'], ['--sp-6', 'Between groups'],
+// "Used for" says where the editor uses each token today, so keep it in step with the styles.
+const GROUPS: { kind: MarkKind; title: string; tokens: [string, string][] }[] = [
+  { kind: 'space', title: 'Spacing', tokens: [
+    ['--sp-1', 'Above a dialog’s text field'], ['--sp-2', 'Between buttons, and inside dialogs'],
+    ['--sp-3', 'Menu padding'], ['--sp-4', 'Panel padding'], ['--sp-6', 'Not used in the editor yet'],
   ] },
-  { title: 'Corners', tokens: [
-    ['--radius-sm', 'Menu rows, chips'], ['--radius', 'Buttons, fields'], ['--radius-lg', 'Popovers, cards'],
+  { kind: 'radius', title: 'Corners', tokens: [
+    ['--radius-sm', 'Menu rows'], ['--radius', 'Buttons and fields'], ['--radius-lg', 'Menus and dialogs'],
   ] },
-  { title: 'Control heights', tokens: [
-    ['--control-h-sm', 'Timeline tools'], ['--control-h', 'Default'], ['--control-h-lg', 'Primary action'],
+  { kind: 'height', title: 'Control heights', tokens: [
+    ['--control-h-sm', 'Copy button on an error message'], ['--control-h', 'Buttons and fields'], ['--control-h-lg', 'Main button'],
   ] },
 ];
 
-/** A highlighted gap, sized by the token it stands for. */
-const Gap = ({ size, across }: { size: string; across?: boolean }) => (
-  <span aria-hidden="true" className="anat-gap" style={across ? { width: `var(${size})` } : { height: `var(${size})` }} />
+const Sample = ({ kind, token }: { kind: MarkKind; token: string }) => (
+  <span aria-hidden="true" className={`space-sample ${kind}`}
+    style={kind === 'space' ? { width: `var(${token})` } : kind === 'radius' ? { borderTopLeftRadius: `var(${token})` } : { height: `var(${token})` }} />
 );
-
-/** One horizontal slice of the sample panel, with the labels that belong to it. */
-function Line({ part, labels = [], children }: { part: string; labels?: [string, string][]; children?: React.ReactNode }) {
-  return (
-    <div className="anat-line">
-      <div className={`anat-slice ${part}`}>{children}</div>
-      <div className={labels.length ? 'anat-labels' : undefined}>
-        {labels.map(([token, text]) => (
-          <div key={token}><span className="ds-token">{token}</span><span className="ds-meta">{text}</span></div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function SpaceSection() {
   const values = useTokenValues(GROUPS.flatMap((g) => g.tokens.map(([n]) => n)));
-  const say = (token: string, use: string): [string, string] => [token, `${values[token] ?? ''} ${use}`];
+  const { chosen, shown, choose, visible, height, content } = useSwap();
+  const [guides, setGuides] = useState<'on' | 'off'>('on');
+  const { Component, notes, id } = EXAMPLES[shown];
   return (
     <section className="ds-section" id="space">
       <h2>Space and shape</h2>
       <p>Spacing steps come from a 4px scale. Shared controls use three corner sizes and three control heights.</p>
-      {/* A picture of the measurements, not a working panel: inert keeps it out of the tab order. */}
-      <div className="ds-card anat" {...{ inert: '' }}>
-        <Line part="top" labels={[say('--sp-4', 'panel padding'), say('--radius-lg', 'corners')]}>
-          <Gap size="--sp-4" />
-        </Line>
-        <Line part="body" labels={[say('--sp-1', 'icon to label')]}>
-          <div className="anat-row title"><Icon name="scissors" /><Gap size="--sp-1" across />Skip silence</div>
-        </Line>
-        <Line part="body"><div style={{ height: 'var(--sp-3)' }} /></Line>
-        <Line part="body" labels={[say('--sp-2', 'between buttons'), say('--radius', 'corners'), say('--control-h', 'tall')]}>
-          <div className="anat-row">
-            <button className="action">um / uh</button><Gap size="--sp-2" across /><button className="action">like</button>
-          </div>
-        </Line>
-        <Line part="body" labels={[say('--sp-6', 'between groups')]}><Gap size="--sp-6" /></Line>
-        <Line part="body"><div className="anat-pop first"><Gap size="--sp-3" /></div></Line>
-        <Line part="body" labels={[say('--radius-sm', 'menu rows'), say('--sp-3', 'popover padding')]}>
-          <div className="anat-pop"><div className="anat-item">Clear filler cuts</div></div>
-        </Line>
-        <Line part="body"><div className="anat-pop last"><Gap size="--sp-3" /></div></Line>
-        <Line part="bottom"><div style={{ height: 'var(--sp-4)' }} /></Line>
+
+      <div className="anat-tabs">
+        <PageChoice label="Example" value={EXAMPLES[chosen].id} options={EXAMPLES.map((e) => [e.id, e.name])}
+          onChange={(next) => choose(EXAMPLES.findIndex((e) => e.id === next))} />
       </div>
-      <div className="ds-values">
-        {GROUPS.map((g) => (
-          <div key={g.title}>
-            <div className="muted">{g.title}</div>
+      <div className="ds-card anat">
+        <div className="anat-bar">
+          <div className="anat-legend">
+            {GROUPS.map((g) => <span key={g.kind} className={g.kind}>{g.title}</span>)}
+          </div>
+          <div className="anat-switch">
+            <span className="ds-meta">Guides</span>
+            <PageChoice label="Guides" value={guides} options={[['on', 'On'], ['off', 'Off']]} onChange={setGuides} />
+          </div>
+        </div>
+        <div className="anat-body" style={{ height }}>
+          <div className={visible ? 'anat-fade' : 'anat-fade out'} ref={content}>
+            <Annotated key={id} notes={notes} guides={guides === 'on'} values={values}><Component /></Annotated>
+          </div>
+        </div>
+      </div>
+      <p className="ds-caption">The editor’s own components with sample content. They don’t respond to clicks.</p>
+
+      {GROUPS.map((g) => (
+        <table className="space-table" key={g.kind}>
+          <caption className={g.kind}>{g.title}</caption>
+          <thead><tr><th><span className="sr">Sample</span></th><th>Token</th><th>Size</th><th>Used for</th></tr></thead>
+          <tbody>
             {g.tokens.map(([token, use]) => (
-              <div className="ds-value" key={token}>
-                <span className="ds-token">{token}</span>
-                <span className="ds-meta">{values[token]} · {use}</span>
-              </div>
+              <tr key={token}>
+                <td><Sample kind={g.kind} token={token} /></td>
+                <td className="ds-token">{token}</td>
+                <td>{values[token]}</td>
+                <td>{use}</td>
+              </tr>
             ))}
-          </div>
-        ))}
-      </div>
+          </tbody>
+        </table>
+      ))}
     </section>
   );
 }

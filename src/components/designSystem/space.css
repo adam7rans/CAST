@@ -1,28 +1,79 @@
-/* Space and shape: a sample panel built in slices, so each label stays level with what it names. */
-.ds-card.anat { background:var(--base); padding:var(--sp-6) var(--sp-4) }
-.anat-line { display:grid; grid-template-columns:minmax(0,260px) minmax(0,1fr); max-width:560px; margin-inline:auto }
-.anat-slice { background:var(--panel); border-inline:1px solid var(--line-strong); display:flex; flex-direction:column; justify-content:center; min-width:0 }
-.anat-slice.top { border-top:1px solid var(--line-strong); border-radius:var(--radius-lg) var(--radius-lg) 0 0; justify-content:flex-start; overflow:hidden }
-.anat-slice.bottom { border-bottom:1px solid var(--line-strong); border-radius:0 0 var(--radius-lg) var(--radius-lg) }
-.anat-gap { display:block; flex:none; align-self:stretch; background:color-mix(in srgb, var(--rose) 45%, transparent) }
-.anat-row { display:flex; align-items:center; padding-inline:var(--sp-4) }
-.anat-row.title { font-weight:600; min-height:24px }
-.anat-row.title .anat-gap { height:16px; align-self:center }
-.anat-row .action { min-height:var(--control-h) }
-.anat-pop { margin-inline:var(--sp-4); padding-inline:var(--sp-3); background:var(--surface); border-inline:1px solid var(--line-strong) }
-.anat-pop.first { border-top:1px solid var(--line-strong); border-radius:var(--radius-lg) var(--radius-lg) 0 0; overflow:hidden; padding:0 }
-.anat-pop.last { border-bottom:1px solid var(--line-strong); border-radius:0 0 var(--radius-lg) var(--radius-lg); overflow:hidden; padding:0 }
-/* Where labels make a slice taller than its contents, the popover stays in one piece. */
-.anat-pop:not(.first):not(.last) { flex:1; display:flex; flex-direction:column; justify-content:center }
-.anat-pop.first { margin-top:auto }
-.anat-pop.last { margin-bottom:auto }
-.anat-item { padding:var(--sp-2); border-radius:var(--radius-sm); background:var(--hover); font-size:var(--fs-md) }
-.anat-labels { position:relative; align-self:center; padding-left:44px }
-.anat-labels:before { content:""; position:absolute; left:4px; top:50%; width:32px; border-top:1px solid var(--faint) }
-.anat-labels > div { display:flex; flex-wrap:wrap; column-gap:8px; align-items:baseline }
-.anat-labels .ds-meta { margin:0 }
-.ds-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:var(--sp-4) var(--sp-6); margin-top:var(--sp-4) }
-.ds-value { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:12px; padding:7px 0; border-bottom:1px solid var(--edge) }
-.ds-value:last-child { border:0 }
-.ds-value .ds-meta { margin:0 }
-@media(max-width:520px){ .anat-line { grid-template-columns:minmax(0,170px) minmax(0,1fr) } .anat-labels { padding-left:20px } .anat-labels:before { width:12px } }
+/* Space and shape: live components with guides, then one table per kind.
+   One color per kind, shared by the guides, the lines, the legend and the tables. */
+#space { --mark-space:#e0567a; --mark-radius:#2f80ff; --mark-height:#17a267 }
+#space .space { --mark:var(--mark-space) }
+#space .radius { --mark:var(--mark-radius) }
+#space .height { --mark:var(--mark-height) }
+.ds-card.anat { background:var(--base); padding:var(--sp-4); margin-bottom:8px }
+.anat-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-6) }
+.anat-legend { display:flex; flex-wrap:wrap; gap:var(--sp-4); font-size:var(--fs-sm); color:var(--muted) }
+.anat-legend span:before, .space-table caption:before { content:""; display:inline-block; width:9px; height:9px; border-radius:2px; background:var(--mark); margin-right:6px }
+.anat-switch { display:flex; align-items:center; gap:var(--sp-3) }
+.anat-switch .ds-meta { margin:0 }
+
+.anat-stage { position:relative; display:flex; justify-content:center; align-items:flex-start }
+.anat-specimen { flex:none; max-width:100%; display:flex; justify-content:center }
+.anat-dialog { width:280px; max-width:100% }
+.anat-dialog .dialog { width:100%; box-sizing:border-box }
+/* The page's own section heading style must not reach into the specimen. */
+.anat-dialog .dialog h2 { margin:0 }
+.anat-menu { width:232px; height:330px; display:flex; justify-content:flex-end; align-items:flex-start }
+/* The chosen row is shown filled, as on hover, so its corners can be seen. */
+.anat-menu .menu-item[aria-checked=true] { background:var(--hover) }
+.anat-panel.inspector { width:300px; height:auto; flex:none; border:1px solid var(--line-strong) }
+/* The desktop padding at every window size, so the guide matches its label. */
+#space .anat-panel.inspector .cast-scroll { flex:none; overflow:visible; padding:var(--sp-4) }
+
+.anat-mark { position:absolute; pointer-events:none; box-sizing:border-box; z-index:320 }
+/* A distance is a fill closed by a line at each end of what's measured: top and bottom for
+   a vertical distance, left and right for a horizontal one. Heights in the table match. */
+.anat-mark.space, .anat-mark.height { background:color-mix(in srgb, var(--mark) 38%, transparent); border:0 solid var(--mark) }
+.anat-mark.space.y, .anat-mark.height { border-block-width:1px }
+.anat-mark.space.x { border-inline-width:1px }
+.anat-mark.radius { border:0 solid var(--mark) }
+.anat-mark.radius.tl { border-width:1px 0 0 1px }
+.anat-mark.radius.tr { border-width:1px 1px 0 0 }
+.anat-mark.radius.bl { border-width:0 0 1px 1px }
+.anat-mark.radius.br { border-width:0 1px 1px 0 }
+.anat-lines { position:absolute; inset:0 auto auto 0; pointer-events:none; z-index:321; overflow:visible }
+.anat-lines path { fill:none; stroke:var(--mark); stroke-width:1 }
+.anat-label { position:absolute; min-height:40px; display:flex; flex-direction:column; justify-content:center; box-sizing:border-box }
+.anat-label.left { left:0; text-align:right; padding-right:10px }
+.anat-label.right { right:0; padding-left:10px }
+.anat-label .ds-meta { margin:0 }
+.anat-label .ds-token, .anat-list .ds-token { color:var(--mark) }
+/* The bracket that the line leaves from. */
+.anat-label:after { content:""; position:absolute; top:0; bottom:0; width:5px; border:1px solid var(--mark) }
+.anat-label.left:after { right:0; border-left:0 }
+.anat-label.right:after { left:0; border-right:0 }
+
+/* Narrow screens: numbers on the component, explained underneath. */
+.anat-badge { display:inline-grid; place-items:center; width:17px; height:17px; flex:none; border-radius:50%; background:var(--mark); color:#fff; font-size:10px; font-weight:600 }
+.anat-stage > .anat-badge { position:absolute; transform:translate(-50%,-50%); z-index:322 }
+.anat-list { list-style:none; margin:var(--sp-4) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2) }
+.anat-list li { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.anat-list .ds-meta { margin:0 }
+
+/* Example tabs sit above the card, at its right edge. */
+.anat-tabs { display:flex; justify-content:flex-end; margin-bottom:var(--sp-2) }
+.anat-tabs .page-choice { align-self:auto }
+/* Switching: the old example fades out, the card changes height, the new one fades in. */
+.anat-body { overflow:clip; overflow-clip-margin:12px; transition:height var(--motion-base) var(--ease-slide) }
+.anat-fade { display:flow-root; transition:opacity calc(var(--motion-fast) * .6) linear }
+.anat-fade.out { opacity:0 }
+@media(prefers-reduced-motion:reduce){ .anat-body, .anat-fade { transition:none } }
+
+.space-table { width:100%; border-collapse:collapse; margin-top:var(--sp-6); font-size:var(--fs-md) }
+.space-table caption { text-align:left; font-weight:600; padding-bottom:var(--sp-2) }
+.space-table th { text-align:left; font-weight:500; font-size:var(--fs-sm); color:var(--faint); padding:6px 8px 6px 0; border-bottom:1px solid var(--edge) }
+.space-table td { padding:9px 8px 9px 0; border-bottom:1px solid var(--edge); vertical-align:middle; color:var(--muted) }
+.space-table th:nth-child(1) { width:48px }
+.space-table th:nth-child(2) { width:150px }
+.space-table th:nth-child(3) { width:60px }
+.space-table td.ds-token { color:var(--text) }
+.space-table .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.space-sample { display:block }
+.space-sample.space { height:16px; background:color-mix(in srgb, var(--mark) 38%, transparent); border-inline:1px solid var(--mark); box-sizing:border-box }
+.space-sample.radius { width:28px; height:28px; border:solid var(--mark); border-width:1px 0 0 1px }
+.space-sample.height { width:8px; background:color-mix(in srgb, var(--mark) 38%, transparent); border-block:1px solid var(--mark); box-sizing:border-box }
+@media(max-width:520px){ .space-table th:nth-child(2) { width:auto } .space-table td, .space-table th { font-size:var(--fs-sm) } }

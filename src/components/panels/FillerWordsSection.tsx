@@ -54,7 +54,7 @@ export const FillerWordsSection: React.FC<Props> = ({
           );
         })}
       </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div data-row="detect" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' }}>
         <button
           onClick={onDetectFillers}
           disabled={!hasTranscript || fillerCategories.length === 0}

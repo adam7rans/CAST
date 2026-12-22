@@ -169,6 +169,11 @@ fade under its header, in place of a divider line.
 On the design system pages, specimens are the editor's own components. Controls that run the page itself
 (theme, Grid or List, Show a toast) are styled like the website, in `PageControls.tsx`.
 
+## Space and shape
+The design system page marks spacing, corners and control heights on live components (a dialog, the crop menu
+and the filler words panel), measured from their computed styles. Its "Used for" table is written by hand in
+`SpaceSection.tsx`; update it when a token's use changes.
+
 ## Motion
 
 Use these instead of typing a duration or curve.

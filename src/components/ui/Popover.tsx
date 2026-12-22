@@ -8,12 +8,15 @@ export const Popover: React.FC<{
   above?: boolean;
   title: string;
   className?: string;
-}> = ({ trigger, children, align, above, title, className = '' }) => {
-  const [open, setOpen] = useState(false);
+  /** Held open, for showing the menu as a still picture on the design system page. */
+  pinned?: boolean;
+}> = ({ trigger, children, align, above, title, className = '', pinned }) => {
+  const [chosen, setOpen] = useState(false);
+  const open = pinned || chosen;
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!open) return;
+    if (!open || pinned) return;
     const dismiss = (e: Event) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -23,7 +26,7 @@ export const Popover: React.FC<{
       document.removeEventListener('pointerdown', dismiss);
       document.removeEventListener('focusin', dismiss);
     };
-  }, [open]);
+  }, [open, pinned]);
   return (
     <div
       ref={ref}

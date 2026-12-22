@@ -11,12 +11,13 @@ export function FramePicker(
   p: Pick<
     SidebarPanelProps,
     'activeGuide' | 'availableGuides' | 'setActiveGuide' | 'cropToGuide' | 'setCropToGuide'
-  > & { sizeLabel?: string },
+  > & { sizeLabel?: string; pinned?: boolean },
 ) {
   const rounded = useRoundedCorners();
   return (
     <Popover
       className="push"
+      pinned={p.pinned}
       align="right"
       title={p.sizeLabel ? 'Change frame' : 'Frame and crop'}
       trigger={() =>
