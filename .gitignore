@@ -43,3 +43,6 @@ caption.json
 mobile/ios/Local.xcconfig
 mobile/ios/**/xcuserdata/
 mobile/ios/build/
+
+# Swift build output
+.build/
