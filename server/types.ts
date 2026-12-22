@@ -23,7 +23,7 @@ export interface Project {
   videoOptimizationResult?: {
     originalBytes: number;
     optimizedBytes: number;
-    profile: 'bw-crf28' | 'phone-bw-h264';
+    profile: 'bw-crf28' | 'phone-bw' | 'phone-bw-h264' | 'phone-bw-hevc';
   };
   /** Recorded by CAST for iPhone and delivered by the phone receiver. */
   phoneRecording?: { id: string; recordedAt?: string; seenAt?: string | null };

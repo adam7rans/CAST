@@ -38,7 +38,11 @@ export function createPhoneProject(dir: string): string | null {
   writeProject(project, {
     id: project, name, createdAt: now, updatedAt: now,
     videoFile: file, originalVideoName: id + '.mp4', mediaType: 'video', importedAt: now,
-    videoOptimizationResult: { originalBytes: bytes, optimizedBytes: bytes, profile: 'phone-bw-h264' },
+    videoOptimizationResult: {
+      originalBytes: bytes, optimizedBytes: bytes,
+      profile: received.videoCodec === 'hevc' ? 'phone-bw-hevc'
+        : received.videoCodec === 'h264' ? 'phone-bw-h264' : 'phone-bw',
+    },
     phoneRecording: { id, recordedAt: received.recordedAt ?? undefined, seenAt: null },
   });
   writeSettings(project, defaultNewProjectSettings());

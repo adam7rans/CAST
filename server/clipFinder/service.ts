@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { readProject, readSettings } from '../helpers.js';
 import { recording } from '../editorial/decisions.js';
-import { readEntries } from '../editorial/journal.js';
+import { currentProfile } from '../editorial/currentProfile.js';
 import { recordProposals, recordReview } from '../editorial/reviews.js';
 import { AnswerError, parseAnswer } from './answer.js';
 import { handoffText, writeRequest } from './request.js';
@@ -32,11 +32,14 @@ function journal(fn: () => void) {
 
 export function draftState(id: string, store = readStore(id), problems?: string[]) {
   const r = latestRequest(store);
+  const transcript = loadTranscript(id);
   return {
-    transcript: !!loadTranscript(id),
+    transcript: !!transcript,
+    profile: currentProfile(id, transcript),
     request: r
       ? {
           id: r.id,
+          guidance: r.guidance,
           createdAt: r.createdAt,
           answered: !!r.answeredAt,
           handoff: handoffText(id, r.id),
@@ -54,7 +57,7 @@ export function createRequest(id: string) {
   const transcript = loadTranscript(id);
   if (!transcript) throw new DraftError(409, 'This project needs a transcript first.');
   const store = readStore(id);
-  store.requests = [...store.requests, writeRequest(id, transcript, savedClips(id), readEntries())].slice(-10);
+  store.requests = [...store.requests, writeRequest(id, transcript, savedClips(id), currentProfile(id, transcript, true))].slice(-10);
   writeStore(id, store);
   return draftState(id, store);
 }

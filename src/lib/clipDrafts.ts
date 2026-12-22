@@ -1,3 +1,4 @@
+import type { EditorProfile } from './editorProfile';
 import { BASE, fetchJson } from './projectApi.shared';
 import { MICRO_TIMELINE_COLORS } from './types.defaults';
 import type { MicroTimeline } from './types.models';
@@ -26,7 +27,8 @@ export type Draft = {
 };
 export type DraftState = {
   transcript: boolean;
-  request: { id: string; answered: boolean; handoff: string; requestPath: string; answerPath: string } | null;
+  profile?: EditorProfile;
+  request: { guidance?: string[]; id: string; answered: boolean; handoff: string; requestPath: string; answerPath: string } | null;
   drafts: Draft[];
   problems?: string[];
   /** Claude Code finding clips by itself (server/clipFinder/agent.ts). */

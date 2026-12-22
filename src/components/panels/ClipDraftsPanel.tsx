@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PersonalEditor } from './PersonalEditor';
 import { Section } from '../Controls';
 import { DraftCard } from './DraftCard';
 import { mergeCutsByKey } from '../../lib/skipTypes';
@@ -156,7 +157,7 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <Section
         title="Find clips"
-        help="CAST writes a request with the timed transcript, your editing brief and what it has learned from your edits. Claude Code on this Mac answers with up to three clips, using your subscription; only the transcript leaves the Mac. CAST checks every range against the transcript before showing it."
+        help="CAST writes a request with the timed transcript, your editing brief and what it has learned from your edits. Claude Code on this Mac answers with up to three clips, using your subscription. The agent can send the transcript, brief and editing examples to its provider. CAST checks every range against the transcript before showing it."
       >
         {!state.transcript && <span className="muted">Needs a transcript first.</span>}
         {state.transcript && (
@@ -168,6 +169,7 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
           </div>
         )}
         {state.auto && <AutoFinderStatus auto={state.auto} onToggle={(on) => void run(() => setAutoClips(id, on))} />}
+        <PersonalEditor profile={state.profile} previous={request?.guidance} />
         {waiting && manual && request && (
           <>
             <span role="status">

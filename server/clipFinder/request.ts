@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { evidence, readBrief } from '../editorial/prompt.js';
-import type { Entry } from '../editorial/journal.js';
+import { readBrief } from '../editorial/prompt.js';
+import type { EditorProfile } from '../../src/lib/editorProfile.js';
 import { MAX_CLIPS } from './answer.js';
 import { answerFile, finderDir, requestFile, type RequestRecord } from './store.js';
 import { transcriptLines, wordAt, type TimedTranscript } from './words.js';
@@ -29,8 +29,8 @@ function existingLines(t: TimedTranscript, clips: Span[]) {
     .join('\n');
 }
 
-export function writeRequest(id: string, t: TimedTranscript, clips: Span[], events: Entry[]): RequestRecord {
-  const record: RequestRecord = { id: newRequestId(), createdAt: new Date().toISOString(), transcript: t.version };
+export function writeRequest(id: string, t: TimedTranscript, clips: Span[], profile?: EditorProfile): RequestRecord {
+  const record: RequestRecord = { id: newRequestId(), createdAt: new Date().toISOString(), transcript: t.version, guidance: profile?.guidance };
   const example = {
     schema: 'cast.clips.v1',
     request: record.id,
@@ -86,9 +86,11 @@ ${JSON.stringify(example, null, 2)}
 
 ${readBrief()}
 
-## What CAST has observed about my edits
+## Personal editor
 
-${evidence(events)}
+These are tentative comparisons from other recordings. My brief takes priority. Historical matches may predate transcript tracking. If a comparison affects a draft, explain the specific choice in its rationale.
+
+${profile?.guidance.length ? profile.guidance.map(line => '- ' + line).join('\n') : 'Use the brief alone. There is no comparable evidence yet.'}
 
 ## Clips I already have
 

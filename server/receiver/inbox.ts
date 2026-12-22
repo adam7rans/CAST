@@ -105,7 +105,11 @@ export async function complete(id: string) {
   // Copy without re-encoding; restart timestamps at zero and put the index first.
   await run('ffmpeg', ['-v', 'error', '-y', '-i', joined, '-map', '0', '-c', 'copy', '-avoid_negative_ts', 'make_zero',
     '-movflags', '+faststart', output]);
-  const duration = Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', output])).trim());
+  // Early HEVC recorders still declared H.264 in their manifest. Use the actual stream.
+  const probe = JSON.parse(await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=codec_name:format=duration', '-of', 'json', output]));
+  const duration = Number(probe.format?.duration);
+  const videoCodec = probe.streams?.[0]?.codec_name;
   const expected = segments.reduce((sum: number, s: any) => sum + (s.durationSeconds ?? 0), 0);
   if (!Number.isFinite(duration) || (expected > 0 && Math.abs(duration - expected) > Math.max(2, expected * 0.02))) {
     fs.rmSync(output, { force: true });
@@ -113,7 +117,7 @@ export async function complete(id: string) {
   }
   fs.rmSync(joined, { force: true });
   const received = { id, receivedAt: new Date().toISOString(), recordedAt: manifest.createdAt ?? null,
-    durationSeconds: duration, bytes: fs.statSync(output).size, complete: !!manifest.complete };
+    durationSeconds: duration, videoCodec, bytes: fs.statSync(output).size, complete: !!manifest.complete };
   fs.writeFileSync(path.join(dir, 'received.json'), JSON.stringify(received, null, 2));
   try {
     createPhoneProject(dir);

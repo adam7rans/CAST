@@ -11,7 +11,7 @@ export interface ProjectMeta {
   videoOptimizationResult?: {
     originalBytes: number;
     optimizedBytes: number;
-    profile: 'bw-crf28';
+    profile: 'bw-crf28' | 'phone-bw' | 'phone-bw-h264' | 'phone-bw-hevc';
   };
 }
 

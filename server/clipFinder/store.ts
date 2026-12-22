@@ -28,7 +28,7 @@ export type Draft = {
   proposedAt: string;
   reviewedAt?: string;
 };
-export type RequestRecord = { id: string; createdAt: string; transcript: string; answeredAt?: string };
+export type RequestRecord = { id: string; createdAt: string; transcript: string; answeredAt?: string; guidance?: string[] };
 /** The last automatic run for a recording (see agent.ts). */
 export type AutoRun = {
   importedAt: string;
