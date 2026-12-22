@@ -15,12 +15,13 @@
 .ds-lede { color:var(--muted); max-width:var(--measure); margin:0; line-height:1.55 }
 /* Sections are set apart by space alone, with no rules between them. */
 .ds-section { padding:72px 0 }
-.ds-section > p { color:var(--muted); margin:0 0 20px; max-width:var(--measure); line-height:1.5 }
+/* Section intros only: without the :not, this also restyled captions that sit directly in a section. */
+.ds-section > p:not(.ds-caption) { color:var(--muted); margin:0 0 20px; max-width:var(--measure); line-height:1.5 }
 .ds-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px }
 .ds-card { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:var(--sp-4) }
 .ds-specimen { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:8px }
 .ds-specimen.column { flex-direction:column; align-items:stretch }
-.ds-caption { color:var(--faint); font-size:var(--fs-sm); max-width:var(--measure); margin:0 0 24px; line-height:1.5 }
+.ds-caption { color:var(--muted); font-size:var(--fs-sm); max-width:var(--measure); margin:0 0 24px; line-height:1.5 }
 .ds-caption code, .ds-main code { font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--raised); padding:1px 5px; border-radius:4px }
 .ds-swatch { height:56px; border-radius:var(--radius); border:1px solid var(--line-strong); margin-bottom:10px }
 .ds-token { font-family:var(--mono); font-size:var(--fs-sm); color:var(--text) }
@@ -32,8 +33,9 @@
 .ds-stage { position:relative; transform:translateZ(0); overflow:hidden; background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); margin-bottom:8px }
 .ds-fake-focus { outline:1px solid var(--focus) !important; outline-offset:1px }
 @media(max-width:860px){ .ds-page { grid-template-columns:minmax(0,1fr) } .ds-nav { display:none } .ds-main { padding:24px } .ds-two { grid-template-columns:1fr } }
-.ds-flip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
-.ds-flip[data-view=list] { grid-template-columns:1fr }
+/* Same gutters as .cdash-grid on the projects screen: 26px between rows, 20px between columns. */
+.ds-flip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 20px }
+.ds-flip[data-view=list] { grid-template-columns:1fr; gap:12px }
 .ds-specimen.column { flex-wrap:nowrap }
 .ds-flip-item { display:flex; flex-direction:column; gap:8px; min-width:0 }
 .ds-flip[data-view=list] .ds-flip-item { flex-direction:row; align-items:center; gap:14px }
