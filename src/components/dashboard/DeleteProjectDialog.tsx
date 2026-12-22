@@ -60,7 +60,7 @@ export const DeleteProjectDialog: React.FC<Props> = ({ project, onCancel, onDele
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 'min(440px, 100%)', background: 'var(--panel)', border: `1px solid ${C.line3}`, borderRadius: 12,
-          padding: 22, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 24px 60px #000c',
+          padding: 22, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--shadow)',
         }}
       >
         <h2 id="cdash-del-title" style={{ margin: 0, fontSize: 16, fontWeight: 600, color: C.text }}>

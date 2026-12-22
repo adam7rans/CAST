@@ -39,7 +39,7 @@ export function SkipReasonPrompt() {
     <div className="skip-reason-prompt" role="group" aria-label="Reason for this skip"
       style={{
         display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap',
-        padding: '6px 12px', borderTop: '1px solid var(--border, rgba(255,255,255,0.08))',
+        padding: '6px 12px', borderTop: '1px solid var(--edge)',
         fontSize: 12, background: 'var(--panel, transparent)',
       }}>
       {error && !prompt && <span style={{ color: 'var(--danger, #e66)' }}>{error}</span>}

@@ -1,16 +1,17 @@
 # CAST design system
 
-CAST is dark, compact and monochrome. The footage is the most colorful thing on screen. The interface stays grey, except for red, which only means something failed or will be destroyed.
+CAST uses the dark surfaces, PP Mori typography and Playgrade palette from Content Content. The same accent follows the active controls across tools. Reserve red for errors and destructive actions.
 
-**See it live:** open `http://127.0.0.1:4312/design-system`, or choose Tools › Design system in CAST. That page is built from the real components and tokens.
-
-Everything below lives in code:
+[Open the live design system](http://127.0.0.1:4312/design-system) from Tools in CAST. The [pipeline example](http://127.0.0.1:4312/design-system#pipeline) runs in memory and never opens a project.
 
 | File | What it holds |
 | --- | --- |
-| `src/components/ui/tokens.css` | Every interface color, text size, spacing step, radius and control height. The single source. |
+| `src/components/ui/tokens.css` | Shared colors, text sizes, spacing, radii and control heights. |
 | `src/lib/designTokens.ts` | `C`, the same tokens for inline styles (`C.text` is `var(--text)`). |
 | `src/components/ui/workspace.css` | Shared classes: buttons, tabs, fields, switches, popovers, menus. |
+| `src/components/ui/studio.css` | Header, preview surround and inspector navigation. |
+| `src/components/pipeline/` | Shared source, effect list, controls and preview patterns. |
+| `src/components/timeline/timeline.css` | Transport, ruler and zoom controls. |
 | `src/components/ui/Menu.tsx` | `Select` (every dropdown) and `MenuItem` (every menu row). |
 | `src/components/ui/Popover.tsx` | Click-to-open panels: Layers, Frame, Tracks, Tools, info. |
 | `src/components/designSystem/` | The live design system page at `/design-system`. |
@@ -19,11 +20,17 @@ To change how something looks everywhere, change the token or the class, not the
 
 ## Principles
 
-1. **Footage first.** The interface is grey so the picture is the most colorful thing on screen.
-2. **Red only means danger.** Errors, failed saves and destructive actions are red. Nothing else uses color.
-3. **One look per job.** Every dropdown is the same menu, and every button is one of four kinds. A new screen should need no new styles.
-4. **Selection reads without color.** Use a checkmark, a filled background or a switch position, never a colored outline or a side bar.
-5. **Quiet focus.** A mouse click leaves no ring. A thin grey ring appears only for keyboard focus.
+1. Keep the footage separate from the interface. A theme change must never change rendered frames, media colors or project settings.
+2. Use Playgrade on active controls, slider tracks and primary actions. The waveform and playback icons stay neutral. Use the Before and After controls above the preview to compare both interfaces on the same editing session.
+3. Pair color with a second cue such as a check, underline, switch position or handle.
+4. Keep keyboard focus visible. Support keyboard reordering and pointer dragging.
+5. Opening an effect or changing its control view must leave the project untouched.
+
+## Effect pipeline
+
+In After, choose the fourth icon (Video) in the sidebar and open **Shader**. In Before, choose **Look → Video → Shader**. The first enabled stage opens by default. Click a name to open or collapse it. The switch preserves all adjustments when bypassing a stage. The small patterns identify the algorithms and stay independent of video frames.
+
+Drag the grip to reorder. With the grip focused, press ↑ or ↓. The actions menu also provides Move up, Move down and Remove effect. Adjust and Animate have separate resets. Changes in the live design system example disappear on reload.
 
 ## Tokens
 
@@ -31,39 +38,56 @@ To change how something looks everywhere, change the token or the class, not the
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--base` | #101112 | App canvas, header, timeline |
-| `--panel` | #191a1c | Inspector, cards |
-| `--surface` | #222325 | Popovers, menus, dialogs |
-| `--raised` | #292a2d | Buttons, fields, chips |
-| `--hover` | #303134 | Hover and keyboard highlight |
-| `--selected` | #35373a | Chosen tab or toggle |
-| `--edge` | #35373a | Dividers, quiet borders |
-| `--line-strong` | #46484d | Control and popover borders |
-| `--text` | #f2f2f2 | Primary text, primary button fill |
-| `--muted` | #b0b2b6 | Labels, secondary text |
-| `--faint` | #8b8d92 | Hints, timestamps, disabled |
-| `--on-text` | #101112 | Text on a primary button |
+| `--rose`, `--cream`, `--iris` | #ffc1d5, #feffe3, #97a1fb | Playgrade stops |
+| `--playgrade`, `--orb`, `--spectrum` | Angled, radial and horizontal gradients | Slider, grip and primary controls |
+| `--inset` | #101011 | Effect rows and transcript |
+| `--base` | #0b0b0c | App canvas, header, timeline |
+| `--panel` | #141415 | Inspector, cards |
+| `--surface` | #1c1c1e | Popovers, menus, dialogs |
+| `--raised` | #27272a | Buttons, fields, chips |
+| `--hover` | #323235 | Hover and keyboard highlight |
+| `--selected` | #38383b | Chosen tab or toggle |
+| `--edge` | #303033 | Dividers, quiet borders |
+| `--line-strong` | #49494e | Control and popover borders |
+| `--text` | #fafafa | Primary text, primary button fill |
+| `--muted` | #bcbcc2 | Labels, secondary text |
+| `--faint` | #96969d | Hints, timestamps, disabled |
+| `--on-text` | #0b0b0c | Text on a primary button |
 | `--danger` | #ff918c | Error text, destructive actions |
 | `--danger-bg` / `--danger-line` | #2a1616 / #5a2a2a | Error banner and toast fill and border |
-| `--focus` | #8b8d92 | Keyboard focus ring |
+| `--focus` | #96969d | Keyboard focus ring |
 | `--scrim` | 70% black | Behind dialogs |
 
 ### Type
 
-System sans for everything (`--font`). Monospace (`--mono`) only for timecodes. Numbers use tabular figures everywhere. Use sentence case.
+Use locally installed PP Mori with a system sans fallback. Use monospace for timecodes and shortcut hints. Private font files stay outside the bundle.
 
 | Token | Size | Use |
 | --- | --- | --- |
 | `--fs-xs` | 11px | Counts, tiny hints |
 | `--fs-sm` | 12px | Secondary text, timecodes |
 | `--fs-md` | 13px | Labels, controls, body |
-| `--fs-lg` | 15px | Panel and project titles |
+| `--fs-lg` | 16px | Panel and project titles |
 
 ### Space and shape
 
 - **Spacing:** a 4px grid: `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16 (panel padding), `--sp-6` 24.
-- **Corners:** `--radius-sm` 5px (menu rows, small chips), `--radius` 6px (buttons, fields), `--radius-lg` 9px (popovers, dialogs, cards).
+- **Corners:** `--radius-sm` 5px (menu rows, small chips), `--radius` 8px (buttons, fields), `--radius-lg` 14px (popovers, dialogs, cards).
 - **Control heights:** `--control-h` 30px, `--control-h-sm` 27px (timeline tools), `--control-h-lg` 36px (primary action).
+
+## Readability
+
+Paragraph text, meaning anything a person reads as sentences, runs **50 to 70 characters a line**, counting spaces.
+
+- Every `<p>` is capped at `--measure` (in `ui/tokens.css`). Use `<p>` for sentences, or set `max-width: var(--measure)`.
+- A paragraph's last line can be shorter. So can labels, buttons, table cells, and panels too narrow to fit 50 characters.
+- The cap holds the upper limit. Don't squeeze a paragraph into a container that leaves it under 50 when there is room.
+
+## Projects grid
+
+- Every card is the same height (the zoom slider) and as wide as its video's shape; nothing is cropped to fit.
+- Cards glide to new places when the window or zoom changes (`dashboard/useFlip.ts`, resize speed, snappy curve). Reduce Motion turns that off.
+- Titles stay on one line and truncate; the full name shows on hover.
 
 ## Components
 
@@ -108,7 +132,8 @@ A toggle chip is `action quiet` with `aria-pressed`. When pressed, it fills with
 
 | Part | How |
 | --- | --- |
-| Tabs | `TabBar` from `Tabs.tsx`. The chosen tab fills with `--selected`. |
+| Inspector | `InspectorNavigation.tsx` and `inspector.css` adapt Content Content’s left panel. Video and Info use the joined `folder` style. The tool row uses six original SVGs plus an audio waveform. |
+| Tabs | `TabBar` from `Tabs.tsx`. Use `sub` to navigate settings with a sliding highlight, and `choice` to set a value with an outlined selection. |
 | Switch | `<input type="checkbox">` inside `label.field`, or `.switch` with `aria-checked`. |
 | Field row | `label.field`: label left, control right. |
 | Section | `Section` from `Controls.tsx`: title, optional switch, ⓘ help, reset. |
@@ -127,6 +152,42 @@ A toggle chip is `action quiet` with `aria-pressed`. When pressed, it fills with
 | Disabled | 50% opacity, default cursor. |
 | Danger | `--danger` text. Confirm before acting. |
 
+## Light mode
+
+Switch in **Tools → Dark / Light**, or at the top of either design system page. The editor and `/design-system` share one saved choice; it starts dark.
+
+`ui/light.css` holds the light values, after Content Content's light mode. Use tokens in new styles so both themes work; if a rule needs its own light value, add it to `light.css`. Footage, captions, exports and anything drawn over the picture don't change with the theme.
+
+## Inspector layers
+The Video / Info tab, the icon row and the panel share one background that shades from `--inspector-top`
+to `--inspector-bottom`, over
+`--inspector-base`. Scrolled content fades out under the icon row over `--scroll-fade`. The projects screen uses the same
+fade under its header, in place of a divider line.
+
+## Page controls
+On the design system pages, specimens are the editor's own components. Controls that run the page itself
+(theme, Grid or List, Show a toast) are styled like the website, in `PageControls.tsx`.
+
+## Motion
+
+Use these instead of typing a duration or curve.
+
+| Name | Value | Use |
+| --- | --- | --- |
+| `--motion-fast` | 160 ms | Switches, hover, toasts, tooltips |
+| `--motion-base` | 200 ms | Tab highlight and tab text |
+| `MOTION.resize` | 320 ms | Cards and panels changing size |
+| `MOTION.view` | 380 ms | Switching between grid and list |
+| `--ease` | `ease` | Small state changes |
+| `--ease-slide` | `ease-in-out` | Something sliding between two places |
+| `MOTION.snap` | `cubic-bezier(.22, 1, .36, 1)` | Layout moves |
+
+CSS names are in `ui/tokens.css`, `MOTION` in `lib/designTokens.ts`. Under Reduce Motion the CSS speeds become zero and layout moves are skipped. Progress spinners keep turning. Caption and footage animation is project data, not interface motion.
+
+## Public showcase
+
+`npm run build:showcase` builds `src/showcase/` from the real components into `../w3rk17/public/portfolio/side-projects/cast/design-system/`. Run it after changing a component, then publish the website. It is linked from the intro of the site's CAST project page, at `/portfolio/side-projects/cast/design-system/`.
+
 ## Not tokens
 
 These are project data or drawn over footage. Leave them as they are:
@@ -136,7 +197,7 @@ These are project data or drawn over footage. Leave them as they are:
 - Guide lines and handles drawn over the picture (SVG `fill` can't read CSS variables).
 - Translucent timeline overlays for clips and music, which blend over the waveform.
 
-A dry run of the color script lists 27 of these intentional hex values. Any other hex color in `src/components` is a bug to fix.
+Static shader illustrations and subtle translucent highlights live alongside their components. Shared colors and gradients live in `tokens.css`.
 
 ## Adding something new
 
@@ -153,11 +214,10 @@ A full sweep of the app (also shown at the bottom of the live page):
 | --- | --- | --- |
 | Two label styles | Inspector fields vs. slider and color rows | Field labels are white 13px; slider and color labels are grey 12px. |
 | Crash screen buttons | `ErrorBoundary` | Plain browser buttons. |
-| Hand-built buttons | Music, Video source, Import presets, Export tests | Inline styles that only roughly match `action`. |
+| Hand-built buttons | Music, Import presets, Export tests | Inline styles that only roughly match `action`. |
 | Delete-project dialog | Project library | Built before the shared dialog; should move onto it. |
-| Timeline marks | Clips, cuts, music lanes, waveform | Their own translucent greys, on purpose. |
 
 ## What's next
 
 - There are still about 390 inline `style={{…}}` blocks. They use tokens now but repeat layout by hand. Move repeated patterns into classes as each panel is next touched.
-- Some older panels (Music, Video source, Finalize) still have hand-built buttons. Switch them to the `action` classes.
+- Some older panels (Music, Finalize) still have hand-built buttons. Switch them to the `action` classes.

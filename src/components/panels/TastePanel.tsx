@@ -49,12 +49,12 @@ function Section({ s }: { s: TasteSection }) {
   const pct = Math.min(100, Math.round((s.count / s.target) * 100));
   const entries = Object.entries(s.breakdown).sort((a, b) => b[1] - a[1]);
   return (
-    <div style={{ border: '1px solid var(--border, rgba(255,255,255,0.08))', borderRadius: 8, padding: '8px 10px', fontSize: 12 }}>
+    <div style={{ border: '1px solid var(--edge)', borderRadius: 8, padding: '8px 10px', fontSize: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <span style={{ fontWeight: 500 }}>{s.title}</span>
         <span style={{ color: 'var(--muted)', fontSize: 11 }}>{s.stage === 'ready' ? 'Ready to test a model' : 'Learning'}</span>
       </div>
-      <div style={{ height: 4, background: 'rgba(255,255,255,0.08)', borderRadius: 2, margin: '6px 0' }}
+      <div style={{ height: 4, background: 'var(--raised)', borderRadius: 2, margin: '6px 0' }}
         role="progressbar" aria-valuenow={s.count} aria-valuemax={s.target} aria-label={s.title + ' examples'}>
         <div style={{ width: pct + '%', height: 4, background: 'var(--accent, #8ab4f8)', borderRadius: 2 }} />
       </div>
@@ -68,7 +68,7 @@ function Breakdown({ entries }: { entries: [string, number][] }) {
   return (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {entries.map(([id, n]) => (
-        <span key={id} style={{ fontSize: 11, padding: '1px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.06)' }}>
+        <span key={id} style={{ fontSize: 11, padding: '1px 6px', borderRadius: 4, background: 'var(--raised)' }}>
           {LABELS[id] ?? id} · {n}
         </span>
       ))}

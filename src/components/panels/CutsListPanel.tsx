@@ -5,8 +5,11 @@ import { type SkipType } from '../../lib/skipTypes';
 import { fmt } from '../timeline/timelineUtils';
 import { Icon } from '../ui/Icon';
 import { confirmDialog } from '../ui/Dialog';
+import { CutPlayerBar, useCutPlayer } from './JoinListener';
+import { buildJoins } from '../../lib/joins';
 
 interface Props {
+  projectId: string | null;
   gaps: CutGap[];
   clipName?: string;
   range: {startSecond: number; endSecond?: number};
@@ -47,21 +50,40 @@ export const CutsListPanel: React.FC<Props> = (p) => {
   const selectedRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => { selectedRef.current?.scrollIntoView({ block: 'nearest' }); }, [p.selectedKey]);
 
+  // Each active cut plays the join it makes (back-to-back cuts share one).
+  const joins = useMemo(() => (p.cutsEnabled ? buildJoins(rows, { start, end }) : []), [rows, start, end, p.cutsEnabled]);
+  const joinOf = useMemo(() => new Map(joins.flatMap((j, i) => j.keys.map((k) => [k, i] as const))), [joins]);
+  const player = useCutPlayer(p.projectId, joins, joinOf);
+  const playingKey = player.current;
+  const playingRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { playingRef.current?.scrollIntoView({ block: 'nearest' }); }, [playingKey]);
+
   // The sidebar re-renders on every playhead tick (~60×/s while playing); keep
   // the row list identical between ticks so hundreds of silence cuts cost nothing.
   const actions = useRef(p);
   actions.current = p;
-  const rowElements = useMemo(() => shown.map((row) => (
-    <CutListRow
-      key={row.key}
-      row={row}
-      selected={row.key === p.selectedKey}
-      rowRef={row.key === p.selectedKey ? selectedRef : undefined}
-      onOpen={() => { actions.current.onSeekMs(row.startSec * 1000); actions.current.onSelect(row.key); }}
-      onRemove={() => actions.current.onRemove(row.key)}
-      onToggle={() => actions.current.onToggleDisabled(row.key)}
-    />
-  )), [shown, p.selectedKey]);
+  const playerRef = useRef(player);
+  playerRef.current = player;
+  const rowElements = useMemo(() => shown.map((row) => {
+    const canPlay = joinOf.has(row.key);
+    const isPlaying = row.key === playingKey;
+    return (
+      <CutListRow
+        key={row.key}
+        row={row}
+        selected={row.key === p.selectedKey}
+        playing={isPlaying}
+        rowRef={isPlaying ? playingRef : row.key === p.selectedKey ? selectedRef : undefined}
+        onPlay={canPlay ? () => (isPlaying ? playerRef.current.stop() : playerRef.current.play(row.key)) : undefined}
+        onOpen={() => { actions.current.onSeekMs(row.startSec * 1000); actions.current.onSelect(row.key); }}
+        onRemove={() => actions.current.onRemove(row.key)}
+        onToggle={() => actions.current.onToggleDisabled(row.key)}
+      />
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [shown, p.selectedKey, joinOf, playingKey]);
+  const playable = useMemo(() => shown.filter((r) => joinOf.has(r.key)).map((r) => r.key), [shown, joinOf]);
+  const nowRow = playingKey ? rows.find((r) => r.key === playingKey) : undefined;
 
   const changed = new Set([...Object.keys(p.overrides), ...Object.keys(p.disabled)]);
   const filtered = shown.map(row => row.key).filter(key => changed.has(key));
@@ -95,6 +117,10 @@ export const CutsListPanel: React.FC<Props> = (p) => {
         </div>
       </details>}
       {!rows.length && <span className="muted">No cuts in this range.</span>}
+      {p.projectId && joins.length > 0 && <CutPlayerBar
+        player={player} keys={playable}
+        nowLabel={nowRow ? `${nowRow.label} at ${fmt(nowRow.startSec)}` : null}
+      />}
       <div role="group" aria-label="Filter cuts" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')} label={`All ${rows.length}`} />
         {TYPE_ORDER.filter((t) => counts[t]).map((t) => (
@@ -114,9 +140,9 @@ const FilterChip: React.FC<{ active: boolean; label: string; onClick: () => void
 );
 
 const CutListRow: React.FC<{
-  row: CutRow; selected: boolean; rowRef?: React.Ref<HTMLDivElement>;
-  onOpen: () => void; onRemove: () => void; onToggle: () => void;
-}> = ({ row, selected, rowRef, onOpen, onRemove, onToggle }) => (
+  row: CutRow; selected: boolean; playing: boolean; rowRef?: React.Ref<HTMLDivElement>;
+  onPlay?: () => void; onOpen: () => void; onRemove: () => void; onToggle: () => void;
+}> = ({ row, selected, playing, rowRef, onPlay, onOpen, onRemove, onToggle }) => (
   <div
     ref={rowRef}
     role="button"
@@ -125,12 +151,20 @@ const CutListRow: React.FC<{
     onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(); } }}
     title={`Jump to ${fmt(row.startSec)}`}
     style={{
-      display: 'grid', gridTemplateColumns: '58px 54px minmax(0,1fr) auto', alignItems: 'center', gap: 8,
-      padding: '6px 8px', borderBottom: `1px solid ${C.line}`, cursor: 'pointer', fontSize: 11,
-      background: selected ? C.line2 : 'transparent', opacity: row.disabled ? 0.75 : 1,
+      display: 'grid', gridTemplateColumns: '24px 58px 54px minmax(0,1fr) auto', alignItems: 'center', gap: 6,
+      padding: '6px 8px 6px 4px', borderBottom: `1px solid ${C.line}`, cursor: 'pointer', fontSize: 11,
+      background: playing || selected ? C.line2 : 'transparent', opacity: row.disabled ? 0.75 : 1,
+      boxShadow: playing ? `inset 2px 0 0 ${C.text}` : 'none',
       fontVariantNumeric: 'tabular-nums',
     }}
   >
+    <span onClick={(e) => e.stopPropagation()}>
+      {onPlay && (
+        <RowAction label={playing ? 'Stop' : 'Hear this cut as the export will sound'} onClick={onPlay}>
+          <Icon name={playing ? 'pause' : 'play'} size={11} />
+        </RowAction>
+      )}
+    </span>
     <span style={{ color: C.text }}>{fmt(row.startSec)}</span>
     <span style={{ color: C.dim, textDecoration: row.disabled ? 'line-through' : 'none' }}>−{fmt(row.durSec)}</span>
     <span style={{ color: C.dim, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

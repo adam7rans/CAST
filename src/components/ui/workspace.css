@@ -10,6 +10,7 @@ button:enabled:hover { filter:brightness(1.17) }
 .row,.tabs,.timeline-tools { flex-wrap:wrap }
 .push { margin-left:auto }
 .muted { color:var(--muted); font-size:var(--fs-sm) }
+p { max-width:var(--measure) }
 .title { font-size:var(--fs-lg); font-weight:600; letter-spacing:-.25px; margin:0 }
 .action,.tabs button,.field select,.field input:not([type=checkbox]) {
   padding:5px 10px; min-height:var(--control-h); border:0; border-radius:var(--radius); background:var(--raised);
@@ -37,7 +38,9 @@ button.action { gap:6px; white-space:nowrap; display:inline-flex }
 .action svg { flex:none }
 .tabs { gap:3px }
 .cast-scroll .tabs { margin:0 0 12px; border-bottom:1px solid var(--edge); padding-bottom:10px }
-.preview-tools { padding:5px 8px; background:var(--base); border:0 }
+.preview-tools { padding:5px 8px; background:var(--base); border:0; justify-content:space-between }
+/* In fullscreen the bars beside the video match the stage, not the browser's black. */
+[data-preview-surface]:fullscreen { background:var(--base) }
 .preview-tools button,.timeline-tools button,.transport button { font-size:12px }
 .popup { position:relative; display:inline-flex; min-width:0 }
 .pop-content {

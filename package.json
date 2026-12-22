@@ -8,6 +8,7 @@
     "dev": "concurrently -k -n API,VITE -c cyan,green \"CAST_PORT=3002 tsx watch server/index.ts\" \"vite\"",
     "server": "CAST_PORT=3002 tsx watch server/index.ts",
     "build": "vite build",
+    "build:showcase": "vite build --config vite.showcase.config.ts",
     "preview": "vite preview",
     "start:app": "CAST_SERVE_STATIC=1 tsx server/index.ts",
     "build:launcher": "node scripts/build-launcher.mjs",

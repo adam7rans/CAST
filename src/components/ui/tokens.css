@@ -26,6 +26,12 @@
   /* Surfaces, darkest to lightest */
   --inset:#101011;
   --selection-band:#c9cbcf44;
+  /* Inspector layers: the tab and icon row shade from top to bottom, over the panel's base. */
+  --inspector-top: #191919;
+  --inspector-bottom: #0a0a0a;
+  --inspector-base: #050505;
+  --guide: #2f80ff;       /* crop guide drawn over footage, the same in light and dark */
+  --scroll-fade: 28px;    /* content fading out under the inspector's icon row and the projects header */
   --base: #0b0b0c;      /* app canvas, header, timeline */
   --panel: #141415;     /* inspector and cards */
   --surface: #1c1c1e;   /* popovers, menus, dialogs */
@@ -53,6 +59,22 @@
   --scrim: rgba(0, 0, 0, 0.7);
   --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 
+  /* Timeline drawing. The -rgb values are channel triplets for rgba(). */
+  --wave: rgba(218,218,218,0.85); --wave-peak: rgba(218,218,218,0.28);
+  --wave-cut: rgba(116,116,116,0.7); --wave-cut-peak: rgba(116,116,116,0.25); --wave-fade: rgba(244,244,244,0.95);
+  --cut-rgb: 180,183,187; --cut-over-rgb: 250,250,250; --cut-handle-rgb: 228,230,232;
+  --clip-tone: #c9cbcf; --tint: #ffffff24; --word-tint: rgba(255,255,255,0.05);
+  --tick: #ffffff5c; --tick-minor: #ffffff32; --label-bg: #11111485;
+
+  /* Reading width: keeps paragraphs at 50 to 70 characters a line. */
+  --measure: 48ch;
+
+  /* Motion. JS layout moves use MOTION in lib/designTokens.ts. */
+  --motion-fast: 160ms;  /* switches, hover, toasts, tooltips */
+  --motion-base: 200ms;  /* tab highlight and tab text */
+  --ease: ease;          /* small state changes */
+  --ease-slide: ease-in-out; /* something sliding between two places */
+
   /* Type */
   --font: "Cast Mori", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "Source Code Pro", ui-monospace, Menlo, monospace;
@@ -69,6 +91,11 @@
   --radius: 8px;     /* buttons, fields */
   --radius-lg: 14px;  /* popovers, dialogs, cards */
   --control-h: 30px; --control-h-sm: 27px; --control-h-lg: 36px;
+}
+
+/* Reduce Motion: anything timed with these tokens changes instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0s; --motion-base: 0s; }
 }
 
 body {

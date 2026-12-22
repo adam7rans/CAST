@@ -1,4 +1,3 @@
-import { useBefore } from '../ui/InterfaceComparison';
 import React, { useState } from 'react';
 import {
   DEFAULT_VIDEO, DEFAULT_VIDEO_GRADIENT, DEFAULT_VIDEO_LEVELS, DEFAULT_VIDEO_TONE,
@@ -37,7 +36,7 @@ const MediaDropZone: React.FC<{
         background: over ? 'rgba(200,202,206,0.08)' : 'transparent',
         color: over ? 'var(--text)' : 'var(--faint)',
         cursor: 'pointer',
-        transition: 'border-color 150ms, background 150ms, color 150ms',
+        transition: 'border-color var(--motion-fast), background var(--motion-fast), color var(--motion-fast)',
         fontFamily: 'inherit',
         fontSize: 13,
         textAlign: 'center',
@@ -70,7 +69,6 @@ interface Props {
 export const VideoPanel: React.FC<Props> = ({
   vid, setVid, videoSubTab, setVideoSubTab, videoShaderSubTab, setVideoShaderSubTab, invertFinalOutput, setInvertFinalOutput, videoInfo, audioInfo, audioMode, playheadSecond, onPickFile, onDrop, onImportNativeMedia,
 }) => {
-  const before = useBefore();
   return (
     <>
       {!videoInfo && !audioInfo ? (
@@ -102,7 +100,7 @@ export const VideoPanel: React.FC<Props> = ({
               {(videoSubTab === 'shader' || (videoSubTab === 'gradient' && !!vid.pipeline)) && (
                 <>
                   <div className="row shader-master">
-                    <Toggle label={before ? 'Effects' : 'Shaders'} value={vid.shaderEnabled} onChange={shaderEnabled => setVid(v => ({...v,shaderEnabled}))} />
+                    <Toggle label="Shaders" value={vid.shaderEnabled} onChange={shaderEnabled => setVid(v => ({...v,shaderEnabled}))} />
                     <Toggle label="Invert" value={invertFinalOutput} onChange={setInvertFinalOutput} />
                     <button className="action quiet push" onClick={async () => {
                       const ok = await confirmDialog({

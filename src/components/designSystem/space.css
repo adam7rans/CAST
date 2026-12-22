@@ -1,0 +1,28 @@
+/* Space and shape: a sample panel built in slices, so each label stays level with what it names. */
+.ds-card.anat { background:var(--base); padding:var(--sp-6) var(--sp-4) }
+.anat-line { display:grid; grid-template-columns:minmax(0,260px) minmax(0,1fr); max-width:560px; margin-inline:auto }
+.anat-slice { background:var(--panel); border-inline:1px solid var(--line-strong); display:flex; flex-direction:column; justify-content:center; min-width:0 }
+.anat-slice.top { border-top:1px solid var(--line-strong); border-radius:var(--radius-lg) var(--radius-lg) 0 0; justify-content:flex-start; overflow:hidden }
+.anat-slice.bottom { border-bottom:1px solid var(--line-strong); border-radius:0 0 var(--radius-lg) var(--radius-lg) }
+.anat-gap { display:block; flex:none; align-self:stretch; background:color-mix(in srgb, var(--rose) 45%, transparent) }
+.anat-row { display:flex; align-items:center; padding-inline:var(--sp-4) }
+.anat-row.title { font-weight:600; min-height:24px }
+.anat-row.title .anat-gap { height:16px; align-self:center }
+.anat-row .action { min-height:var(--control-h) }
+.anat-pop { margin-inline:var(--sp-4); padding-inline:var(--sp-3); background:var(--surface); border-inline:1px solid var(--line-strong) }
+.anat-pop.first { border-top:1px solid var(--line-strong); border-radius:var(--radius-lg) var(--radius-lg) 0 0; overflow:hidden; padding:0 }
+.anat-pop.last { border-bottom:1px solid var(--line-strong); border-radius:0 0 var(--radius-lg) var(--radius-lg); overflow:hidden; padding:0 }
+/* Where labels make a slice taller than its contents, the popover stays in one piece. */
+.anat-pop:not(.first):not(.last) { flex:1; display:flex; flex-direction:column; justify-content:center }
+.anat-pop.first { margin-top:auto }
+.anat-pop.last { margin-bottom:auto }
+.anat-item { padding:var(--sp-2); border-radius:var(--radius-sm); background:var(--hover); font-size:var(--fs-md) }
+.anat-labels { position:relative; align-self:center; padding-left:44px }
+.anat-labels:before { content:""; position:absolute; left:4px; top:50%; width:32px; border-top:1px solid var(--faint) }
+.anat-labels > div { display:flex; flex-wrap:wrap; column-gap:8px; align-items:baseline }
+.anat-labels .ds-meta { margin:0 }
+.ds-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:var(--sp-4) var(--sp-6); margin-top:var(--sp-4) }
+.ds-value { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:12px; padding:7px 0; border-bottom:1px solid var(--edge) }
+.ds-value:last-child { border:0 }
+.ds-value .ds-meta { margin:0 }
+@media(max-width:520px){ .anat-line { grid-template-columns:minmax(0,170px) minmax(0,1fr) } .anat-labels { padding-left:20px } .anat-labels:before { width:12px } }

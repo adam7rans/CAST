@@ -36,10 +36,10 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
       display: 'flex',
       alignItems: 'flex-start',
       gap: 10,
-      boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+      boxShadow: 'var(--shadow)',
       minWidth: 260,
       maxWidth: 340,
-      animation: 'toast-in 0.18s ease',
+      animation: 'toast-in var(--motion-fast) var(--ease)',
     }}>
       {/* indicator dot / spinner */}
       {toast.type === 'progress' ? (

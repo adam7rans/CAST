@@ -107,6 +107,11 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
     video = input
     startTime = time
     lock.withLock {
+      let codec = choice.settings[AVVideoCodecKey] as? AVVideoCodecType
+      let compression = choice.settings[AVVideoCompressionPropertiesKey] as? [String: Any]
+      manifest.video.codec = codec == .hevc ? "hevc" : "h264"
+      // Quality-based encoding has no fixed target bitrate.
+      manifest.video.bitrate = compression?[AVVideoAverageBitRateKey] as? Int ?? 0
       manifest.video.width = width
       manifest.video.height = height
     }

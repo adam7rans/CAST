@@ -3,8 +3,22 @@ import { isFillerCutKey } from '../lib/skipTypes';
 import { detectFillerCuts, type CustomCut } from '../lib/fillerDetector';
 import { FIT_VERSION, fitCutsToSound } from '../lib/fitCutsToSound';
 import type { TranscriptData } from '../lib/transcript';
+import { useSnapNewManualCuts } from './useSnapNewManualCuts';
 
-async function fetchPeaks(projectId: string): Promise<{ peaks: Uint8Array; rate: number } | null> {
+// One waveform per project, shared by filler fitting and manual skip snapping.
+const peaksCache = new Map<string, Promise<{ peaks: Uint8Array; rate: number } | null>>();
+export function fetchPeaks(projectId: string) {
+  let p = peaksCache.get(projectId);
+  if (!p) {
+    p = loadPeaks(projectId);
+    peaksCache.clear();
+    peaksCache.set(projectId, p);
+    void p.then((v) => { if (!v) peaksCache.delete(projectId); });
+  }
+  return p;
+}
+
+async function loadPeaks(projectId: string): Promise<{ peaks: Uint8Array; rate: number } | null> {
   try {
     const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/peaks`);
     if (!res.ok) return null;
@@ -61,6 +75,7 @@ export function useFitFillerCutsOnLoad(opts: {
   setCustomCuts: React.Dispatch<React.SetStateAction<CustomCut[]>>;
 }) {
   const { projectId, ready, transcript, customCuts, setCustomCuts } = opts;
+  useSnapNewManualCuts(opts);
   const done = useRef<string | null>(null);
   const current = useRef(projectId);
   current.current = projectId;

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import type { AudioSubTab, ExportSubTab } from '../../lib/constants';
 import type { SidebarPanelProps } from './SidebarPanel.types';
-import { useBefore } from '../ui/InterfaceComparison';
 import { InspectorHeading } from './InspectorNavigation';
 import { TabBar } from '../Tabs';
 import { ReactivityControls } from '../ReactivityControls';
@@ -22,11 +21,10 @@ import { CutsListPanel } from './CutsListPanel';
 import { FinalizePanel } from '../finalize/FinalizePanel';
 
 export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
-  const before = useBefore();
   const [exportSubTab, setExportSubTab] = useState<ExportSubTab>('export');
   return (
   <div className="cast-scroll" data-panel={p.mainTab} key={p.mainTab}>
-    {!before && <InspectorHeading panel={p} />}
+    <InspectorHeading panel={p} />
     {p.mainTab === 'background' && (
       <BackgroundPanel
         bg={p.bg}
@@ -168,6 +166,7 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
     {p.mainTab === 'editor' && p.editorSubTab === 'cuts' && (
       <CutsListPanel
         key={p.activeProjectId}
+        projectId={p.activeProjectId}
         clipName={p.selectedClipName} range={p.activeExportParams}
         overrides={p.cutOverrides} onReset={p.onResetGaps}
         gaps={p.cutGaps}

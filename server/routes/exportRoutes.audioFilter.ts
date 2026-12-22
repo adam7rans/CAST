@@ -1,3 +1,5 @@
+import { crossfadeFilter } from './exportRoutes.crossfade.js';
+
 type KeptSegment = { srcStart: number; srcEnd: number };
 
 export function buildAudioFilter({
@@ -129,22 +131,8 @@ function buildMainAudioFilter({
   let filter = '';
 
   if (hasKeptSegments) {
-    const splitOuts = keptSegments.map((_, idx) => `[m_src_${idx}]`);
-    filter += `${mainLabel}asplit=${keptSegments.length}${splitOuts.join('')};`;
-    const concatInputs: string[] = [];
-    keptSegments.forEach((segment, idx) => {
-      const durationSec = segment.srcEnd - segment.srcStart;
-      const fadeDuration = 0.02;
-      const fadeIn = idx > 0 ? `afade=t=in:st=0:d=${fadeDuration}` : '';
-      const fadeOut = idx < keptSegments.length - 1
-        ? `afade=t=out:st=${Math.max(0, durationSec - fadeDuration).toFixed(3)}:d=${fadeDuration}`
-        : '';
-      const fadeFilters = [fadeIn, fadeOut].filter(Boolean).join(',');
-      const comma = fadeFilters ? ',' : '';
-      filter += `[m_src_${idx}]atrim=start=${segment.srcStart.toFixed(3)}:end=${segment.srcEnd.toFixed(3)},asetpts=PTS-STARTPTS${comma}${fadeFilters}[m_seg_${idx}];`;
-      concatInputs.push(`[m_seg_${idx}]`);
-    });
-    filter += `${concatInputs.join('')}concat=n=${keptSegments.length}:v=0:a=1[main_edited];`;
+    // Equal-power crossfades at every join, same length as the kept pieces.
+    filter += crossfadeFilter(mainLabel, keptSegments, 'main_edited', 'm');
     mainLabel = '[main_edited]';
   }
 

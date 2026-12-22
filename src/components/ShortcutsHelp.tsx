@@ -108,7 +108,7 @@ export const ShortcutsHelp: React.FC = () => {
         style={{
           width: 'min(820px, 100%)', maxHeight: '86vh', overflowY: 'auto', background: 'var(--surface)',
           border: `1px solid ${C.line3}`, borderRadius: 12, padding: '18px 22px 22px', color: C.text,
-          fontFamily: C.font, boxShadow: '0 24px 60px #000c',
+          fontFamily: C.font, boxShadow: 'var(--shadow)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>

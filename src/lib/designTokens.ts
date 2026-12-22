@@ -30,3 +30,10 @@ export const C = {
 } as const;
 
 export const ACCENT = C.text;
+
+/** Layout moves animated from JS (seconds). Timings follow REEL. Callers skip them under Reduce Motion. */
+export const MOTION = {
+  resize: 0.32, // cards and panels changing size
+  view: 0.38,   // switching between grid and list
+  snap: 'cubic-bezier(.22, 1, .36, 1)', // close to SwiftUI's .snappy
+} as const;

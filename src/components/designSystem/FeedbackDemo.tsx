@@ -25,7 +25,7 @@ export function ToastsSection() {
   return (
     <section className="ds-section" id="toasts">
       <h2>Toasts</h2>
-      <p>Short messages in the bottom-right corner of the editor. Info and success fade on their own. Progress stays while work runs. Errors are the only red ones and stay until you close them.</p>
+      <p>Short messages in the bottom-right corner of the editor. Info and success close on their own. Progress stays while work runs. Errors are the only red ones and stay until you close them.</p>
       <div className="ds-stage" style={{ height: 300 }}>
         <StatusToast toasts={toasts} onDismiss={(id) => setToasts((t) => t.filter((x) => x.id !== id))} />
       </div>

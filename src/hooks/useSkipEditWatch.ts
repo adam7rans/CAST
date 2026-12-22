@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CustomCut } from '../lib/fillerDetector';
 import { isManualCutKey } from '../lib/skipTypes';
-import { loadSkipReasons, setSkipReason, showReasonPrompt, type ReasonPrompt } from '../lib/skipReasonsStore';
+import { loadSkipReasons, moveReasonPrompt, setSkipReason, showReasonPrompt, type ReasonPrompt } from '../lib/skipReasonsStore';
 import type { SkipReasonRecord } from '../lib/skipReasons';
 
 type Range = { startMs: number; endMs: number };
@@ -55,6 +55,11 @@ export function useSkipEditWatch(args: {
       return;
     }
     if (Date.now() - since.current < SETTLE_MS) return;
+    // Snapping a new skip to the sound moves it without being an edit of yours.
+    for (const [key, r] of next.manual) {
+      const p = before.manual.get(key);
+      if (p && (p.startMs !== r.startMs || p.endMs !== r.endMs)) moveReasonPrompt(key, r.startMs, r.endMs);
+    }
 
     const found: ReasonPrompt[] = [];
     let removed = 0;

@@ -1,11 +1,6 @@
 import type { WaveformPeaks } from './useWaveformPeaks';
 import { CUT_FADE_SEC } from '../../lib/cutFades';
 
-const WAVE_COLOR = 'rgba(218, 218, 218, 0.85)';
-const PEAK_COLOR = 'rgba(218, 218, 218, 0.28)';
-const CUT_PEAK = 'rgba(116, 116, 116, 0.25)';
-const CUT_COLOR = 'rgba(116, 116, 116, 0.7)';
-const FADE_LINE = 'rgba(244, 244, 244, 0.95)';
 
 /**
  * Draw the top half of the waveform for [viewStart, viewEnd] seconds onto
@@ -13,7 +8,7 @@ const FADE_LINE = 'rgba(244, 244, 244, 0.95)';
  * its average loudness solid (so speech and pauses stay readable when zoomed
  * out). Columns inside an active cut are dimmed. The short fades either side
  * of each cut (CUT_FADE_SEC) are drawn as they sound: the bars taper to nothing
- * into the cut and grow back after it, with a white fade line over them.
+ * into the cut and grow back after it, with a fade line over them.
  */
 export function drawWaveform(
   canvas: HTMLCanvasElement,
@@ -33,6 +28,10 @@ export function drawWaveform(
   if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
+  // Read per draw so the waveform follows the theme.
+  const css = getComputedStyle(canvas);
+  const token = (name: string) => css.getPropertyValue(name).trim();
+  const wave = token('--wave'), peak = token('--wave-peak'), cut = token('--wave-cut'), cutPeak = token('--wave-cut-peak');
   const span = Math.max(0.001, viewEnd - viewStart);
   const { peaks, rate, reference, floor } = data;
   const range = Math.max(1, reference - floor);
@@ -55,12 +54,12 @@ export function drawWaveform(
     while (cutIdx < sorted.length && sorted[cutIdx].endMs <= midMs) cutIdx++;
     const inCut = cutIdx < sorted.length && sorted[cutIdx].startMs <= midMs;
     const g = inCut ? 1 : fadeGain(midMs, sorted, cutIdx);
-    ctx.fillStyle = inCut ? CUT_PEAK : PEAK_COLOR;
+    ctx.fillStyle = inCut ? cutPeak : peak;
     ctx.fillRect(x, cssH - h * g, 1, h * g);
-    ctx.fillStyle = inCut ? CUT_COLOR : WAVE_COLOR;
+    ctx.fillStyle = inCut ? cut : wave;
     ctx.fillRect(x, cssH - avgH * g, 1, avgH * g);
   }
-  drawFadeLines(ctx, sorted, viewStart, span, cssW, cssH);
+  drawFadeLines(ctx, sorted, viewStart, span, cssW, cssH, token('--wave-fade'));
 }
 
 const FADE_MS = CUT_FADE_SEC * 1000;
@@ -78,7 +77,7 @@ function fadeGain(ms: number, cuts: Array<{ startMs: number; endMs: number }>, n
 /** A DAW-style fade line over each fade (shown up to about a minute in view). */
 function drawFadeLines(
   ctx: CanvasRenderingContext2D, cuts: Array<{ startMs: number; endMs: number }>,
-  viewStart: number, span: number, cssW: number, cssH: number,
+  viewStart: number, span: number, cssW: number, cssH: number, color: string,
 ) {
   const px = (ms: number) => ((ms / 1000 - viewStart) / span) * cssW;
   const fadePx = px(FADE_MS) - px(0);
@@ -86,7 +85,7 @@ function drawFadeLines(
   // A 20 ms fade is ~2 px at a 10-second view; draw it at least 6 px wide so it
   // can be seen, and at its true width once zoomed in further.
   const w = Math.max(6, fadePx);
-  ctx.strokeStyle = FADE_LINE;
+  ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   for (const c of cuts) {

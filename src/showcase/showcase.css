@@ -1,0 +1,10 @@
+/* Additions for the public page only. */
+.show-back { display:inline-flex; align-items:center; gap:6px }
+.ds-nav .show-back { margin-bottom:12px }
+.show-top { display:none; justify-content:space-between; align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-4) }
+.show-top a { color:var(--muted); text-decoration:none }
+.ds-main { margin-inline:auto; width:100%; box-sizing:border-box }
+@media(max-width:860px){ .show-top { display:flex } .ds-row { grid-template-columns:90px 40px minmax(0,1fr); gap:8px } }
+.ds-lede a { color:var(--text); text-underline-offset:3px }
+.show-title { display:flex; align-items:center; gap:.4em }
+.show-title i { width:.85em; flex:none; aspect-ratio:1; border-radius:50%; background:var(--orb); box-shadow:inset 0 1px 3px #fff6 }

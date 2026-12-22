@@ -1,20 +1,16 @@
-import { InterfaceComparison, useBefore } from './ui/InterfaceComparison';
+import { ThemeSwitch, useTheme } from './ui/theme';
 import { EditorialTools } from './EditorialTools';
 import { FramePicker } from './FramePicker';
-import React, { useRef } from 'react';
-import type { MainTab } from '../lib/constants';
+import React from 'react';
 import type { SidebarPanelProps } from './panels/SidebarPanel.types';
 import { Icon } from './ui/Icon';
 import { Popover } from './ui/Popover';
 import { MenuItem } from './ui/Menu';
 import { ProjectBar, ProjectDetails } from './ProjectBar';
 import { ShortcutsHelp } from './ShortcutsHelp';
-import { TabBar } from './Tabs';
 
 export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
-  const before = useBefore();
-  const look = useRef<MainTab>('video');
-  if (p.mainTab === 'background' || p.mainTab === 'video') look.current = p.mainTab;
+  const [theme, setTheme] = useTheme('cast.theme', 'dark');
   return (
     <header className="bar studio-header">
       <ShortcutsHelp />
@@ -24,25 +20,9 @@ export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
           CAST
         </span>
         <ProjectBar {...p} />
-        {before && <ProjectDetails {...p} />}
       </div>
-      {before && (
-        <nav aria-label="Sections">
-          <TabBar<MainTab>
-            value={p.mainTab}
-            onChange={p.setMainTab}
-            tabs={[
-              { label: 'Edit', icon: 'scissors', value: 'editor' },
-              { label: 'Look', icon: 'wand', value: look.current },
-              { label: 'Captions', icon: 'type', value: 'captions' },
-              { label: 'Audio', icon: 'wave', value: 'audio' },
-              { label: 'Export', icon: 'download', value: 'export' },
-            ]}
-          />
-        </nav>
-      )}
       <div className="studio-actions">
-        {!before && <ProjectDetails {...p} />}
+        <ProjectDetails {...p} />
         <Popover
           title="Tools"
           align="right"
@@ -64,6 +44,7 @@ export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
           >
             Design system
           </MenuItem>
+          <ThemeSwitch theme={theme} onChange={setTheme} />
           <span className="muted">Press ? for keyboard shortcuts</span>
         </Popover>
       </div>
@@ -103,7 +84,6 @@ export function PreviewTools(p: SidebarPanelProps) {
           </label>
         ))}
       </Popover>
-      <InterfaceComparison />
       <FramePicker {...p} />
     </div>
   );

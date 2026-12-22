@@ -11,6 +11,7 @@ import {
   mergeAndOverride, removeDisabled, type SkipGap,
 } from './useSkipGaps';
 import { shortcutsBlocked } from '../lib/shortcutsBlocked';
+import { SNAP_PENDING } from '../lib/snapManualCut';
 
 /** @deprecated Prefer `SkipGap` from ./useSkipGaps. Kept as an alias for existing importers. */
 export type JumpCutGap = SkipGap;
@@ -186,7 +187,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
       const cutEndMs = Math.max(startMs, rawEndMs);
       if (cutEndMs - cutStartMs < 20) return null;
       const key = `editorial:${cutStartMs}-${cutEndMs}-${Date.now().toString(36)}`;
-      setCustomCuts(prev => [...prev, { key, startMs: cutStartMs, endMs: cutEndMs, label: 'manual skip' }]
+      setCustomCuts(prev => [...prev, { key, startMs: cutStartMs, endMs: cutEndMs, label: 'manual skip', fitted: SNAP_PENDING }]
         .sort((a, b) => a.startMs - b.startMs));
       setSelectedGapKey(key);
       setShowManualCuts(true);
@@ -200,7 +201,7 @@ export function useJumpCuts(transcript: TranscriptData | null) {
     const e = Math.round(Math.max(startMs, endMs));
     if (e - s < 20) return;
     const key = `editorial:${s}-${e}-${Date.now().toString(36)}`;
-    setCustomCuts(prev => [...prev, { key, startMs: s, endMs: e, label }].sort((a, b) => a.startMs - b.startMs));
+    setCustomCuts(prev => [...prev, { key, startMs: s, endMs: e, label, fitted: SNAP_PENDING }].sort((a, b) => a.startMs - b.startMs));
     setShowManualCuts(true);
   }, []);
 

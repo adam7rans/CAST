@@ -1,9 +1,8 @@
 /* Content Content's overhanging Video / Info tab, tool strip and nested selectors. */
-:where(html:not([data-interface="before"])) {
-  --inspector-top:#191919;
-  --inspector-bottom:#0a0a0a;
+:root {
   --inspector-pad:16px;
   --inspector-ramp:linear-gradient(var(--inspector-top),var(--inspector-bottom));
+}
 
   .inspector-nav { margin:14px var(--inspector-pad) 0; flex:none }
   .tabs[data-level=folder] {
@@ -52,7 +51,16 @@
   .control-modes .tabs.sliding-tabs button { font-size:12px; min-height:26px }
   .sliding-tabs:has(>button:nth-child(5)) { --gap:3px }
   .tabs.sliding-tabs:has(>button:nth-child(5)) button { font-size:12px }
-  .tool-rail.sliding-tabs { margin:0; border-radius:0 12px 0 0; --gap:6px; z-index:3 }
+  .tool-rail.sliding-tabs {
+    margin:0; border-radius:0 12px 0 0; --gap:6px; z-index:3;
+    background:linear-gradient(var(--inspector-top),var(--inspector-bottom));
+  }
+  /* Scrolled content fades out under the icon row instead of being cut off. */
+  .tool-rail::after {
+    content:""; position:absolute; top:100%; left:0; right:0; height:var(--scroll-fade);
+    background:linear-gradient(var(--inspector-bottom),transparent); pointer-events:none;
+  }
+  .inspector-nav:has(.tool-rail) ~ .cast-scroll { padding-top:var(--scroll-fade) }
   .tool-rail button { min-height:44px; color:#999 }
   .tool-rail span {
     position:absolute; top:calc(100% + 6px); background:var(--raised); color:var(--text); white-space:nowrap;
@@ -96,18 +104,15 @@
     box-shadow:none;
   }
   @media (max-width:1300px) {
-    --inspector-pad:12px;
+    :root { --inspector-pad:12px }
     .tool-rail.sliding-tabs { --gap:2px; --pad:6px }
     .cast-scroll .tabs.sliding-tabs { --gap:4px; --pad:6px }
     .inspector-heading { gap:6px }
     .inspector-heading h2 { font-size:16px }
   }
-  @media (prefers-reduced-motion:no-preference) {
-    .sliding-tabs::before,.tabs[data-level=folder]::before { transition:transform .2s ease-in-out }
-    .tool-rail button:hover span { transition:opacity .1s .2s }
-    .sliding-tabs button { transition:color .2s }
-  }
-}
+  .sliding-tabs::before,.tabs[data-level=folder]::before { transition:transform var(--motion-base) var(--ease-slide) }
+  .tool-rail button:hover span { transition:opacity var(--motion-fast) var(--ease) .2s } /* .2s: wait before a tooltip */
+  .sliding-tabs button { transition:color var(--motion-base) var(--ease) }
 
 .caption-settings {
   display:flex; flex-direction:column; gap:16px; margin:18px 0;

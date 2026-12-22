@@ -2,7 +2,6 @@ import React from 'react';
 import { ColorInput, Section, Select, Slider, Toggle } from './Controls';
 import { CAPTION_FONT_OPTIONS } from '../lib/constants';
 import type { CaptionStyle } from '../lib/types';
-import { useBefore } from './ui/InterfaceComparison';
 import { TabBar } from './Tabs';
 import type { CaptionMode } from '../lib/transcript';
 import { DEFAULT_CAPTION_STYLE } from '../lib/types';
@@ -11,10 +10,9 @@ import { toHex } from '../lib/captionColor';
 type Props = { value: CaptionStyle; onChange: (v: CaptionStyle) => void; onReset?: () => void };
 
 export const CaptionTypeControls: React.FC<Props> = ({ value, onChange, onReset }) => {
-  const before = useBefore();
   const set = (patch: Partial<CaptionStyle>) => onChange({ ...value, ...patch });
   return (
-    <Section title={before ? 'Caption type' : 'Highlight and line breaks'} onReset={onReset}>
+    <Section title="Highlight and line breaks" onReset={onReset}>
       <Select
         label="underline"
         value={value.underlineMode ?? (value.underlineEnabled === false ? 'off' : 'draw')}
@@ -117,15 +115,6 @@ export const CaptionTypeControls: React.FC<Props> = ({ value, onChange, onReset 
           onChange={(lineMaxSeconds) => set({ lineMaxSeconds: Math.max(0.1, lineMaxSeconds) })}
         />
       )}
-    </Section>
-  );
-};
-
-export const CaptionFontControls: React.FC<Props> = ({ value, onChange, onReset }) => {
-  return (
-    <Section title="Caption font" onReset={onReset}>
-      <FontFields value={value} onChange={onChange} />
-      <CaptionPositionControls value={value} onChange={onChange} />
     </Section>
   );
 };

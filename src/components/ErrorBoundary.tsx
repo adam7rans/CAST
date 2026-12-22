@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <h2 style={{ margin: 0 }}>Something went wrong</h2>
           <pre
             style={{
-              maxWidth: 600,
+              maxWidth: 'var(--measure)',
               maxHeight: 240,
               overflow: 'auto',
               whiteSpace: 'pre-wrap',

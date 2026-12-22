@@ -10,6 +10,7 @@ import { GradientGuideOverlay } from './GradientGuideOverlay';
 import { gradientView, guideStage, stageFromGradientView } from '../lib/pipeline/gradientStage';
 import { StatusToast, type Toast } from './StatusToast';
 import { PlayPauseFlash, useClickToPlay } from './preview/clickToPlay';
+import { useRoundedCorners } from './preview/roundedCorners';
 
 interface Props {
   previewWrapRef: React.Ref<HTMLDivElement>;
@@ -62,6 +63,16 @@ export const PreviewArea: React.FC<Props> = ({
   const clickToPlay = useClickToPlay(!!(videoInfo || audioInfo), playing, onTogglePlay);
   const gradGuide = guideStage(vid);
   const finalOutputFilter = activeExportParams.invertFinalOutput ? 'invert(1)' : 'none';
+  // Cropping clips the picture rather than painting over it, so the stage shows around the video.
+  const crop = cropToGuide ? availableGuides.find((g) => g.key === activeGuide) : undefined;
+  const cropRect = crop && guideRectInVideoFrame(previewFrame, videoInfo, crop);
+  // What is visible of the picture: the crop, or all of it.
+  const shown = cropRect ?? previewFrame;
+  const rounded = useRoundedCorners() && !!videoInfo;
+  const round = rounded ? ' round var(--radius-lg)' : '';
+  const clipPath = cropRect || rounded
+    ? `inset(${shown.y}px calc(100% - ${shown.x + shown.w}px) calc(100% - ${shown.y + shown.h}px) ${shown.x}px${round})`
+    : undefined;
   return (
   <div
     ref={previewWrapRef}
@@ -72,16 +83,22 @@ export const PreviewArea: React.FC<Props> = ({
       flex: 1,
       width: '100%',
       height: '100%',
+      overflow: 'hidden',
+      minHeight: 0,
+    }}
+  >
+    {/* The backdrop belongs to the video's frame only. */}
+    <div data-preview-surface style={{
+      ...frameStyle,
+      // 1px inside the picture, so the backdrop never shows as a hairline beside it.
+      clipPath: `inset(${shown.y - previewFrame.y + 1}px ${previewFrame.x + previewFrame.w - shown.x - shown.w + 1}px ${previewFrame.y + previewFrame.h - shown.y - shown.h + 1}px ${shown.x - previewFrame.x + 1}px${round})`,
       background: bgLayerOn
         ? '#000'
         : bgOffMode === 'color'
           ? bgOffColor
           : `repeating-conic-gradient(#1a1a1a 0 25%, #2a2a2a 0 50%) 50% / 20px 20px`,
-      overflow: 'hidden',
-      minHeight: 0,
-    }}
-  >
-    <div data-preview-surface style={{ position: 'absolute', inset: 0, filter: finalOutputFilter }}>
+    }} />
+    <div data-preview-surface style={{ position: 'absolute', inset: 0, filter: finalOutputFilter, clipPath }}>
       <canvas
         ref={bgCanvasRef}
         style={{ ...frameStyle, display: bgLayerOn ? 'block' : 'none' }}
@@ -161,33 +178,20 @@ export const PreviewArea: React.FC<Props> = ({
     {/* composition guide outline (only the active one) */}
     {(() => {
       const g = availableGuides.find((x) => x.key === activeGuide);
-      if (!g) return null;
+      if (!g || cropToGuide) return null; // a cropped picture's own edge is the guide
       const r = guideRectInVideoFrame(previewFrame, videoInfo, g);
+      // A guide the size of the whole picture frames nothing, and reads as stray edge lines.
+      if (videoInfo && previewFrame.w - r.w < 2 && previewFrame.h - r.h < 2) return null;
       return (
         <div
           key={g.key}
           style={{
             position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h,
-            border: '1px solid #ffffffb0', boxShadow: '0 0 0 1px rgba(0,0,0,0.5)',
+            // Drawn inside the box: an outer ring is cut off where the box meets the picture's edge.
+            boxSizing: 'border-box', border: '2px solid var(--guide)',
             pointerEvents: 'none',
           }}
         />
-      );
-    })()}
-
-    {/* crop mask: black-out everything outside the active guide */}
-    {cropToGuide && (() => {
-      const active = availableGuides.find((g) => g.key === activeGuide);
-      if (!active) return null;
-      const r = guideRectInVideoFrame(previewFrame, videoInfo, active);
-      const mask = '#000';
-      return (
-        <>
-          <div style={{ position: 'absolute', left: 0, top: 0, right: 0, height: r.y, background: mask, pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', left: 0, top: r.y + r.h, right: 0, bottom: 0, background: mask, pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', left: 0, top: r.y, width: r.x, height: r.h, background: mask, pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', left: r.x + r.w, top: r.y, right: 0, height: r.h, background: mask, pointerEvents: 'none' }} />
-        </>
       );
     })()}
 

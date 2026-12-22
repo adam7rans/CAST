@@ -51,6 +51,11 @@ export async function loadSkipReasons(projectId: string | null) {
 
 export const showReasonPrompt = (prompt: ReasonPrompt | null) => emit({ prompt });
 
+/** A just-made skip was snapped to the sound: the open prompt keeps its final range. */
+export function moveReasonPrompt(key: string, startMs: number, endMs: number) {
+  if (state.prompt?.key === key) emit({ prompt: { ...state.prompt, startMs, endMs } });
+}
+
 /** Label a skip (or clear its label with null). Optimistic; reverts on failure. */
 export async function setSkipReason(p: ReasonPrompt, reason: string | null) {
   const projectId = state.projectId;

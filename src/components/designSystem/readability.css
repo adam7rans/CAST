@@ -1,0 +1,6 @@
+.ds-card.read { display:flex; gap:var(--sp-4); align-items:flex-start; margin-bottom:8px }
+.read-sample { margin:0; line-height:20px; min-width:0 }
+.read-count { list-style:none; margin:0; padding:0 0 0 var(--sp-3); border-left:1px solid var(--edge); text-align:right }
+.read-count li.ds-meta { line-height:20px; margin:0; font-variant-numeric:tabular-nums }
+/* A phone has no room for the counts: give the sample the full width instead. */
+@media(max-width:520px){ .ds-card.read { padding:0; border:0; background:none } .read-count { display:none } }

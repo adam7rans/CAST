@@ -47,12 +47,12 @@ export const SkipGapOverlay: React.FC<Props> = ({
       const isDraggingThis = !!dragKind && typeof dragKind === 'object'
         && (dragKind.kind === 'gap-start' || dragKind.kind === 'gap-end')
         && dragKind.key === g.key;
-      const baseCol = '180,183,187';
-      const stripeColor = isDisabled ? '140,140,140' : isOverridden ? '250,250,250' : baseCol;
+      const baseCol = 'var(--cut-rgb)';
+      const stripeColor = isDisabled ? '140,140,140' : isOverridden ? 'var(--cut-over-rgb)' : baseCol;
       const baseAlpha = isDisabled ? 0.18 : (isHover || isDraggingThis || isSelected) ? 0.5 : 0.28;
       const handleColor = isDisabled
         ? 'rgba(140,140,140,0.6)'
-        : isOverridden ? 'rgba(250,250,250,0.95)' : `rgba(228,230,232,0.9)`;
+        : isOverridden ? 'rgba(var(--cut-over-rgb),0.95)' : 'rgba(var(--cut-handle-rgb),0.9)';
       const isCustom = g.kind === 'custom';
       const meta = SKIP_TYPE_META[gapType(g)];
       const typeLabel = isCustom && g.label && gapType(g) !== 'manual' ? `${meta.label} (${g.label})` : meta.label;

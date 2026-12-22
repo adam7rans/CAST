@@ -5,8 +5,6 @@ import { confirmDialog } from '../ui/Dialog';
 import { SHADER_DEFINITIONS, createStage, getShaderDefinition } from '../../lib/pipeline/registry';
 import type { PipelineStage } from '../../lib/pipeline/types';
 import { StageControls } from './StageControls';
-import { BeforePipeline } from './BeforePipeline';
-import { useBefore } from '../ui/InterfaceComparison';
 import { useStageDrag } from './useStageDrag';
 import './pipeline.css';
 
@@ -55,16 +53,14 @@ export function StageListEditor({
   sourceEnabled,
   onToggleSource,
 }: StageListProps) {
-  const before = useBefore();
   const [selected, setSelected] = useState<string | null>(
-    () => (!before && stages.find((s) => s.enabled)?.id) || stages[0]?.id || SOURCE,
+    () => stages.find((s) => s.enabled)?.id || stages[0]?.id || SOURCE,
   );
   const [animationPanel, setAnimationPanel] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const active = selected && selected !== SOURCE && !stages.some((s) => s.id === selected) ? SOURCE : selected;
   const reveal = (id: string, focus = false) => {
     setSelected(id);
-    if (before) return;
     requestAnimationFrame(() => {
       const row = root.current?.querySelector<HTMLButtonElement>('.effect-name[aria-expanded=true]');
       if (!row) return;
@@ -115,25 +111,6 @@ export function StageListEditor({
   const names = stages.map(
     ({ type }, i) => (getShaderDefinition(type)?.label ?? type) + (counts.get(type)! > 1 ? ' ' + numbers[i] : ''),
   );
-
-  if (before)
-    return (
-      <BeforePipeline
-        stages={stages}
-        selected={active}
-        names={names}
-        select={setSelected}
-        sourceLabel={sourceLabel}
-        sourceControls={sourceControls}
-        playheadSecond={playheadSecond}
-        sourceEnabled={sourceEnabled}
-        onToggleSource={onToggleSource}
-        add={add}
-        move={move}
-        remove={remove}
-        update={update}
-      />
-    );
 
   return (
     <div className="pipeline" ref={root}>

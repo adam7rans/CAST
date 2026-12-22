@@ -1,0 +1,8 @@
+/* The two small motion demos sit side by side, each over its own caption. */
+.ds-motion-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:0 var(--sp-4) }
+.ds-motion-pair > div { display:flex; flex-direction:column; min-width:0 }
+.ds-motion-pair .ds-stage,.ds-motion-pair .ds-specimen { height:160px; margin:0 0 8px; box-sizing:border-box }
+.ds-motion-pair .ds-specimen { justify-content:center }
+/* Top left, so toasts stacking up from the bottom right never cover the button. */
+.ds-motion-pair .ds-stage .page-button { position:absolute; top:var(--sp-4); left:var(--sp-4) }
+.ds-motion-pair .field { justify-content:center; gap:var(--sp-3) }

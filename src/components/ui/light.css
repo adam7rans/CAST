@@ -1,0 +1,76 @@
+/*
+ * Light theme, after Content Content's light mode: white surfaces, grey-900 text
+ * and the darker Playgrade. Switched with ui/theme.tsx. Nothing here touches footage, captions or exports.
+ */
+:root[data-theme=light]:root {
+  --rose:#9b4460; --cream:#abab88; --iris:#141b5c;
+  --playgrade:linear-gradient(-12deg,var(--rose) 0% 29.69%,var(--cream) 61.98%,var(--iris) 100%);
+  --orb:radial-gradient(circle,var(--cream),var(--rose) 40%,#1f1f1c 70%,var(--iris));
+  --spectrum:linear-gradient(112deg,var(--rose),#1f1f1c 50%,var(--iris));
+  --sheen:linear-gradient(180deg,#ffffff80,transparent);
+  --lift:inset 0 1px 0 #ffffffb0,0 1px 3px #0000001a;
+  --glow:0 10px 24px -8px #0000001a,0 1px 4px #00000014;
+  --inset:#f3f4f6; --selection-band:#11182722;
+  --inspector-top:#f3f4f6; --inspector-bottom:#f9fafb; --inspector-base:#ffffff;
+  --base:#f9fafb; --panel:#ffffff; --surface:#ffffff; --raised:#eef0f3;
+  --hover:#e5e7eb; --selected:#dfe1e6;
+  --edge:#e5e7eb; --line-strong:#d1d5db;
+  --text:#111827; --muted:#4b5563; --faint:#646b78; --on-text:#ffffff;
+  --danger:#b91c1c; --danger-bg:#fef2f2; --danger-line:#fecaca;
+  --focus:#6b7280; --scrim:rgba(17,24,39,0.4); --shadow:0 10px 24px rgba(0,0,0,0.12);
+  --wave:rgba(55,65,81,0.85); --wave-peak:rgba(55,65,81,0.3);
+  --wave-cut:rgba(156,163,175,0.7); --wave-cut-peak:rgba(156,163,175,0.3); --wave-fade:rgba(17,24,39,0.8);
+  --cut-rgb:100,108,122; --cut-over-rgb:31,41,55; --cut-handle-rgb:55,65,81;
+  --clip-tone:#4b5563; --tint:#1118271f; --word-tint:rgba(17,24,39,0.04);
+  --tick:#11182759; --tick-minor:#11182730; --label-bg:#ffffffc0;
+}
+:root[data-theme=light]:root body { color-scheme:light }
+
+/* Shared styles that name a dark color directly. */
+:root[data-theme=light]:root {
+  .action.primary { box-shadow:inset 0 1px #ffffff40,0 3px 14px #9b446026 }
+  .action.primary:hover { filter:brightness(1.15); box-shadow:0 2px 18px #9b446040 }
+  .slider-track { background:#1118271f; box-shadow:inset 0 1px 2px #0000001f }
+  .slider-value { background:#ffffff; border-color:var(--line-strong) }
+  .slider:has(input:enabled:hover) .slider-track:after { box-shadow:0 0 9px #9b446066 }
+  .field input:checked:before,.switch[aria-checked=true]:before { background:#fff }
+  .field input[type=checkbox]:before,.switch:before { background:#fff }
+
+  .sliding-tabs::before { background:#fff; box-shadow:0 1px 3px #00000024 }
+  .sliding-tabs button,.tabs.sliding-tabs button[aria-pressed] { color:var(--muted) }
+  .sliding-tabs button:is(:hover,:focus-visible,[aria-pressed=true]),
+  .tabs.sliding-tabs button:is(:hover,:focus-visible,[aria-pressed=true]) { color:var(--text) }
+  .tabs.sliding-tabs button:enabled:hover,.sliding-tabs button:enabled:hover { background:#1118270a }
+  .sliding-tabs:not(.tool-rail),.control-modes .tabs.sliding-tabs,.cast-scroll .tabs.sliding-tabs { background:var(--raised) }
+
+  [data-level=choice] button { background:#fff; border-color:var(--line-strong); color:var(--muted) }
+  [data-level=choice] button:enabled:hover { color:var(--text) }
+  [data-level=choice] button[aria-pressed=true],.tabs[data-level=choice] button[aria-pressed=true]:hover {
+    color:var(--text); border-color:transparent;
+    background:linear-gradient(#ffffffe6,#ffffffe6) padding-box,var(--playgrade) border-box;
+  }
+
+  .effect[data-open=true] { box-shadow:var(--glow) }
+  .control-modes { border-top-color:var(--edge) }
+  .effect-choice { border-color:var(--edge) }
+  .effect-choice button:hover,.effect-choice [aria-pressed=true] { color:var(--text) }
+  .effect[data-over=true] { border-color:var(--rose) }
+
+  /* Editor chrome */
+  .studio-header { background:var(--panel) }
+  .inspector { background:var(--inspector-base) }
+  .workspace .stage { background:var(--base) }
+  .preview-tools .popup>button,.transport .popup>button { border-color:var(--edge); box-shadow:0 1px 3px #00000014 }
+  .tool-rail button { color:var(--muted) }
+  .wordmark i { box-shadow:inset 0 1px 3px #fff6 }
+  .caption-settings .control-row:has(>span:last-child:empty)>.select-trigger.action,
+  .caption-settings .slider-value { background:#fff; border-color:var(--line-strong) }
+  .caption-settings .slider-track { background:#1118272e }
+
+  /* Projects screen */
+  .cdash-thumb { box-shadow:0 4px 8px #0000001a }
+  .cdash-card:hover .cdash-thumb,.cdash-card:focus-visible .cdash-thumb,
+  .cdash-row:hover .cdash-thumb,.cdash-row:focus-visible .cdash-thumb { box-shadow:0 6px 16px #0000002e }
+  .cdash-row .cdash-del { background:transparent; color:var(--muted) }
+  .cdash-btn.danger,.cdash-del:hover,.cdash-row .cdash-del:hover { color:#fff }
+}

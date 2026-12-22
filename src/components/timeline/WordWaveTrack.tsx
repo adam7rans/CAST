@@ -57,9 +57,17 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
     return () => ro.disconnect();
   }, []);
 
+  // A canvas doesn't restyle itself, so redraw when the theme changes.
+  const [themeTick, setThemeTick] = useState(0);
+  useEffect(() => {
+    const themes = new MutationObserver(() => setThemeTick((n) => n + 1));
+    themes.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    return () => themes.disconnect();
+  }, []);
+
   useEffect(() => {
     if (canvasRef.current && peaks && width > 0) drawWaveform(canvasRef.current, peaks, p.viewStart, p.viewEnd, activeCuts);
-  }, [peaks, width, p.viewStart, p.viewEnd, activeCuts]);
+  }, [peaks, width, p.viewStart, p.viewEnd, activeCuts, themeTick]);
 
   const placed = useMemo(() => layoutWords(words, p.viewStart, p.viewEnd, width), [words, p.viewStart, p.viewEnd, width]);
   const dense = width > 0 && placed.length > width / MIN_PX_PER_WORD;
@@ -96,7 +104,7 @@ export const WordWaveTrack: React.FC<Props> = (p) => {
         {/* the box is as long as the word is spoken; the slot behind it runs to the next word */}
         <div style={{
           position: 'absolute', left: 0, top: 0, width: widthPx, height: ROW_H, borderLeft: '1px solid var(--edge)',
-          background: selected ? 'rgba(156,156,156,0.5)' : cut ? 'rgba(140,140,140,0.14)' : 'rgba(255,255,255,0.05)',
+          background: selected ? 'rgba(156,156,156,0.5)' : cut ? 'rgba(140,140,140,0.14)' : 'var(--word-tint)',
         }} />
         {textRow === 0 && <div style={{ position: 'relative', height: ROW_H, overflow: 'hidden' }}><span style={textStyle}>{word.text}</span></div>}
         {textRow === 1 && <div style={{ ...textStyle, position: 'absolute', top: ROW_H, color: selected ? 'var(--text)' : cut ? 'var(--muted)' : 'var(--muted)' }}>{word.text}</div>}

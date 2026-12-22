@@ -129,7 +129,7 @@ export const PreviewTimeline: React.FC<PreviewTimelineProps> = (props) => {
               overflow: 'hidden',
               background: musicMuted ? 'var(--base)' : 'var(--base)',
               opacity: musicMuted ? 0.5 : 1,
-              transition: 'opacity 0.15s',
+              transition: 'opacity var(--motion-fast)',
             }}
           >
             <MusicTrackOverlay

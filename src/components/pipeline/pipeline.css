@@ -15,7 +15,7 @@
 .shader-option { gap:10px; padding:4px 0 }
 .effect {
   border-radius:12px; border:1px solid var(--edge); background:var(--inset);
-  transition:border-color .15s,background-color .15s;
+  transition:border-color var(--motion-fast) var(--ease),background-color var(--motion-fast) var(--ease);
 }
 .effect:not([data-open=true]):hover { background:var(--surface); border-color:var(--line-strong); box-shadow:var(--lift) }
 .effect[data-open=true] {

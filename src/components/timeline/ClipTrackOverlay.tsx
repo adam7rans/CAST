@@ -1,5 +1,6 @@
-const clipTone = '#c9cbcf';
 import React, { useState } from 'react';
+const clipTone = 'var(--clip-tone)';
+const faded = (pct: number) => `color-mix(in srgb, ${clipTone} ${pct}%, transparent)`;
 import type { MicroTimeline } from '../../lib/types';
 import { OUTRO_DUR, clamp, fmt, type DragKind } from './timelineUtils';
 
@@ -52,10 +53,10 @@ export const ClipTrackOverlay: React.FC<Props> = ({
               style={{
                 position: 'absolute', left: `${l}%`, width: `${r - l}%`,
                 top: 0, bottom: 0,
-                background: isSel ? 'var(--selection-band)' : clipTone + '22',
+                background: isSel ? 'var(--selection-band)' : faded(13),
                 boxShadow: isSel ? 'inset 0 1px #ffffff42,inset 0 -1px #ffffff30' : undefined,
-                borderLeft: `2px solid ${clipTone}${isSel ? 'ff' : '99'}`,
-                borderRight: `2px solid ${clipTone}${isSel ? 'ff' : '99'}`,
+                borderLeft: `2px solid ${faded(isSel ? 100 : 60)}`,
+                borderRight: `2px solid ${faded(isSel ? 100 : 60)}`,
                 cursor: 'pointer', zIndex: isSel ? 2 : 1,
               }}
             />
@@ -86,8 +87,8 @@ export const ClipTrackOverlay: React.FC<Props> = ({
                   background: clipTone,
                   borderRadius: 2,
                   opacity: (hoverStart || isSel) ? 1 : 0.45,
-                  boxShadow: (hoverStart || isSel) ? `0 0 6px ${clipTone}cc` : 'none',
-                  transition: 'opacity 0.1s, box-shadow 0.1s',
+                  boxShadow: (hoverStart || isSel) ? `0 0 6px ${faded(80)}` : 'none',
+                  transition: 'opacity var(--motion-fast), box-shadow var(--motion-fast)',
                 }} />
               </div>
             )}
@@ -118,8 +119,8 @@ export const ClipTrackOverlay: React.FC<Props> = ({
                   background: clipTone,
                   borderRadius: 2,
                   opacity: (hoverEnd || isSel) ? 1 : 0.45,
-                  boxShadow: (hoverEnd || isSel) ? `0 0 6px ${clipTone}cc` : 'none',
-                  transition: 'opacity 0.1s, box-shadow 0.1s',
+                  boxShadow: (hoverEnd || isSel) ? `0 0 6px ${faded(80)}` : 'none',
+                  transition: 'opacity var(--motion-fast), box-shadow var(--motion-fast)',
                 }} />
               </div>
             )}
@@ -140,9 +141,9 @@ export const ClipTrackOverlay: React.FC<Props> = ({
             style={{
               position: 'absolute', left: `${oL}%`, width: `${oR - oL}%`,
               top: 0, bottom: 0,
-              background: '#b0b2b644',
-              borderLeft: '1px solid #b0b2b6',
-              borderRight: oR < 100 ? '1px solid #b0b2b6' : 'none',
+              background: 'color-mix(in srgb, var(--muted) 27%, transparent)',
+              borderLeft: '1px solid var(--muted)',
+              borderRight: oR < 100 ? '1px solid var(--muted)' : 'none',
               pointerEvents: 'none', zIndex: 1,
             }}
           />

@@ -1,0 +1,14 @@
+.grid-controls { display:flex; flex-wrap:wrap; gap:var(--sp-3) var(--sp-6); font-size:var(--fs-sm); color:var(--muted) }
+.grid-controls label { display:flex; align-items:center; gap:var(--sp-2) }
+.grid-demo { margin-bottom:8px }
+.grid-controls { margin-bottom:var(--sp-3) }
+.grid-window { box-sizing:border-box; min-height:220px; min-width:0; overflow:hidden; background:var(--panel); border:1px solid var(--line-strong); border-radius:var(--radius-lg) }
+.grid-bar { display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--edge); font-weight:600 }
+.grid-bar .wordmark { font-size:15px }
+.grid-window .cdash-grid { padding:var(--sp-4) }
+/* Stand-ins for the video frames; the real grid shows a picture from each project. */
+.grid-demo .cdash-card:nth-child(3n+1) .cdash-thumb { background:var(--spectrum) }
+.grid-demo .cdash-card:nth-child(3n+2) .cdash-thumb { background:var(--orb) }
+.grid-demo .cdash-card:nth-child(3n) .cdash-thumb { background:var(--playgrade) }
+.grid-demo .cdash-thumb > svg { display:none }
+.grid-demo .cdash-del { display:none }

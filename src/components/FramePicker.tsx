@@ -3,6 +3,7 @@ import type { SidebarPanelProps } from './panels/SidebarPanel.types';
 import { Icon } from './ui/Icon';
 import { Popover } from './ui/Popover';
 import { MenuItem } from './ui/Menu';
+import { setRoundedCorners, useRoundedCorners } from './preview/roundedCorners';
 
 const ratios = { '1920x1080': '16:9', '1080x1080': '1:1', '1080x1350': '4:5', '1080x1920': '9:16' };
 
@@ -12,6 +13,7 @@ export function FramePicker(
     'activeGuide' | 'availableGuides' | 'setActiveGuide' | 'cropToGuide' | 'setCropToGuide'
   > & { sizeLabel?: string },
 ) {
+  const rounded = useRoundedCorners();
   return (
     <Popover
       className="push"
@@ -47,6 +49,10 @@ export function FramePicker(
           <input type="checkbox" checked={p.cropToGuide} onChange={(e) => p.setCropToGuide(e.target.checked)} />
         </label>
       )}
+      <label className="field">
+        Round corners
+        <input type="checkbox" checked={rounded} onChange={(e) => setRoundedCorners(e.target.checked)} />
+      </label>
     </Popover>
   );
 }

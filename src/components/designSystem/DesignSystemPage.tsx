@@ -1,10 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './ds.css';
-import { ColorSection, SpaceSection, TypeSection } from './Foundations';
+import { ColorSection } from './Foundations';
+import { SpaceSection } from './SpaceSection';
+import { TypeSection } from './TypeSection';
+import { GridSection } from './GridSection';
+import { PanelSection } from './PanelSection';
+import { ReadabilitySection } from './ReadabilitySection';
 import { ButtonsSection, ControlsSection, MenusSection, StatesSection } from './ComponentsDemo';
 import { AlertsSection, DialogsSection, StatusSection, ToastsSection } from './FeedbackDemo';
 import { GapsSection, InputsSection } from './InputsDemo';
 import { PipelineDemo } from './PipelineDemo';
+import { MotionSection } from './MotionSection';
+import { useTheme } from '../ui/theme';
+import { ThemeButton } from './PageControls';
 import { Icon } from '../ui/Icon';
 
 /**
@@ -13,16 +21,17 @@ import { Icon } from '../ui/Icon';
  * app. It never loads a project, so nothing here can save.
  */
 const NAV: [string, [string, string][]][] = [
-  ['Foundations', [['color', 'Color'], ['type', 'Type'], ['space', 'Space and shape']]],
-  ['Components', [['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['controls', 'Tabs, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details'], ['states', 'States']]],
+  ['Foundations', [['color', 'Color'], ['type', 'Type'], ['readability', 'Readability'], ['space', 'Space and shape'], ['motion', 'Motion']]],
+  ['Components', [['panel', 'Inspector panel'], ['grid', 'Projects grid'], ['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['controls', 'Tabs, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details'], ['states', 'States']]],
   ['Feedback', [['toasts', 'Toasts'], ['status', 'Status and progress'], ['alerts', 'Alerts'], ['dialogs', 'Dialogs']]],
   ['Review', [['gaps', 'Not on the system yet']]],
 ];
 
+export type Nav = [string, [string, string][]][];
 const IDS = NAV.flatMap(([, links]) => links.map(([id]) => id));
 
 /** The section being read: the last one whose top has passed a line a third of the way down the page. */
-function useActiveSection(page: React.RefObject<HTMLDivElement>) {
+export function useActiveSection(page: React.RefObject<HTMLDivElement>, IDS: string[]) {
   const [active, setActive] = useState(IDS[0]);
   useEffect(() => {
     const el = page.current;
@@ -44,13 +53,14 @@ function useActiveSection(page: React.RefObject<HTMLDivElement>) {
     el.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
-  }, [page]);
+  }, [page, IDS]);
   return active;
 }
 
 export const DesignSystemPage: React.FC = () => {
   const page = useRef<HTMLDivElement>(null);
-  const active = useActiveSection(page);
+  const active = useActiveSection(page, IDS);
+  const [theme, setTheme] = useTheme('cast.theme', 'dark');
   return (
   <div className="ds-page" ref={page}>
     <nav className="ds-nav" aria-label="Design system sections">
@@ -63,19 +73,26 @@ export const DesignSystemPage: React.FC = () => {
           ))}
         </React.Fragment>
       ))}
+      <div className="ds-nav-foot">
+        <ThemeButton theme={theme} onChange={setTheme} />
+      </div>
     </nav>
     <main className="ds-main">
       <header>
         <h1>CAST design system</h1>
         <p className="ds-lede">
-          The editor pairs dark surfaces with PP Mori and a pastel gradient called Playgrade.
+          The editor has a dark and a light mode, with PP Mori and a gradient called Playgrade.
           Try the controls here without changing your projects. The examples share the editor’s components and{' '}
           <code>tokens.css</code>.
         </p>
       </header>
       <ColorSection />
       <TypeSection />
+      <ReadabilitySection />
       <SpaceSection />
+      <MotionSection />
+      <PanelSection />
+      <GridSection />
       <ButtonsSection />
       <MenusSection />
       <ControlsSection />

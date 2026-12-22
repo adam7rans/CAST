@@ -12,7 +12,7 @@ export const SaveConflictBanner: React.FC = () => (
       position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 10000,
       maxWidth: 'calc(100vw - 32px)', display: 'flex', alignItems: 'center', gap: 12,
       background: 'var(--danger-bg)', border: '1px solid var(--danger)', color: 'var(--danger)',
-      borderRadius: 6, padding: '10px 14px', fontSize: 12, boxShadow: '0 6px 24px rgba(0,0,0,0.5)',
+      borderRadius: 6, padding: '10px 14px', fontSize: 12, boxShadow: 'var(--shadow)',
     }}
   >
     <span>

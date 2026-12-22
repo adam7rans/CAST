@@ -1,5 +1,4 @@
 import React from 'react';
-import { useBefore } from './ui/InterfaceComparison';
 import { Icon } from './ui/Icon';
 import { Popover } from './ui/Popover';
 import { SaveConflictBanner } from './SaveConflictBanner';
@@ -24,15 +23,10 @@ export function ProjectBar({ activeProject, busy }: Pick<SidebarPanelProps, 'act
 }
 
 export function ProjectDetails({
-  activeProject,
-  videoInfo,
-  audioInfo,
   saveStatus,
-}: Pick<SidebarPanelProps, 'activeProject' | 'videoInfo' | 'audioInfo' | 'saveStatus'>) {
-  const before = useBefore();
+}: Pick<SidebarPanelProps, 'saveStatus'>) {
   const { state, at } = saveStatus;
   const failed = state === 'error' || state === 'conflict';
-  const optimized = activeProject?.videoOptimizationResult;
   return (
     <>
       {state !== 'idle' && (
@@ -52,19 +46,6 @@ export function ProjectDetails({
         </span>
       )}
       {state === 'conflict' && <SaveConflictBanner />}
-      {before && (
-        <Popover align="left" title="Project details" trigger={() => <Icon name="info" size={16} />}>
-          <span>{videoInfo?.name ?? audioInfo?.name ?? 'No media'}</span>
-          {videoInfo && (
-            <span>
-              {videoInfo.w} × {videoInfo.h}
-            </span>
-          )}
-          {optimized && <span>Black and white · {Math.round(optimized.optimizedBytes / 1e6)} MB</span>}
-          {activeProject?.hasTranscript && <span>Transcript available</span>}
-          {at && <span className="muted">Last saved {new Date(at).toLocaleTimeString()}</span>}
-        </Popover>
-      )}
     </>
   );
 }
