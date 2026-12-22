@@ -46,3 +46,18 @@ mobile/ios/build/
 
 # Swift build output
 .build/
+
+# Private notes, local tools and scratch output: kept on this Mac, never published
+/.claude/
+/.hermes/
+/CAST-frontend-design-reference/
+/CAST-frontend-design-reference.zip
+/GEMINI.md
+/YOUTUBE_AUTO_UPLOAD_SPEC.md
+/docs/editorial-history.md
+/docs/learning-system-plan.md
+/docs/personal-editing-model.md
+/docs/personal-editor.md
+/docs/youtube-audit/
+/output/
+/tmp/
