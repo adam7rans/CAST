@@ -38,6 +38,8 @@ export interface QualityTestSource {
   exportId: string;
   name: string;
   size: number;
+  /** The clip's length; test start times are inside it. */
+  durationSec?: number;
 }
 
 export interface QualityTestResult {

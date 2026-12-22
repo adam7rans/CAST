@@ -211,7 +211,6 @@ export const SidebarContent: React.FC<SidebarPanelProps> = (p) => {
         {exportSubTab === 'tests' && (
           <ExportTestSection
             projectId={p.activeProjectId}
-            initialOffsetSec={p.playheadSecond}
             addToast={p.addToast}
           />
         )}

@@ -1,14 +1,21 @@
 export const BASE = '/api';
 
+/** An API failure: `message` is for people, `detail` is the technical text to copy. */
+export class ApiError extends Error {
+  constructor(message: string, readonly detail?: string) { super(message); }
+}
+
 export async function fetchJson<T>(url: string, init?: RequestInit, errorMessage?: string): Promise<T> {
   const res = await fetch(url, init);
   if (!res.ok) {
     let message = errorMessage ?? `Request failed (${res.status})`;
+    let detail: string | undefined;
     try {
-      const body = await res.json() as { error?: string };
+      const body = await res.json() as { error?: string; detail?: string };
       if (body?.error) message = body.error;
+      if (typeof body?.detail === 'string') detail = body.detail;
     } catch {}
-    throw new Error(message);
+    throw new ApiError(message, detail);
   }
   return res.json();
 }

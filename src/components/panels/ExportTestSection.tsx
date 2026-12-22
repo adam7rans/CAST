@@ -4,23 +4,26 @@ import {
   listQualityTestSources, openExportFolder, runQualityTests,
   type QualityTestResult, type QualityTestSource,
 } from '../../lib/projectApi';
+import { ApiError } from '../../lib/projectApi.shared';
 import { Section } from '../Controls';
 import type { Toast } from '../StatusToast';
 
 interface Props {
   projectId: string | null;
-  initialOffsetSec: number;
-  addToast: (message: string, type?: Toast['type'], sticky?: boolean) => number;
+  addToast: (message: string, type?: Toast['type'], sticky?: boolean, detail?: string) => number;
 }
+
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
 function formatMB(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec, addToast }) => {
+export const ExportTestSection: React.FC<Props> = ({ projectId, addToast }) => {
   const [sources, setSources] = useState<QualityTestSource[]>([]);
   const [sourceName, setSourceName] = useState<string>('');
-  const [offsetSec, setOffsetSec] = useState<number>(() => Math.max(0, Math.round(initialOffsetSec)));
+  // Seconds into the chosen exported clip (not the full recording).
+  const [offsetSec, setOffsetSec] = useState<number>(0);
   const [lengthSec, setLengthSec] = useState<number>(5);
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<QualityTestResult[] | null>(null);
@@ -41,6 +44,12 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
       .catch(() => {});
   }, [projectId]);
 
+  const clipSec = sources.find((s) => s.name === sourceName)?.durationSec ?? 0;
+  const latestStart = clipSec > 0 ? Math.max(0, Math.floor(clipSec - lengthSec)) : undefined;
+  useEffect(() => {
+    if (latestStart !== undefined && offsetSec > latestStart) setOffsetSec(latestStart);
+  }, [latestStart, offsetSec]);
+
   const run = async () => {
     if (!projectId || running) return;
     setRunning(true);
@@ -54,7 +63,7 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
       setTestedSource(`${r.source.name} @ ${r.source.offsetSec.toFixed(0)}s`);
       addToast(`Quality test done: ${r.results.length} variants from ${r.source.name}`, 'success');
     } catch (e) {
-      addToast(e instanceof Error ? e.message : 'Quality test failed', 'error');
+      addToast(e instanceof Error ? e.message : 'Quality test failed', 'error', false, e instanceof ApiError ? e.detail : undefined);
     } finally {
       setRunning(false);
     }
@@ -82,18 +91,20 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, initialOffsetSec
               onChange={setSourceName}
               style={{ flex: 2, minWidth: 140 }}
             />
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
-              @
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--muted)', fontSize: 'var(--fs-sm)' }}>
+              Start at
               <input
                 type="number"
                 min={0}
+                max={latestStart}
                 step={1}
                 value={offsetSec}
-                onChange={(e) => setOffsetSec(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => setOffsetSec(Math.min(latestStart ?? Infinity, Math.max(0, Number(e.target.value) || 0)))}
                 disabled={running}
-                style={{ width: 56, background: 'var(--panel)', border: '1px solid var(--edge)', borderRadius: 4, color: 'var(--text)', padding: '4px 6px', fontSize: 12, fontFamily: 'inherit' }}
+                className="text-field"
+                style={{ width: 64 }}
               />
-              s
+              s{clipSec > 0 && <> of {clock(clipSec)}</>}
             </label>
             <MenuSelect
               label="Test length"

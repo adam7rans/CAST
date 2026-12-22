@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export interface Toast {
   id: number;
@@ -6,6 +6,8 @@ export interface Toast {
   message: string;
   /** If true, won't auto-dismiss */
   sticky?: boolean;
+  /** Technical text (a command's output) that Copy includes for an agent. */
+  detail?: string;
 }
 
 interface Props {
@@ -18,6 +20,14 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
     ? {bg:'var(--danger-bg)',border:'var(--danger-line)',text:'var(--danger)',dot:'var(--danger)'}
     : {bg:'var(--raised)',border:'var(--edge)',text:'var(--text)',dot:'var(--muted)'};
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    const text = toast.detail ? `${toast.message}\n\n${toast.detail}` : toast.message;
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }).catch(() => {});
+  };
 
   useEffect(() => {
     // Errors stay until closed (×) so a long message can be read in full.
@@ -38,7 +48,7 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
       gap: 10,
       boxShadow: 'var(--shadow)',
       minWidth: 260,
-      maxWidth: 340,
+      maxWidth: 360,
       animation: 'toast-in var(--motion-fast) var(--ease)',
     }}>
       {/* indicator dot / spinner */}
@@ -54,8 +64,22 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
           background: c.dot, marginTop: 4, flexShrink: 0,
         }} />
       )}
-      <span style={{ flex: 1, fontSize: 12, color: c.text, lineHeight: 1.5 }}>{toast.message}</span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {/* Long text wraps and scrolls inside the box, and can be selected. */}
+        <span style={{
+          fontSize: 12, color: c.text, lineHeight: 1.5, overflowWrap: 'anywhere', userSelect: 'text',
+          maxHeight: 160, overflowY: 'auto',
+        }}>{toast.message}</span>
+        {toast.type === 'error' && (
+          <button type="button" className="action quiet" onClick={copy}
+            style={{ alignSelf: 'flex-start', minHeight: 'var(--control-h-sm)', padding: '2px 8px', fontSize: 'var(--fs-sm)', color: c.text }}>
+            {copied ? 'Copied' : toast.detail ? 'Copy error and details' : 'Copy error'}
+          </button>
+        )}
+      </div>
       <button
+        type="button"
+        aria-label="Close"
         onClick={onDismiss}
         style={{
           background: 'none', border: 'none', color: c.text, cursor: 'pointer',

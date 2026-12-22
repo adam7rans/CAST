@@ -56,6 +56,12 @@ function probeJson(file: string): any {
   return JSON.parse(out);
 }
 
+function durationOf(file: string): number {
+  try { return Number(probeJson(file)?.format?.duration) || 0; } catch { return 0; }
+}
+
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
 function listFinishedMp4s(projectId: string): Array<{ file: string; exportId: string; name: string; size: number }> {
   const root = path.join(projectDir(projectId), 'exports');
   if (!fs.existsSync(root)) return [];
@@ -86,6 +92,7 @@ qualityTestsRoutes.get('/:id/quality-tests/sources', (req, res) => {
       exportId: s.exportId,
       name: s.name,
       size: s.size,
+      durationSec: durationOf(s.file),
     })),
   });
 });
@@ -108,6 +115,16 @@ qualityTestsRoutes.post('/:id/quality-tests', (req, res) => {
     ?? listFinishedMp4s(id)[0];
   if (!match) {
     res.status(400).json({ error: 'Export a clip first — there is no finished video to test on yet.' });
+    return;
+  }
+
+  // Times are inside the chosen clip, not the full recording.
+  const clipSec = durationOf(match.file);
+  if (clipSec > 0 && offsetSec + 1 > clipSec) {
+    const latest = Math.max(0, Math.floor(clipSec - lengthSec));
+    res.status(400).json({
+      error: `That clip is only ${clock(clipSec)} long, so the test can't start at ${clock(offsetSec)}. Pick a start between 0:00 and ${clock(latest)}.`,
+    });
     return;
   }
 
@@ -168,6 +185,10 @@ qualityTestsRoutes.post('/:id/quality-tests', (req, res) => {
       results,
     });
   } catch (e: any) {
-    res.status(500).json({ error: `Quality test failed: ${e instanceof Error ? e.message : String(e)}` });
+    fs.rmSync(dir, { recursive: true, force: true });
+    res.status(500).json({
+      error: "The quality test couldn't encode this clip. Copy the details to see why.",
+      detail: e instanceof Error ? e.message : String(e),
+    });
   }
 });

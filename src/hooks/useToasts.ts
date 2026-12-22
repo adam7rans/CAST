@@ -5,9 +5,9 @@ export function useToasts() {
   const toastCounter = useRef(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const addToast = useCallback((message: string, type: Toast['type'] = 'info', sticky = false) => {
+  const addToast = useCallback((message: string, type: Toast['type'] = 'info', sticky = false, detail?: string) => {
     const id = ++toastCounter.current;
-    setToasts(t => [...t.slice(-4), { id, message, type, sticky }]);
+    setToasts(t => [...t.slice(-4), { id, message, type, sticky, detail }]);
     return id;
   }, []);
 
