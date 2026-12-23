@@ -15,11 +15,14 @@ html[data-embedded] .ds-nav-foot, html[data-embedded] .show-top, html[data-embed
 /* The section list starts under the website's back arrow (--back-left, passed in by
    the website), and fades out beneath it when the list scrolls. */
 html[data-beside] .ds-page { grid-template-columns:calc(var(--back-left, 32px) + 200px) minmax(0,1fr) }
-html[data-beside] .ds-nav { display:flex; padding:67px var(--sp-3) var(--sp-6) calc(var(--back-left, 32px) - 10px);
+html[data-beside] .ds-nav { display:flex; margin-top:84px; top:84px; height:calc(100vh - 84px);
+  padding:0 var(--sp-3) var(--sp-6) calc(var(--back-left, 32px) - 10px);
   scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent;
-  /* The fade covers the list only: a solid strip down the right keeps the scrollbar whole. */
-  -webkit-mask:linear-gradient(to bottom, transparent 58px, #000 86px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;
-  mask:linear-gradient(to bottom, transparent 58px, #000 86px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat }
+  /* The list (and its scrollbar) starts level with its first heading, below the arrow.
+     Items fade out at that edge; a solid strip down the right keeps the scrollbar whole. */
+  -webkit-mask:linear-gradient(to bottom, transparent, #000 18px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;
+  mask:linear-gradient(to bottom, transparent, #000 18px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat }
+html[data-beside] .ds-nav .ds-group:first-of-type { margin-top:3px }
 @media(min-width:700px) and (max-width:860px) {
   html[data-embedded]:not([data-beside]) .ds-page { grid-template-columns:190px minmax(0,1fr) }
   html[data-embedded]:not([data-beside]) .ds-nav { display:flex }
