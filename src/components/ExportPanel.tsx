@@ -10,14 +10,19 @@ import { fmt } from './timeline/timelineUtils';
 import { Toggle, Slider } from './Controls';
 import { Icon } from './ui/Icon';
 import type { SidebarPanelProps } from './panels/SidebarPanel.types';
+import { NumberField } from './ui/NumberField';
+import type { IconName } from './ui/Icon';
+import { Disclosure } from './ui/Disclosure';
 
 function Numeric({
+  icon,
   label,
   value,
   min,
   max,
   change,
 }: {
+  icon: IconName;
   label: string;
   value: number;
   min: number;
@@ -27,21 +32,7 @@ function Numeric({
   return (
     <label className="field">
       {label}
-      <input
-        type="number"
-        key={value}
-        min={min}
-        max={max}
-        defaultValue={value}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-        }}
-        onBlur={(e) => {
-          const input = e.currentTarget;
-          if (input.validity.valid && input.value && input.valueAsNumber !== value) change(input.valueAsNumber);
-          else input.value = String(value);
-        }}
-      />
+      <NumberField icon={icon} label={label} value={value} min={min} max={max} onChange={change} />
     </label>
   );
 }
@@ -100,11 +91,11 @@ export function ExportPanel(p: SidebarPanelProps) {
           </div>
         ) : (
           <>
-            <Numeric label="Width" value={width} min={64} max={7680} change={(width) => set({ width })} />
-            <Numeric label="Height" value={height} min={64} max={4320} change={(height) => set({ height })} />
+            <Numeric icon="width" label="Width" value={width} min={64} max={7680} change={(width) => set({ width })} />
+            <Numeric icon="height" label="Height" value={height} min={64} max={4320} change={(height) => set({ height })} />
           </>
         )}
-        <Numeric label="Frame rate (fps)" value={params.fps} min={1} max={120} change={(fps) => set({ fps })} />
+        <Numeric icon="film" label="Frame rate (fps)" value={params.fps} min={1} max={120} change={(fps) => set({ fps })} />
         <Toggle
           label="Invert output"
           value={!!params.invertFinalOutput}
@@ -117,8 +108,7 @@ export function ExportPanel(p: SidebarPanelProps) {
           <Slider label="Outro volume" min={0} max={1} value={p.outroVolume} onChange={p.setOutroVolume} />
         </>
       )}
-      <details>
-        <summary>Output details</summary>
+      <Disclosure title="Output details">
         <div className="muted" style={{ display: 'grid', gap: 7, overflowWrap: 'anywhere' }}>
           <span>
             Source {fmt(range.start)} – {fmt(range.end)}
@@ -143,7 +133,7 @@ export function ExportPanel(p: SidebarPanelProps) {
           <span>Frames · {filename}_00001.png …</span>
           <span>CAST combines these frames into a video in the project’s export folder.</span>
         </div>
-      </details>
+      </Disclosure>
       <button
         className="action primary export-action"
         disabled={job.busy || !p.activeProjectId}

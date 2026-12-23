@@ -7,6 +7,8 @@ export interface TabDef<T extends string> {
   icon?: IconName;
   disabled?: boolean;
   divider?: boolean;
+  /** Names an icon-only tab. */
+  title?: string;
 }
 
 export const railStyle = (index: number, count: number) =>
@@ -40,6 +42,8 @@ export function TabBar<T extends string>({
           key={t.value}
           disabled={t.disabled}
           aria-pressed={t.value === value}
+          aria-label={t.title}
+          title={t.title}
           onClick={() => onChange(t.value)}
         >
           {t.icon && <Icon name={t.icon} size={17} />}

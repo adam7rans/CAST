@@ -37,15 +37,14 @@ export function ReadabilitySection() {
     <section className="ds-section" id="readability">
       <h2>Readability</h2>
       <p>Paragraphs run 50 to 70 characters a line, counting spaces. Set their width with <code>--measure</code>.</p>
-      <div className="ds-card read">
+      <div className="ds-card read ds-fit">
         <p ref={sample} className="read-sample">{SAMPLE}</p>
         <ol className="read-count" aria-label="Characters on each line">
-          {lines.map((n, i) => <li key={i} className="ds-meta">{n}</li>)}
+          {lines.map((n, i) => <li key={i} className="ds-meta">{n} characters</li>)}
         </ol>
       </div>
       <p className="ds-caption">
-        On wider screens, the numbers count each line of the sample live. A last line can be shorter, and so can labels, buttons and
-        spaces too narrow to fit 50.
+        The numbers count each line live. Last lines and narrow spaces can fall under 50.
       </p>
     </section>
   );

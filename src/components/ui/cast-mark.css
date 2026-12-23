@@ -1,0 +1,4 @@
+/* Sized to the capitals beside it. PP Mori's capitals sit a little above the middle of the line. */
+.cast-mark { width:.86em; height:.87em; flex:none; position:relative; top:-.09em }
+.cast-mark-light, :root[data-theme=light] .cast-mark-dark { display:none }
+:root[data-theme=light] .cast-mark-light { display:inline }

@@ -6,26 +6,64 @@ import { TabBar } from '../Tabs';
 import { Section, Slider, Toggle } from '../Controls';
 import { PillToggle } from '../LayerToggle';
 
+const KINDS: [name: string, kind: string, icon: 'download' | 'plus' | 'trash' | null, label: string][] = [
+  ['Primary', 'primary', 'download', 'Export clip'], ['Secondary', '', null, 'Detect fillers'],
+  ['Quiet', 'quiet', 'plus', 'Start clip'], ['Danger', 'danger', 'trash', 'Delete clip'],
+];
+
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
 const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="ds-caption">{children}</p>;
+
+/** The dropdown's row: the real <Select> under Rest, then still copies of its button. */
+function DropdownRow() {
+  const [speed, setSpeed] = useState(1);
+  return (
+    <tr>
+      <th scope="row">Dropdown</th>
+      <td><Select label="Playback speed" value={speed} onChange={setSpeed} options={SPEEDS.map((n) => ({ value: n, label: `${n}×` }))} /></td>
+      {['ds-hover', 'ds-fake-focus', ''].map((state, i) => (
+        <td key={i}>
+          <button className={`action select-trigger ds-held ${state}`} tabIndex={-1} aria-hidden="true" disabled={i === 2}>
+            <span>{speed}×</span><Icon name="chev" size={12} />
+          </button>
+        </td>
+      ))}
+    </tr>
+  );
+}
 
 export function ButtonsSection() {
   return (
     <section className="ds-section" id="buttons">
       <h2>Buttons</h2>
-      <p>Four kinds. A screen has at most one primary action. Destructive actions are red and always ask first.</p>
-      <div className="ds-specimen">
-        <button className="action primary"><Icon name="download" />Export clip</button>
-        <button className="action">Detect fillers</button>
-        <button className="action quiet"><Icon name="plus" />Start clip</button>
-        <button className="action danger"><Icon name="trash" />Delete clip</button>
-        <button className="action" disabled>Disabled</button>
+      <p>Four kinds of action, and a dropdown that opens a list. A screen has at most one primary action. Destructive actions are red and always ask first.</p>
+      <div className="ds-specimen ds-states">
+        <table>
+          <thead><tr><td />{['Rest', 'Hover', 'Keyboard focus', 'Disabled'].map((state) => <th key={state} scope="col">{state}</th>)}</tr></thead>
+          <tbody>
+            {KINDS.map(([name, kind, icon, label]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td><button className={'action ' + kind}>{icon && <Icon name={icon} />}{label}</button></td>
+                {/* The other states are held still to be compared; the one under Rest is live. */}
+                {['ds-hover', 'ds-fake-focus', ''].map((state, i) => (
+                  <td key={i}>
+                    <button className={`action ${kind} ds-held ${state}`} tabIndex={-1} aria-hidden="true" disabled={i === 2}>
+                      {icon && <Icon name={icon} />}{label}
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <DropdownRow />
+          </tbody>
+        </table>
       </div>
-      <Caption>Primary <code>action primary</code> · Secondary <code>action</code> · Quiet <code>action quiet</code> · Danger <code>action danger</code></Caption>
+      <Caption>Primary <code>action primary</code> · Secondary <code>action</code> · Quiet <code>action quiet</code> · Danger <code>action danger</code> · Dropdown <code>{'<Select>'}</code>. Press Tab to see the focus ring.</Caption>
     </section>
   );
 }
-
-const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export function MenusSection() {
   const [speed, setSpeed] = useState(1);
@@ -63,7 +101,6 @@ export function MenusSection() {
 }
 
 export function ControlsSection() {
-  const [tab, setTab] = useState('style');
   const [choice, setChoice] = useState('line');
   const [chips, setChips] = useState({ um: true, like: true, hedges: false });
   const [crop, setCrop] = useState(true);
@@ -71,12 +108,9 @@ export function ControlsSection() {
   const [gap, setGap] = useState(300);
   return (
     <section className="ds-section" id="controls">
-      <h2>Tabs, chips, switches and sliders</h2>
-      <p>A sliding highlight marks the active panel. An outline and a tinted fill mark a selected value.</p>
-      <div className="ds-specimen column">
-        <TabBar label="Caption controls" variant="sub" value={tab} onChange={setTab} tabs={[
-          { value: 'style', label: 'Style' }, { value: 'position', label: 'Position' }, { value: 'effects', label: 'Effects' },
-        ]} />
+      <h2>Choices, chips, switches and sliders</h2>
+      <p>These change a setting. An outline and a tinted fill mark the chosen value, and a filled chip is switched on.</p>
+      <div className="ds-specimen column narrow">
         <TabBar label="Caption type" variant="choice" value={choice} onChange={setChoice} tabs={[
           { value: 'line', label: 'Lines' }, { value: 'word', label: 'Word' },
         ]} />
@@ -86,7 +120,7 @@ export function ControlsSection() {
           ))}
         </div>
       </div>
-      <Caption>Tabs <code>{'<TabBar>'}</code> · Toggle chips <code>{'<PillToggle>'}</code> (an <code>action quiet</code> with <code>aria-pressed</code>)</Caption>
+      <Caption>Choice <code>{'<TabBar variant="choice">'}</code> · Toggle chips <code>{'<PillToggle>'}</code> (an <code>action quiet</code> with <code>aria-pressed</code>)</Caption>
       <div className="ds-inspector">
         <Section title="Skip silence" help="Removes pauses longer than the gap." enabled={on} onToggle={setOn}>
           <Slider label="Min gap (ms)" value={gap} min={0} max={2000} step={10} onChange={setGap} />
@@ -94,24 +128,6 @@ export function ControlsSection() {
         <Toggle label="Crop output" value={crop} onChange={setCrop} />
       </div>
       <Caption>Inspector section <code>{'<Section>'}</code> with ⓘ help and switch · Slider row <code>{'<Slider>'}</code> · Field switch <code>{'<Toggle>'}</code></Caption>
-    </section>
-  );
-}
-
-export function StatesSection() {
-  return (
-    <section className="ds-section" id="states">
-      <h2>States</h2>
-      <p>The same states everywhere. A mouse click never leaves a ring. Keyboard focus shows a thin grey one.</p>
-      <div className="ds-specimen">
-        <button className="action quiet">Rest</button>
-        <button className="action quiet" style={{ background: 'var(--hover)', color: 'var(--text)' }}>Hover</button>
-        <button className="action quiet" aria-pressed>Selected</button>
-        <button className="action quiet ds-fake-focus">Keyboard focus</button>
-        <button className="action quiet" disabled>Disabled</button>
-        <button className="action danger">Danger</button>
-      </div>
-      <Caption>Press Tab on this page to see real keyboard focus move through the controls.</Caption>
     </section>
   );
 }

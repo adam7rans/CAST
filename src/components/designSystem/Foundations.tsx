@@ -45,8 +45,8 @@ const COLOR_GROUPS: { title: string; tokens: [string, string][] }[] = [
   ] },
   { title: 'Playgrade', tokens: [
     ['--rose','Warm stop'], ['--cream','Middle stop'], ['--iris','Cool stop'],
-    ['--playgrade','Slider tracks'], ['--orb','Slider handles and CAST mark'],
-    ['--spectrum','Switches and primary actions'],
+    ['--playgrade','Outline of a chosen value'], ['--orb','Effect thumbnails and dots'],
+    ['--spectrum','Switches and primary buttons'], ['--slider-fill','Slider tracks'],
   ] },
   { title: 'Danger', tokens: [
     ['--danger', 'Errors, destructive actions'],
@@ -66,10 +66,13 @@ export function ColorSection() {
           <div className="muted" style={{ marginBottom: 10 }}>{g.title}</div>
           <div className="ds-grid">
             {g.tokens.map(([name, use]) => (
-              <div className="ds-card" key={name}>
+              <div className="ds-card ds-color" key={name}>
                 <div className="ds-swatch" style={{ background: `var(${name})` }} />
-                <div className="ds-token">{name}</div>
-                <div className="ds-meta">{values[name]?.startsWith('#') ? values[name] + ' · ' : ''}{use}</div>
+                <div className="ds-color-text">
+                  <div className="ds-token">{name}</div>
+                  <div className="ds-meta">{values[name]?.includes('gradient(') ? 'Gradient' : values[name]}</div>
+                  <div className="ds-meta">{use}</div>
+                </div>
               </div>
             ))}
           </div>

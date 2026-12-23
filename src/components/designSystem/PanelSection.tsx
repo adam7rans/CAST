@@ -91,8 +91,7 @@ export function PanelSection() {
         )}
       </div>
       <p className="ds-caption">
-        The editor’s own tabs, icon row and controls, with example settings. Colors: <code>--inspector-top</code>,{' '}
-        <code>--inspector-bottom</code> and <code>--inspector-base</code>. Fade depth: <code>--scroll-fade</code>.
+        The editor’s own panel, with example settings. Fade depth: <code>--scroll-fade</code>.
       </p>
     </section>
   );

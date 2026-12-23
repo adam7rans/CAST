@@ -21,7 +21,7 @@ To change how something looks everywhere, change the token or the class, not the
 ## Principles
 
 1. Keep the footage separate from the interface. A theme change must never change rendered frames, media colors or project settings.
-2. Use Playgrade on active controls, slider tracks and primary actions. The waveform and playback icons stay neutral. Use the Before and After controls above the preview to compare both interfaces on the same editing session.
+2. Use Playgrade on active controls and primary actions. The waveform and playback icons stay neutral. Use the Before and After controls above the preview to compare both interfaces on the same editing session.
 3. Pair color with a second cue such as a check, underline, switch position or handle.
 4. Keep keyboard focus visible. Support keyboard reordering and pointer dragging.
 5. Opening an effect or changing its control view must leave the project untouched.
@@ -39,7 +39,7 @@ Drag the grip to reorder. With the grip focused, press ↑ or ↓. The actions m
 | Token | Value | Use |
 | --- | --- | --- |
 | `--rose`, `--cream`, `--iris` | #ffc1d5, #feffe3, #97a1fb | Playgrade stops |
-| `--playgrade`, `--orb`, `--spectrum` | Angled, radial and horizontal gradients | Slider, grip and primary controls |
+| `--playgrade`, `--orb`, `--spectrum` | Angled, radial and horizontal gradients | Primary controls, grips and dots; `--spectrum` fills switches. Sliders use `--slider-fill` (blue to pale yellow in dark, the switch's gradient in light) with a flat `--text` handle |
 | `--inset` | #101011 | Effect rows and transcript |
 | `--base` | #0b0b0c | App canvas, header, timeline |
 | `--panel` | #141415 | Inspector, cards |
@@ -86,7 +86,7 @@ Paragraph text, meaning anything a person reads as sentences, runs **50 to 70 ch
 ## Projects grid
 
 - Every card is the same height (the zoom slider) and as wide as its video's shape; nothing is cropped to fit.
-- Cards glide to new places when the window or zoom changes (`dashboard/useFlip.ts`, resize speed, snappy curve). Reduce Motion turns that off.
+- Zooming eases the card size itself every frame (`dashboard/glide.ts`), so pictures and time badges never stretch; a card that changes row or column slides there (resize speed, `--ease-slide`). When the window narrows, cards slide to new places without resizing (`dashboard/useFlip.ts`). Reduce Motion turns all of this off.
 - Titles stay on one line and truncate; the full name shows on hover.
 
 ## Components
@@ -138,6 +138,7 @@ A toggle chip is `action quiet` with `aria-pressed`. When pressed, it fills with
 | Field row | `label.field`: label left, control right. |
 | Section | `Section` from `Controls.tsx`: title, optional switch, ⓘ help, reset. |
 | Slider row | `Slider` from `Controls.tsx`: label, track, number box. |
+| Number box | `NumberField` from `ui/NumberField.tsx`: no spinner arrows. Drag its icon sideways to change the value (Shift for ten times), or type. Slider rows keep their track. |
 | Help | A small ⓘ `Popover`. Never hide a consequence inside help. For a one-line hint in a crowded bar, use `InfoTip` from `ui/InfoTip.tsx`: it opens on hover or focus. |
 | Text field | `.text-field` for a text box or read-only value beside an action button, as in Presets. |
 | Dialog | `confirmDialog`, `promptDialog`, `alertDialog` from `ui/Dialog.tsx`. A dialog that must show progress in place (Delete project) uses the same `dialog-scrim`, `dialog` and `dialog-actions` classes. Never the browser's `confirm` / `prompt` / `alert`. Pass `danger` for destructive actions: red button, Cancel focused first. |
@@ -192,7 +193,7 @@ CSS names are in `ui/tokens.css`, `MOTION` in `lib/designTokens.ts`. Under Reduc
 
 ## Public showcase
 
-`npm run build:showcase` builds `src/showcase/` from the real components into `../w3rk17/public/portfolio/side-projects/cast/design-system/`. Run it after changing a component, then publish the website. It is linked from the intro of the site's CAST project page, at `/portfolio/side-projects/cast/design-system/`.
+`npm run build:showcase` builds `src/showcase/` from the real components into `../w3rk17/public/cast-design-system/`. The website shows it beside its own sidebar, in a frame at `/portfolio/side-projects/cast/design-system/`. Run it after changing a component, then publish the website. It is linked from the intro of the site's CAST project page.
 
 ## Not tokens
 

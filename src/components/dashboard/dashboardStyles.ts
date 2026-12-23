@@ -21,10 +21,6 @@ export const DASHBOARD_CSS = `
 .cdash-btn.danger { background: ${C.red}; border-color: ${C.red}; color: var(--text); }
 .cdash-btn.danger:hover { background: var(--danger); }
 .cdash-btn:disabled { opacity: .5; cursor: default; }
-.cdash-seg { display: inline-flex; border: 1px solid ${C.line2}; border-radius: 6px; overflow: hidden; }
-.cdash-seg button { height: 28px; width: 34px; display: grid; place-items: center; border: 0;
-  background: ${C.chip}; color: ${C.faint}; cursor: pointer; }
-.cdash-seg button[aria-pressed="true"] { background: var(--surface); color: ${C.text}; }
 .cdash-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 26px 20px; }
 .cdash-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; cursor: pointer; outline: none; }
 .cdash-thumb { position: relative; width: 100%; display: grid; place-items: center; overflow: hidden;
@@ -69,7 +65,6 @@ export const DASHBOARD_CSS = `
 .cdash-row .cdash-name { font-size: 12px; }
 .cdash-meta { flex-shrink: 0; font-size: 11px; color: color-mix(in srgb, var(--text) 45%, transparent); text-align: right; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.cdash-size { width: 110px; accent-color: var(--text); animation: cdash-fade .25s ease-out; }
 @keyframes cdash-fade { from { opacity: 0; } }
 @media (max-width: 860px) {
   .cdash-row .cdash-wide { display: none; }

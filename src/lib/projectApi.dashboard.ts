@@ -18,6 +18,8 @@ export interface ProjectSummary {
   sizeBytes: number;
   hasThumbnail: boolean;
   thumbnailKey: string | null;
+  /** A bundled picture, for sample cards that have no project behind them. */
+  sampleThumbnail?: string;
   processing: boolean;
   preparationLabel?: string;
   isNew?: boolean;
@@ -34,6 +36,7 @@ export function listProjectSummaries(): Promise<ProjectSummaries> {
 }
 
 export function projectThumbnailUrl(project: ProjectSummary): string | null {
+  if (project.sampleThumbnail) return project.sampleThumbnail;
   if (!project.hasThumbnail) return null;
   return `${BASE}/projects/${encodeURIComponent(project.id)}/thumbnail?v=${encodeURIComponent(project.thumbnailKey ?? '')}`;
 }

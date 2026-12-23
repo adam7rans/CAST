@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import './light.css';
 import { TabBar } from '../Tabs';
 
@@ -16,6 +16,16 @@ export function useTheme(key: string, fallback: Theme) {
     document.documentElement.dataset.theme = theme;
     return () => { delete document.documentElement.dataset.theme; };
   }, [theme]);
+  // Follows a change made elsewhere on the same site, such as the website's theme button.
+  useEffect(() => {
+    const follow = (e: StorageEvent) => {
+      if (e.key !== key || !e.newValue) return;
+      const dark = e.newValue === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : e.newValue === 'dark';
+      setTheme(dark ? 'dark' : 'light');
+    };
+    window.addEventListener('storage', follow);
+    return () => window.removeEventListener('storage', follow);
+  }, [key]);
   const choose = (next: Theme) => {
     setTheme(next);
     try { localStorage.setItem(key, next); } catch {}

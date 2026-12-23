@@ -1,0 +1,12 @@
+.disclosure { border-top:1px solid var(--edge); margin-top:12px; min-width:0 }
+.disclosure-head { display:flex; align-items:center; gap:10px; width:100%; padding:10px 0; border:0; background:none; color:var(--muted); font:inherit; font-weight:500; text-align:left; cursor:pointer }
+.disclosure-head:enabled:hover { filter:none; color:var(--text) }
+.disclosure-head svg { flex:none; transition:transform var(--motion-base) var(--ease-slide) }
+.disclosure[data-open=true]>.disclosure-head svg { transform:rotate(90deg) }
+/* 0fr to 1fr eases the height without measuring it. */
+.disclosure-body { display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden;
+  transition:grid-template-rows var(--motion-base) var(--ease-slide),opacity var(--motion-base) var(--ease),visibility 0s var(--motion-base) }
+.disclosure-body>div { overflow:hidden; min-height:0 }
+.disclosure-content { padding:2px 0 12px }
+.disclosure[data-open=true]>.disclosure-body { grid-template-rows:1fr; opacity:1; visibility:visible;
+  transition:grid-template-rows var(--motion-base) var(--ease-slide),opacity var(--motion-base) var(--ease) 60ms,visibility 0s }

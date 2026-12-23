@@ -7,6 +7,7 @@
   --playgrade:linear-gradient(-12deg,var(--rose) 0% 29.69%,var(--cream) 61.98%,var(--iris) 100%);
   --orb:radial-gradient(circle,var(--cream),var(--rose) 40%,#1f1f1c 70%,var(--iris));
   --spectrum:linear-gradient(112deg,var(--rose),#1f1f1c 50%,var(--iris));
+  --slider-fill:var(--spectrum);
   --sheen:linear-gradient(180deg,#ffffff80,transparent);
   --lift:inset 0 1px 0 #ffffffb0,0 1px 3px #0000001a;
   --glow:0 10px 24px -8px #0000001a,0 1px 4px #00000014;
@@ -28,8 +29,14 @@
 
 /* Shared styles that name a dark color directly. */
 :root[data-theme=light]:root {
-  .action.primary { box-shadow:inset 0 1px #ffffff40,0 3px 14px #9b446026 }
-  .action.primary:hover { filter:brightness(1.15); box-shadow:0 2px 18px #9b446040 }
+  /* Content Content's primary button: a blue gradient with a fine grain over it. */
+  .action.primary {
+    background:linear-gradient(135deg,#02abff,#001aff),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-blend-mode:normal,overlay; background-size:cover,200px 200px;
+    color:#fff; box-shadow:inset 0 1px #ffffff40,0 3px 14px #001aff26;
+  }
+  .action.primary:hover { filter:brightness(1.1); box-shadow:0 2px 18px #001aff40 }
   .slider-track { background:#1118271f; box-shadow:inset 0 1px 2px #0000001f }
   .slider-value { background:#ffffff; border-color:var(--line-strong) }
   .slider:has(input:enabled:hover) .slider-track:after { box-shadow:0 0 9px #9b446066 }
@@ -45,6 +52,9 @@
 
   [data-level=choice] button { background:#fff; border-color:var(--line-strong); color:var(--muted) }
   [data-level=choice] button:enabled:hover { color:var(--text) }
+  /* Hover draws the gradient outline; the tinted fill arrives on click. */
+  [data-level=choice] button[aria-pressed=false]:enabled:hover { filter:none; border-color:transparent;
+    background:linear-gradient(#fff,#fff) padding-box,var(--playgrade) border-box }
   [data-level=choice] button[aria-pressed=true],.tabs[data-level=choice] button[aria-pressed=true]:hover {
     color:var(--text); border-color:transparent;
     background:linear-gradient(#ffffffe6,#ffffffe6) padding-box,var(--playgrade) border-box;
@@ -62,7 +72,6 @@
   .workspace .stage { background:var(--base) }
   .preview-tools .popup>button,.transport .popup>button { border-color:var(--edge); box-shadow:0 1px 3px #00000014 }
   .tool-rail button { color:var(--muted) }
-  .wordmark i { box-shadow:inset 0 1px 3px #fff6 }
   .caption-settings .control-row:has(>span:last-child:empty)>.select-trigger.action,
   .caption-settings .slider-value { background:#fff; border-color:var(--line-strong) }
   .caption-settings .slider-track { background:#1118272e }
@@ -74,3 +83,5 @@
   .cdash-row .cdash-del { background:transparent; color:var(--muted) }
   .cdash-btn.danger,.cdash-del:hover,.cdash-row .cdash-del:hover { color:#fff }
 }
+/* On white, brightening on hover washes a button out, so it darkens. :where keeps this easy to override. */
+:root[data-theme=light] :where(button:enabled):hover { filter:brightness(.96) }

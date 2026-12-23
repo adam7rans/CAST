@@ -15,6 +15,16 @@
       * { box-sizing: border-box; }
     </style>
     <script>
+      // Shown inside the website beside its sidebar, the page drops its own background and theme button.
+      if (window.parent !== window) {
+        document.documentElement.dataset.embedded = '';
+        try { // On wide screens the website's back arrow sits above the section list.
+          var wide = window.parent.matchMedia('(min-width: 1024px)');
+          var beside = function () { document.documentElement.toggleAttribute('data-beside', wide.matches); };
+          beside(); wide.addEventListener('change', beside);
+          window.addEventListener('pagehide', function () { wide.removeEventListener('change', beside); });
+        } catch (e) {}
+      }
       try { var t = localStorage.getItem('theme') || 'light';
         if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = 'light'; }

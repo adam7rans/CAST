@@ -3,6 +3,7 @@ import { Icon } from './ui/Icon';
 
 import { Popover } from './ui/Popover';
 import { Select as MenuSelect } from './ui/Menu';
+import { ColorPicker } from './ui/ColorPicker';
 
 export const Section: React.FC<{
   title: string;
@@ -16,13 +17,14 @@ export const Section: React.FC<{
     <div className="row" style={{ marginBottom: 8 }}>
       <span className="section-label">{title}</span>
       {help && (
-        <Popover title={title} align="right" trigger={() => <Icon name="info" />}>
+        <Popover className="info" title={title} align="right" trigger={() => <Icon name="info" />}>
           {help}
         </Popover>
       )}
       {onReset && (
         <button className="action quiet" onClick={onReset}>
-          Restore
+          <Icon name="reset" />
+          Reset
         </button>
       )}
       {onToggle && (
@@ -192,7 +194,7 @@ export function ColorInput({
     <div className="control-row">
       <span>{label}</span>
       <div className="color-field">
-        <input type="color" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+        <ColorPicker label={label} value={value} onChange={onChange} />
         <input
           type="text"
           aria-label={label + ' hex'}

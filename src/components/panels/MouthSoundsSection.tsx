@@ -69,7 +69,7 @@ export const MouthSoundsSection: React.FC<Props> = ({
             : 'no mouth sounds yet'}
       </span>
       {mouthCutCount > 0 && !mouthDetecting && (
-        <button onClick={() => { void confirmDialog({ title: 'Clear mouth sound cuts?', message: 'Removes all mouth sound cuts across this project. Undo (Cmd+Z) brings them back.', confirmLabel: 'Clear cuts', danger: true }).then((ok) => ok && onClearMouthCuts()); }} className="action quiet">
+        <button onClick={() => { void confirmDialog({ title: 'Clear mouth sound cuts?', message: 'Removes all mouth sound cuts across this project. Undo (Cmd+Z) brings them back.', confirmLabel: 'Clear cuts', danger: true, done: 'Mouth sound cuts cleared.' }).then((ok) => ok && onClearMouthCuts()); }} className="action quiet">
           Clear mouth sounds
         </button>
       )}

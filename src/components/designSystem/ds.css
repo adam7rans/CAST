@@ -5,9 +5,11 @@
 /* Pinned to the bottom, even when a short window makes the list of sections scroll. */
 .ds-nav-foot { margin-top:auto; position:sticky; bottom:calc(-1 * var(--sp-6)); padding:var(--sp-3) 0 var(--sp-6); margin-bottom:calc(-1 * var(--sp-6)); background:var(--base) }
 .ds-nav a { display:flex; align-items:center; gap:6px; color:var(--faint); text-decoration:none; padding:5px 10px; border-radius:var(--radius-sm); font-size:var(--fs-md) }
-.ds-nav a:hover { background:var(--hover); color:var(--text) }
+/* A faint fill on hover; the current section has its dot instead, so it gets none. */
+.ds-nav a:hover { background:var(--hover-soft); color:var(--text) }
 .ds-nav a[aria-current] { color:var(--text); font-weight:500 }
-.ds-nav .ds-group { color:var(--faint); font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.6px; margin:16px 10px 4px }
+.ds-nav a[aria-current]:hover { background:none; cursor:pointer }
+.ds-nav .ds-group { color:var(--text); font-size:var(--fs-md); font-weight:600; margin:20px 10px 6px }
 .ds-main { padding:40px 48px 60vh; max-width:960px } /* bottom room so the last sections can reach the top */
 .ds-main > header { margin-bottom:40px }
 .ds-main h1 { font-size:28px; font-weight:600; letter-spacing:-.5px; margin:0 0 8px }
@@ -21,17 +23,46 @@
 .ds-card { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:var(--sp-4) }
 .ds-specimen { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:8px }
 .ds-specimen.column { flex-direction:column; align-items:stretch }
-.ds-caption { color:var(--muted); font-size:var(--fs-sm); max-width:var(--measure); margin:0 0 24px; line-height:1.5 }
+/* A card only as wide as what's in it. */
+.ds-specimen.ds-fit { width:max-content; max-width:100%; box-sizing:border-box }
+/* Panel controls at panel width: stretched across the page they look like nothing in the editor. */
+.ds-specimen.narrow { width:360px; max-width:100%; box-sizing:border-box }
+.ds-caption { color:var(--faint); font-size:var(--fs-sm); max-width:var(--measure); margin:0 0 24px; line-height:1.5 }
 .ds-caption code, .ds-main code { font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--raised); padding:1px 5px; border-radius:4px }
-.ds-swatch { height:56px; border-radius:var(--radius); border:1px solid var(--line-strong); margin-bottom:10px }
+.ds-card.ds-color { padding:0; overflow:hidden }
+.ds-swatch { height:96px; border-bottom:1px solid var(--edge) } /* runs to the card's edges */
+.ds-color-text { padding:var(--sp-3) var(--sp-4) var(--sp-4) }
 .ds-token { font-family:var(--mono); font-size:var(--fs-sm); color:var(--text) }
 .ds-meta { color:var(--faint); font-size:var(--fs-sm); margin-top:2px }
 .ds-row { display:grid; grid-template-columns:120px 90px minmax(0,1fr); gap:16px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--edge) }
 .ds-row:last-child { border:0 }
 .ds-two { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.ds-inputs { align-items:start }
+/* One column of labels and one of controls, evenly spaced. */
+.ds-form { display:flex; flex-direction:column; gap:var(--sp-3); width:auto; max-width:360px }
+.ds-form .control-row>span:first-child { color:inherit; font-size:inherit }
+.ds-form .disclosure { margin-top:0 }
+.ds-form .field,.ds-form .control-row { min-height:var(--control-h) } /* equal gaps between rows */
 .ds-inspector { margin-bottom:8px; width:360px; max-width:100%; box-sizing:border-box; background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:var(--sp-4) }
 .ds-stage { position:relative; transform:translateZ(0); overflow:hidden; background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); margin-bottom:8px }
+/* Buttons by state. .ds-hover copies the real :hover rules in workspace.css, studio.css and light.css. */
+.ds-specimen.ds-states { padding:var(--sp-6) 32px; display:block; width:max-content; max-width:100%; box-sizing:border-box; overflow-x:auto }
+.ds-states table { border-collapse:collapse }
+.ds-states th { font-weight:500; font-size:var(--fs-sm); color:var(--faint); text-align:left }
+.ds-states th, .ds-states td { padding:var(--sp-3) 40px var(--sp-3) 0; white-space:nowrap }
+.ds-states tr > :last-child { padding-right:0 }
+@media(max-width:600px){ .ds-specimen.ds-states { padding:var(--sp-4) } .ds-states th, .ds-states td { padding-right:var(--sp-4) } }
+.ds-states .ds-held { pointer-events:none }
+.ds-states .action.ds-hover { filter:brightness(1.17) }
+.ds-states .action.quiet.ds-hover { filter:none; background:var(--hover); color:var(--text) }
+.ds-states .action.primary.ds-hover { filter:brightness(1.05) }
+:root[data-theme=light] .ds-states .action.primary.ds-hover { filter:brightness(1.15) }
+:root[data-theme=light] .ds-states .action.ds-hover:not(.primary):not(.quiet) { filter:brightness(.96) }
 .ds-fake-focus { outline:1px solid var(--focus) !important; outline-offset:1px }
+/* Just wide enough for the toasts, with the button above where they stack up. */
+.ds-stage.ds-toasts { width:400px; max-width:100%; height:340px; box-sizing:border-box }
+.ds-toasts > .page-button { position:absolute; top:var(--sp-4); right:var(--sp-4) }
+.ds-toasts > div { left:var(--sp-4) } /* the same margin on both sides on a phone */
 @media(max-width:860px){ .ds-page { grid-template-columns:minmax(0,1fr) } .ds-nav { display:none } .ds-main { padding:24px } .ds-two { grid-template-columns:1fr } }
 /* Same gutters as .cdash-grid on the projects screen: 26px between rows, 20px between columns. */
 .ds-flip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 20px }
@@ -39,5 +70,20 @@
 .ds-specimen.column { flex-wrap:nowrap }
 .ds-flip-item { display:flex; flex-direction:column; gap:8px; min-width:0 }
 .ds-flip[data-view=list] .ds-flip-item { flex-direction:row; align-items:center; gap:14px }
-.ds-flip-thumb { width:100%; aspect-ratio:16/9; border-radius:var(--radius); background:var(--spectrum) }
+.ds-flip-thumb { width:100%; aspect-ratio:16/9; border-radius:var(--radius); object-fit:cover }
 .ds-flip[data-view=list] .ds-flip-thumb { width:88px; flex:none }
+.ds-main .ds-group-title { margin:0; padding-top:48px; font-size:22px; line-height:1.2; font-weight:600; color:var(--text) }
+.ds-main .ds-group-title + .ds-section { padding-top:var(--sp-6) }
+.ds-dot { position:absolute; width:6px; height:6px; margin:-3px 0 0 -6px; border-radius:50%; background:var(--text); pointer-events:none; transition:top var(--motion-base) var(--ease-slide) }
+
+/* Inputs: one compact card; long text gets its label above it. */
+.ds-section .ds-subhead { margin:0 0 var(--sp-3); font-size:var(--fs-md); font-weight:600 }
+.ds-stacked { flex-direction:column; align-items:stretch; gap:6px }
+.ds-textarea { width:100%; max-width:none !important; box-sizing:border-box; background:var(--raised); color:var(--text); border:0; border-radius:var(--radius); padding:8px 10px; resize:vertical; line-height:1.45 }
+.ds-facts { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:var(--fs-sm) }
+/* Toasts from the dialog examples appear in the window's corner, like the editor's. */
+.ds-toast-layer { position:fixed; inset:0; z-index:2100; pointer-events:none }
+.ds-toast-layer>* { pointer-events:auto }
+/* Details: more room between the two projects, and a line that touches both card edges. */
+.ds-details .ds-facts+.ds-facts { margin-top:var(--sp-3) }
+.ds-details .disclosure { margin:var(--sp-2) calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)); padding:0 var(--sp-4) }

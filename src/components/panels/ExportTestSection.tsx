@@ -7,6 +7,7 @@ import {
 import { ApiError } from '../../lib/projectApi.shared';
 import { Section } from '../Controls';
 import type { Toast } from '../StatusToast';
+import { NumberField } from '../ui/NumberField';
 
 interface Props {
   projectId: string | null;
@@ -93,17 +94,8 @@ export const ExportTestSection: React.FC<Props> = ({ projectId, addToast }) => {
             />
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--muted)', fontSize: 'var(--fs-sm)' }}>
               Start at
-              <input
-                type="number"
-                min={0}
-                max={latestStart}
-                step={1}
-                value={offsetSec}
-                onChange={(e) => setOffsetSec(Math.min(latestStart ?? Infinity, Math.max(0, Number(e.target.value) || 0)))}
-                disabled={running}
-                className="text-field"
-                style={{ width: 64 }}
-              />
+              <NumberField icon="startMark" label="Start at (seconds)" value={offsetSec} min={0} max={latestStart ?? Infinity}
+                disabled={running} onChange={setOffsetSec} />
               s{clipSec > 0 && <> of {clock(clipSec)}</>}
             </label>
             <MenuSelect

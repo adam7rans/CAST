@@ -20,6 +20,7 @@
   --playgrade:linear-gradient(-12deg,var(--rose) 0% 29.69%,var(--cream) 61.98%,var(--iris) 100%);
   --orb:radial-gradient(circle,var(--rose),var(--cream) 50%,var(--iris));
   --spectrum:linear-gradient(112deg,var(--rose),var(--cream) 47%,var(--iris));
+  --slider-fill:linear-gradient(90deg,var(--iris),var(--cream) calc(100% - 8px)); /* ends where the handle begins */
   --sheen:linear-gradient(180deg,#ffffff0d,transparent);
   --lift:inset 0 1px 0 #ffffff0f,0 2px 6px #0003;
   --glow:0 10px 24px -8px #ffffff13,0 1px 4px #0006;
@@ -38,6 +39,7 @@
   --raised: #27272a;    /* buttons, fields, chips */
   --hover: #323235;     /* hover and keyboard highlight */
   --selected: #38383b;  /* chosen tab or toggle */
+  --hover-soft: color-mix(in srgb,var(--selected) 40%,transparent); /* hover on quiet buttons, icon buttons and the sidebar */
 
   /* Lines */
   --edge: #303033;        /* dividers, quiet borders */

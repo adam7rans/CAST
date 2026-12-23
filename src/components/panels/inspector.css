@@ -55,9 +55,10 @@
     margin:0; border-radius:0 12px 0 0; --gap:6px; z-index:3;
     background:linear-gradient(var(--inspector-top),var(--inspector-bottom));
   }
-  /* Scrolled content fades out under the icon row instead of being cut off. */
+  /* Scrolled content fades out under the icon row instead of being cut off.
+     It stops short of the right edge so the scrollbar stays fully visible. */
   .tool-rail::after {
-    content:""; position:absolute; top:100%; left:0; right:0; height:var(--scroll-fade);
+    content:""; position:absolute; top:100%; left:0; right:var(--scrollbar-gap,12px); height:var(--scroll-fade);
     background:linear-gradient(var(--inspector-bottom),transparent); pointer-events:none;
   }
   .inspector-nav:has(.tool-rail) ~ .cast-scroll { padding-top:var(--scroll-fade) }

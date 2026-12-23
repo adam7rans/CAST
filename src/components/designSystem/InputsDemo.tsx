@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { ColorInput } from '../Controls';
-import { BandMeter } from '../ReactivityControls';
 import { FactChips } from '../dashboard/ProjectTile';
 import type { ProjectSummary } from '../../lib/projectApi.dashboard';
+import { NumberField } from '../ui/NumberField';
+import { Disclosure } from '../ui/Disclosure';
 
 const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="ds-caption">{children}</p>;
 
-const SAMPLE_PROJECT = {
+const EDITED = {
   mediaType: 'video', height: 1080, hasTranscript: true, musicTrackCount: 2, musicClipCount: 5,
   cutCount: 39, exportCount: 3, processing: false, linkedFrom: null,
 } as unknown as ProjectSummary;
-const NO_CAPTIONS = { ...SAMPLE_PROJECT, hasTranscript: false, musicTrackCount: 0, cutCount: 0, exportCount: 0 } as ProjectSummary;
+// Just imported from a phone: nothing done yet, and no captions.
+const NEW_IMPORT = { ...EDITED, height: 720, hasTranscript: false, musicTrackCount: 0, musicClipCount: 0, cutCount: 0, exportCount: 0 } as ProjectSummary;
 
 export function InputsSection() {
   const [name, setName] = useState('Clip 1');
@@ -20,35 +22,30 @@ export function InputsSection() {
   return (
     <section className="ds-section" id="inputs">
       <h2>Inputs and details</h2>
-      <p>Fields use <code>--raised</code> and <code>--radius</code>. Put labels on the left and values on the right.</p>
-      <div className="ds-two">
-        <div className="ds-inspector" style={{ width: 'auto' }}>
-          <label className="field"><span>Clip name</span><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label className="field"><span>Frame rate (fps)</span><input type="number" value={fps} onChange={(e) => setFps(Number(e.target.value))} /></label>
-          <ColorInput label="Text color" value={color} onChange={setColor} />
-          <div className="cast-scroll" style={{ overflow: 'visible', padding: 0 }}>
-            <details>
-              <summary>Output details</summary>
+      <p>Inputs are fields you type or pick into: the label sits on the left, and each field is only as wide as what it holds. Details are facts shown rather than edited.</p>
+      <div className="ds-two ds-inputs">
+        <div>
+          <h3 className="ds-subhead">Inputs</h3>
+          <div className="ds-inspector ds-form">
+            <label className="field"><span>Clip name</span><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field"><span>Frame rate (fps)</span><NumberField icon="film" label="Frame rate (fps)" value={fps} min={1} max={120} onChange={setFps} /></label>
+            <ColorInput label="Text color" value={color} onChange={setColor} />
+            <label className="field ds-stacked"><span>Chapters</span><textarea className="ds-textarea" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} /></label>
+          </div>
+          <Caption>Text <code>label.field</code> · Number <code>{'<NumberField>'}</code>: drag its icon · Color <code>{'<ColorInput>'}</code> · Long text <code>{'<textarea>'}</code></Caption>
+        </div>
+        <div>
+          <h3 className="ds-subhead">Details</h3>
+          <div className="ds-inspector ds-form ds-details">
+            <div className="ds-facts"><span>Edited project</span><FactChips project={EDITED} /></div>
+            <div className="ds-facts"><span>New import</span><FactChips project={NEW_IMPORT} /></div>
+            <Disclosure title="Output details">
               <div className="muted">1920 × 1080 · H.264 · 30 fps · sample-clip.mp4</div>
-            </details>
+            </Disclosure>
           </div>
-        </div>
-        <div className="ds-inspector" style={{ width: 'auto' }}>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4}
-            style={{ width: '100%', background: 'var(--raised)', color: 'var(--text)', border: 0, borderRadius: 'var(--radius)', padding: 10, resize: 'vertical' }} />
-          <div style={{ marginTop: 16 }}>
-            <BandMeter label="Bass" value={0.72} />
-            <BandMeter label="Mid" value={0.41} />
-            <BandMeter label="High" value={0.18} />
-          </div>
+          <Caption>Project facts <code>{'<FactChips>'}</code>, red only when something is missing · More on request <code>{'<Disclosure>'}</code></Caption>
         </div>
       </div>
-      <Caption>Text and number <code>label.field</code> · Color <code>{'<ColorInput>'}</code> · Disclosure <code>{'<details>'}</code> · Long text <code>{'<textarea>'}</code> · Live level <code>{'<BandMeter>'}</code></Caption>
-      <div className="ds-specimen column">
-        <FactChips project={SAMPLE_PROJECT} />
-        <FactChips project={NO_CAPTIONS} />
-      </div>
-      <Caption>Project facts <code>{'<FactChips>'}</code> on library cards. Red only for something missing, like captions.</Caption>
     </section>
   );
 }

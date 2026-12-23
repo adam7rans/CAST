@@ -7,11 +7,8 @@
   color:var(--muted); font-weight:500; text-transform:uppercase; font-size:11px;
   letter-spacing:1.6px; margin:0;
 }
-.pipeline-title .action.shader-add {
-  background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--spectrum) border-box;
-  border:1px solid transparent; font-size:12px; box-shadow:0 2px 6px #0002;
-}
-.pipeline-title .shader-add:hover { background:var(--spectrum); color:var(--on-text) }
+/* "Add shader" is an ordinary secondary button; it only needs the smaller text. */
+.pipeline-title .action.shader-add { font-size:var(--fs-sm) }
 .shader-option { gap:10px; padding:4px 0 }
 .effect {
   border-radius:12px; border:1px solid var(--edge); background:var(--inset);
@@ -22,14 +19,26 @@
   border-color:var(--line-strong); background:linear-gradient(var(--raised),var(--inset) 88px);
   box-shadow:var(--glow),inset 0 1px 0 #ffffff0f;
 }
-.effect[data-drag=true] { opacity:.45 }
-.effect[data-over=true] { border-color:var(--cream) }
+.pipeline .effect { position:relative }
+/* The lifted card while it is dragged; the others slide aside under it. */
+.pipeline .effect[data-drag=true] { z-index:2; cursor:grabbing; box-shadow:0 14px 32px -10px #000a,0 2px 8px #0006 }
+:root[data-theme=light] .pipeline .effect[data-drag=true] { box-shadow:0 14px 32px -12px #0004,0 2px 8px #0002 }
 .effect-head { padding:5px 8px; min-height:50px; gap:6px }
 .effect-name,.effect-grip { background:none; border:none; padding:0; color:var(--text); min-height:32px }
 .effect-name { flex:1; min-width:0; gap:11px; font-size:15px; font-weight:600; letter-spacing:-.25px }
 .effect-name>svg:last-child { color:var(--muted); margin-left:-5px }
-.effect-name[aria-expanded=true]>svg:last-child { transform:rotate(180deg) }
-.effect-grip { color:var(--faint); cursor:grab; justify-content:center; width:20px }
+.effect-name>svg:last-child { transition:transform var(--motion-base) var(--ease-slide) }
+/* Opening flips the chevron upside down, like a reflection, rather than spinning it. */
+.effect-name[aria-expanded=true]>svg:last-child { transform:scaleY(-1) }
+/* The card grows to fit its settings, which fade in; the reverse on closing. */
+.effect-reveal { --reveal:300ms; display:grid; grid-template-rows:0fr; opacity:0;
+  transition:grid-template-rows var(--reveal) var(--ease-slide),opacity 160ms var(--ease) }
+.effect-reveal>div { overflow:hidden; min-height:0 }
+.effect-reveal[data-settled=true]>div { overflow:visible }
+.effect[data-open=true]>.effect-reveal { grid-template-rows:1fr; opacity:1;
+  transition:grid-template-rows var(--reveal) var(--ease-slide),opacity 200ms var(--ease) 100ms }
+@media (prefers-reduced-motion: reduce) { .effect-reveal,.effect-name>svg:last-child { --reveal:0s; transition:none } }
+.effect-grip { color:var(--faint); cursor:grab; justify-content:center; width:20px; touch-action:none }
 .effect-grip:active { cursor:grabbing }
 .effect-head .effect-actions.action {
   color:var(--muted); background:none; box-shadow:none; width:28px; font-size:11px; padding:0; justify-content:center!important; letter-spacing:1px;
@@ -37,14 +46,38 @@
 .effect-head .effect-actions:hover,.effect-head .effect-actions[aria-expanded=true] { background:var(--hover) }
 .source-head { min-height:40px; padding:3px 14px }
 .source-head .effect-name { font-size:13px; font-weight:500; color:var(--muted) }
-.effect-body { display:flex; flex-direction:column; gap:6px; padding:0 16px 14px }
-.effect-body>.cast-section { padding-top:6px; padding-bottom:0 }
+.effect-body { --body-pad:16px; display:flex; flex-direction:column; gap:10px; padding:0 var(--body-pad) 18px }
+.effect-body>.cast-section { margin:8px calc(-1 * var(--body-pad)) 0; padding:14px var(--body-pad) 0; border-top:1px solid var(--edge); border-bottom:0 }
+.effect-body>.cast-section:first-child { margin-top:0 }
+/* Sections inside a card get the same small capital headings and row spacing as effect settings. */
+.effect-body>.cast-section .section-label { font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--faint) }
+.effect-body>.cast-section>div:last-child { gap:10px !important }
+/* Switch rows use the same quieter label as slider rows. */
+.effect-body .field>span:first-child { color:var(--muted); font-size:13px }
 .effect-body .control-row { grid-template-columns: minmax(72px,26%) minmax(0,1fr) 74px; gap:12px }
 .effect-body .control-row>span:first-child { font-size:13px; overflow-wrap:anywhere }
-.control-modes { margin-bottom:2px; padding-top:8px; border-top:1px solid #ffffff0f }
+.control-modes { margin-bottom:4px; padding-top:12px }
+/* Section lines run the full width of the card, touching both edges. */
+.control-modes,.effect-choice-group { border-top:1px solid var(--edge); margin-inline:calc(-1 * var(--body-pad)); padding-inline:var(--body-pad) }
 .control-modes .action { font-size:12px; padding:4px; min-height:26px }
+/* Reset: room around the icon and word, so its hover reads as a button. */
+.control-modes .action.quiet:not(.info *),.effect-body>.cast-section .action.quiet:not(.info *) { gap:6px; padding:4px 10px 4px 8px; border-radius:7px; font-size:12px; min-height:26px }
 .control-modes .pop-content { width:210px; white-space:normal }
-.control-modes .row { gap:4px }
+.control-modes .row { gap:8px }
+/* A two-way choice, in the same sliding style as Adjust and Animate. */
+/* The choice's name sits above it as a small heading, so it never reads as a third option. */
+.effect-body .control-row.segment-row { display:flex; flex-direction:column; align-items:stretch; gap:7px }
+.effect-body .control-row.segment-row>span:first-child { font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--faint) }
+.effect-body .segment-row .tabs.sliding-tabs { --pad:3px; --gap:2px; margin:0; background:linear-gradient(#121212,#080808) }
+.effect-body .segment-row .tabs.sliding-tabs button { font-size:12px; min-height:26px; padding-inline:6px }
+:root[data-theme=light] .effect-body .segment-row .tabs.sliding-tabs { background:var(--raised) }
+.effect-choice-group { display:flex; flex-direction:column; gap:10px; margin-top:8px; padding-top:16px }
+/* The settings that belong to the choice above, set apart from the rest. */
+.effect-group { display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:10px;
+  background:#ffffff05; border:1px solid var(--edge); animation:effect-group-in var(--motion-base) var(--ease) }
+:root[data-theme=light] .effect-group { background:#00000005 }
+@keyframes effect-group-in { from { opacity:0 } }
+@media (prefers-reduced-motion: reduce) { .effect-group { animation:none } }
 .effect-choice { padding:3px; border-radius:9px; gap:2px; background:var(--base); border:1px solid #ffffff12 }
 .effect-choice button { flex:1; border:none; color:var(--muted); background:none; padding:5px 10px; border-radius:6px; font-size:12px }
 .effect-choice [aria-pressed=true] { color:var(--text); background:var(--sheen),var(--raised); box-shadow:var(--lift) }
@@ -66,24 +99,8 @@
 .sample-toneDither { background:radial-gradient(circle,#111 1px,transparent 1.5px) 0 0/4px 4px,var(--spectrum) }
 .sample-posterize { background:repeating-radial-gradient(circle at 0% 100%,var(--surface) 0 6px,#666 6px 12px,#ddd 12px 18px) }
 @media (max-width:1120px) {
-  .effect-body { padding-inline:11px }
+  .effect-body { --body-pad:11px }
   .effect-body .control-row { gap:8px }
   .effect-choice button { padding-inline:7px }
   .shader-master { gap:10px }
 }
-
-.before-effect {
-  display:flex; align-items:center; gap:6px; background:var(--raised); padding:2px 6px;
-  border:1px solid var(--line-strong); border-radius:5px; margin-bottom:4px;
-}
-.before-effect[data-active=true] { border-color:var(--muted); background:var(--selected) }
-.before-effect span,.before-effect button:not(.action) {
-  background:none; color:var(--muted); border:0; width:20px; text-align:center; padding:0; font-size:11px;
-}
-.before-effect[data-over=true] { border-color:var(--text) }
-.before-effect[data-drag=true] { opacity:.5 }
-.before-effect[draggable] span { cursor:grab; width:14px }
-.before-effect .action { flex:1; justify-content:start; color:var(--text); font-size:12px }
-.before-effect button[aria-pressed] { font-size:14px }
-.before-effect button[aria-pressed=true] { color:var(--text) }
-.before-effect button[aria-pressed=false]+.action { color:var(--muted) }

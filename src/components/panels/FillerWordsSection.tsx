@@ -66,7 +66,7 @@ export const FillerWordsSection: React.FC<Props> = ({
           {fillerCutCount > 0 ? `${fillerCutCount} filler skip${fillerCutCount === 1 ? '' : 's'}` : 'no filler skips yet'}
         </span>
         {fillerCutCount > 0 && (
-          <button onClick={() => { void confirmDialog({ title: 'Clear filler cuts?', message: `Removes all ${fillerCutCount} filler cuts across this project. Manual and mouth-sound cuts stay. Undo (Cmd+Z) brings them back.`, confirmLabel: 'Clear filler cuts', danger: true }).then((ok) => ok && onClearFillerCuts()); }} className="action quiet">
+          <button onClick={() => { void confirmDialog({ title: 'Clear filler cuts?', message: `Removes all ${fillerCutCount} filler cuts across this project. Manual and mouth-sound cuts stay. Undo (Cmd+Z) brings them back.`, confirmLabel: 'Clear filler cuts', danger: true, done: 'Filler cuts cleared.' }).then((ok) => ok && onClearFillerCuts()); }} className="action quiet">
             Clear filler cuts
           </button>
         )}

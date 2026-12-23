@@ -6,6 +6,7 @@ import { SHADER_DEFINITIONS, createStage, getShaderDefinition } from '../../lib/
 import type { PipelineStage } from '../../lib/pipeline/types';
 import { StageControls } from './StageControls';
 import { useStageDrag } from './useStageDrag';
+import { Reveal } from './Reveal';
 import './pipeline.css';
 
 const SOURCE = 'source';
@@ -61,7 +62,8 @@ export function StageListEditor({
   const active = selected && selected !== SOURCE && !stages.some((s) => s.id === selected) ? SOURCE : selected;
   const reveal = (id: string, focus = false) => {
     setSelected(id);
-    requestAnimationFrame(() => {
+    // Wait for the card to finish growing before scrolling it into view.
+    setTimeout(() => {
       const row = root.current?.querySelector<HTMLButtonElement>('.effect-name[aria-expanded=true]');
       if (!row) return;
       if (focus) row.focus({ preventScroll: true });
@@ -71,8 +73,8 @@ export function StageListEditor({
       const bounds = scroller.getBoundingClientRect();
       const top = card.top - bounds.top - 10;
       const bottom = card.bottom - bounds.bottom + 10;
-      if (top < 0 || bottom > 0) scroller.scrollTop += Math.min(top, Math.max(0, bottom));
-    });
+      if (top < 0 || bottom > 0) scroller.scrollTo({ top: scroller.scrollTop + Math.min(top, Math.max(0, bottom)), behavior: 'smooth' });
+    }, 320);
   };
   const toggle = (id: string) => (active === id ? setSelected(null) : reveal(id));
   const move = (from: number, to: number) => {
@@ -93,6 +95,7 @@ export function StageListEditor({
         message: 'This removes the effect and its adjustments from the pipeline.',
         confirmLabel: 'Remove',
         danger: true,
+        done: 'Removed ' + name + '.',
       }))
     )
       return;
@@ -100,7 +103,7 @@ export function StageListEditor({
     if (selected === id) setSelected(null);
   };
   const update = (stage: PipelineStage) => setStages(stages.map((s) => (s.id === stage.id ? stage : s)));
-  const drag = useStageDrag(stages, move);
+  const drag = useStageDrag(stages, move, root);
   const counts = new Map<string, number>();
   const numbers = stages.map(({ type }) => {
     const n = (counts.get(type) ?? 0) + 1;
@@ -134,19 +137,19 @@ export function StageListEditor({
       <div className="effect" data-open={active === SOURCE}>
         <div className="effect-head source-head">
           <button className="effect-name" aria-expanded={active === SOURCE} onClick={() => toggle(SOURCE)}>
-            <Icon name={onToggleSource ? 'layers' : 'crop'} size={18} />
+            <Icon name={onToggleSource ? 'layers' : 'move'} size={18} />
             <span className="truncate">{sourceLabel}</span>
             <Icon name="chev" />
           </button>
           {onToggleSource && <Enable name="source noise" enabled={!!sourceEnabled} change={onToggleSource} />}
         </div>
-        {active === SOURCE && <div className="effect-body">{sourceControls}</div>}
+        <Reveal open={active === SOURCE}><div className="effect-body">{sourceControls}</div></Reveal>
       </div>
       {stages.map((stage, i) => {
         const { id, type, enabled } = stage;
         const def = getShaderDefinition(type);
         const name = names[i];
-        const { handle, target } = drag(id, i);
+        const { handle, target } = drag(id);
         const open = active === id;
         const moves = [
           ...(i > 0 ? [{ value: 'up', label: 'Move up' }] : []),
@@ -185,7 +188,8 @@ export function StageListEditor({
                 onChange={(v) => (v === 'remove' ? void remove(id, name) : move(i, i + (v === 'up' ? -1 : 1)))}
               />
             </div>
-            {open && def && (
+            {def && (
+              <Reveal open={open}>
               <div className="effect-body">
                 <StageControls
                   mode={{ animate: animationPanel === id, setAnimate: (on) => setAnimationPanel(on ? id : null) }}
@@ -195,6 +199,7 @@ export function StageListEditor({
                   onChange={update}
                 />
               </div>
+              </Reveal>
             )}
           </div>
         );

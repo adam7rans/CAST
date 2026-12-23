@@ -8,6 +8,7 @@ import { Popover } from './ui/Popover';
 import { MenuItem } from './ui/Menu';
 import { ProjectBar, ProjectDetails } from './ProjectBar';
 import { ShortcutsHelp } from './ShortcutsHelp';
+import { CastMark } from './ui/CastMark';
 
 export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
   const [theme, setTheme] = useTheme('cast.theme', 'dark');
@@ -16,7 +17,7 @@ export function TopBar(p: SidebarPanelProps & { busy: boolean }) {
       <ShortcutsHelp />
       <div className="identity">
         <span className="wordmark">
-          <i />
+          <CastMark />
           CAST
         </span>
         <ProjectBar {...p} />

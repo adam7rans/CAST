@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon';
 import { confirmDialog } from '../ui/Dialog';
 import { CutPlayerBar, useCutPlayer } from './JoinListener';
 import { buildJoins } from '../../lib/joins';
+import { Disclosure } from '../ui/Disclosure';
 
 interface Props {
   projectId: string | null;
@@ -103,6 +104,7 @@ export const CutsListPanel: React.FC<Props> = (p) => {
       title: `Reset ${keys.length} adjusted cut${keys.length === 1 ? '' : 's'}?`,
       message: `Restores the original timing and turns back on every adjusted cut ${scope}.`,
       confirmLabel: 'Reset',
+      done: `Reset ${keys.length} cut${keys.length === 1 ? '' : 's'}.`,
     }).then((ok) => ok && p.onReset(keys));
   };
   return (
@@ -115,8 +117,7 @@ export const CutsListPanel: React.FC<Props> = (p) => {
         {shown.filter(r => !r.disabled).length} active · {fmt(removed)} removed
         {shown.some(r => r.disabled) && ' · ' + shown.filter(r => r.disabled).length + ' kept'}
       </div>
-      {changed.size > 0 && <details>
-        <summary>Reset adjustments</summary>
+      {changed.size > 0 && <Disclosure title="Reset adjustments">
         <div className="row">
           {filtered.length > 0 && <button className="action" onClick={() =>
             reset(filtered, 'in ' + (local ? p.clipName : 'this project') + (filter === 'all' ? '' : ' · ' + TYPE_NAME[filter]))}>
@@ -126,7 +127,7 @@ export const CutsListPanel: React.FC<Props> = (p) => {
             Reset entire project’s cut adjustments ({changed.size})
           </button>
         </div>
-      </details>}
+      </Disclosure>}
       {!rows.length && <span className="muted">No cuts in this range.</span>}
       {p.projectId && joins.length > 0 && <CutPlayerBar
         player={player} keys={playable}

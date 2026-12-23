@@ -3,6 +3,7 @@ import './motion.css';
 import { PageChoice } from './PageControls';
 import { StatusToast, type Toast } from '../StatusToast';
 import { Toggle } from '../Controls';
+import { still } from './stills';
 import { useFlip } from '../dashboard/useFlip';
 import { MOTION } from '../../lib/designTokens';
 
@@ -20,9 +21,9 @@ const CURVES: [string, string, string][] = [
 ];
 
 const CLIPS = [
-  { id: 'a', name: 'Intro', length: '1:12' },
-  { id: 'b', name: 'Why it matters', length: '3:18' },
-  { id: 'c', name: 'Questions', length: '2:10' },
+  { id: 'a', name: 'Intro', length: '1:12', still: 1 },
+  { id: 'b', name: 'Why it matters', length: '3:18', still: 3 },
+  { id: 'c', name: 'Questions', length: '2:10', still: 5 },
 ];
 
 function LayoutDemo() {
@@ -36,7 +37,7 @@ function LayoutDemo() {
       <div ref={root} className="ds-flip" data-view={view}>
         {CLIPS.map((clip) => (
           <div className="ds-flip-item" key={clip.id}>
-            <div className="ds-flip-thumb" data-flip={`t:${clip.id}`} />
+            <img className="ds-flip-thumb" src={still(clip.still)} alt="" data-flip={`t:${clip.id}`} />
             <div data-flip={`n:${clip.id}`} data-flip-move="">
               <div>{clip.name}</div>
               <div className="ds-meta">{clip.length}</div>

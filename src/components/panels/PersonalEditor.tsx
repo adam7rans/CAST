@@ -1,4 +1,5 @@
 import type { EditorProfile } from '../../lib/editorProfile';
+import { Disclosure } from '../ui/Disclosure';
 
 function Advice({ lines }: { lines: string[] }) {
   if (!lines.length) return <span>Using your brief alone.</span>;
@@ -8,8 +9,7 @@ function Advice({ lines }: { lines: string[] }) {
 export function PersonalEditor({ profile, previous }: { profile?: EditorProfile; previous?: string[] }) {
   const unchanged = profile && JSON.stringify(previous) === JSON.stringify(profile.guidance);
   return (
-    <details style={{ fontSize: 13, lineHeight: 1.5 }}>
-      <summary style={{ cursor: 'pointer' }}>Personal editor</summary>
+    <Disclosure title="Personal editor">
       <div style={{ display: 'grid', gap: 8, paddingTop: 10 }}>
         {profile ? (
           <>
@@ -22,12 +22,11 @@ export function PersonalEditor({ profile, previous }: { profile?: EditorProfile;
           </>
         ) : <span>Editorial history unavailable. Using your brief alone.</span>}
         {previous && !unchanged && (
-          <details>
-            <summary style={{ cursor: 'pointer' }}>Last request</summary>
+          <Disclosure title="Last request">
             <Advice lines={previous} />
-          </details>
+          </Disclosure>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }

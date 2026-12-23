@@ -106,7 +106,7 @@ export const VideoPanel: React.FC<Props> = ({
                       const ok = await confirmDialog({
                         title: 'Restore video effects?',
                         message: 'This replaces the current effects, position and animation with their defaults.',
-                        confirmLabel: 'Restore all', danger: true,
+                        confirmLabel: 'Restore all', danger: true, done: 'Video effects restored to their defaults.',
                       });
                       if (ok) setVid(vid.pipeline ? convertToPipeline(DEFAULT_VIDEO) : DEFAULT_VIDEO);
                     }}>
@@ -120,7 +120,7 @@ export const VideoPanel: React.FC<Props> = ({
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 8px', marginBottom: 6, border: '1px dashed var(--edge)', borderRadius: 5, color: 'var(--muted)', fontSize: 11 }}>
                     <span>Fixed shader order. The pipeline lets you reorder and add shaders.</span>
                     <button
-                      onClick={() => { void confirmDialog({ title: 'Switch to the shader pipeline?', message: 'The look stays the same, and only this project changes. The pipeline lets you reorder shaders and add new ones. Undo (Cmd+Z) reverts it.', confirmLabel: 'Use pipeline' }).then((ok) => ok && setVid(convertToPipeline(vid))); }}
+                      onClick={() => { void confirmDialog({ title: 'Switch to the shader pipeline?', message: 'The look stays the same, and only this project changes. The pipeline lets you reorder shaders and add new ones. Undo (Cmd+Z) reverts it.', confirmLabel: 'Use pipeline', done: 'Switched to the shader pipeline.' }).then((ok) => ok && setVid(convertToPipeline(vid))); }}
                       className="action"
                     >
                       Use pipeline
@@ -185,9 +185,9 @@ export const VideoPanel: React.FC<Props> = ({
                   <button
                     onClick={() => {
                       if (vid.pipeline) {
-                        void confirmDialog({ title: 'Switch back to the legacy shader?', message: 'Your legacy settings come back exactly as they were before converting. Changes made in the pipeline are not carried over. Undo (Cmd+Z) reverts it.', confirmLabel: 'Switch back' }).then((ok) => ok && setVid(convertToLegacy(vid)));
+                        void confirmDialog({ title: 'Switch back to the legacy shader?', message: 'Your legacy settings come back exactly as they were before converting. Changes made in the pipeline are not carried over. Undo (Cmd+Z) reverts it.', confirmLabel: 'Switch back', done: 'Switched back to the legacy shader.' }).then((ok) => ok && setVid(convertToLegacy(vid)));
                       } else {
-                        void confirmDialog({ title: 'Switch to the shader pipeline?', message: 'The look stays the same, and only this project changes. The pipeline lets you reorder shaders and add new ones. Undo (Cmd+Z) reverts it.', confirmLabel: 'Use pipeline' }).then((ok) => ok && setVid(convertToPipeline(vid)));
+                        void confirmDialog({ title: 'Switch to the shader pipeline?', message: 'The look stays the same, and only this project changes. The pipeline lets you reorder shaders and add new ones. Undo (Cmd+Z) reverts it.', confirmLabel: 'Use pipeline', done: 'Switched to the shader pipeline.' }).then((ok) => ok && setVid(convertToPipeline(vid)));
                       }
                     }}
                     className="action"

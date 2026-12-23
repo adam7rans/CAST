@@ -1,4 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Icon } from './ui/Icon';
+
+/** One icon per kind, so a message can be told apart without colour. */
+const ICONS = { info: 'lines', success: 'checkbox', error: 'errorX' } as const;
 
 export interface Toast {
   id: number;
@@ -17,8 +21,8 @@ interface Props {
 
 const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, onDismiss }) => {
   const c = toast.type === 'error'
-    ? {bg:'var(--danger-bg)',border:'var(--danger-line)',text:'var(--danger)',dot:'var(--danger)'}
-    : {bg:'var(--raised)',border:'var(--edge)',text:'var(--text)',dot:'var(--muted)'};
+    ? {bg:'var(--danger-bg)',border:'var(--danger-line)',text:'var(--danger)',icon:'var(--danger)'}
+    : {bg:'var(--raised)',border:'var(--edge)',text:'var(--text)',icon:'var(--muted)'};
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [copied, setCopied] = useState(false);
   const copy = () => {
@@ -51,18 +55,15 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
       maxWidth: 360,
       animation: 'toast-in var(--motion-fast) var(--ease)',
     }}>
-      {/* indicator dot / spinner */}
       {toast.type === 'progress' ? (
         <div style={{ marginTop: 2, flexShrink: 0 }}>
           <svg width="14" height="14" viewBox="0 0 14 14" style={{ animation: 'spin 1s linear infinite', display: 'block' }}>
-            <circle cx="7" cy="7" r="5.5" fill="none" stroke={c.dot} strokeWidth="2" strokeDasharray="20 14" />
+            <circle cx="7" cy="7" r="5.5" fill="none" stroke={c.icon} strokeWidth="1" strokeDasharray="20 14" />
           </svg>
         </div>
       ) : (
-        <div style={{
-          width: 8, height: 8, borderRadius: '50%',
-          background: c.dot, marginTop: 4, flexShrink: 0,
-        }} />
+        // 20 units drawn at 14px, so this stroke width is one screen pixel.
+        <Icon name={ICONS[toast.type]} size={14} strokeWidth={20 / 14} color={c.icon} style={{ marginTop: 2 }} />
       )}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {/* Long text wraps and scrolls inside the box, and can be selected. */}
@@ -71,8 +72,8 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: () => void }> = ({ toast, o
           maxHeight: 160, overflowY: 'auto',
         }}>{toast.message}</span>
         {toast.type === 'error' && (
-          <button type="button" className="action quiet" onClick={copy}
-            style={{ alignSelf: 'flex-start', minHeight: 'var(--control-h-sm)', padding: '2px 8px', fontSize: 'var(--fs-sm)', color: c.text }}>
+          <button type="button" className="toast-copy" onClick={copy}>
+            <Icon name={copied ? 'check' : 'copy'} />
             {copied ? 'Copied' : toast.detail ? 'Copy error and details' : 'Copy error'}
           </button>
         )}

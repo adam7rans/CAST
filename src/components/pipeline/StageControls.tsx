@@ -76,15 +76,38 @@ export const StageControls: React.FC<Props> = ({ stage, def, animationTime, onCh
         );
       case 'segment':
         return (
-          <div key={c.key} className="effect-choice" data-level="choice">
-            {c.options.map((o) => (
-              <button key={o.label} onClick={() => setParam(c.key, o.value)} aria-pressed={!!value === o.value}>
-                {o.label}
-              </button>
-            ))}
+          <div key={c.key} className="control-row segment-row">
+            <span>{c.label}</span>
+            <TabBar
+              variant="sub"
+              label={c.label}
+              value={String(!!value)}
+              onChange={(v) => setParam(c.key, v === 'true')}
+              tabs={c.options.map((o) => ({ value: String(o.value), label: o.label }))}
+            />
           </div>
         );
     }
+  };
+
+  // A choice that swaps the settings under it keeps those settings in a group
+  // beneath it, so it reads as "these belong to Gradient", not as more rows.
+  const grouped = () => {
+    const out: React.ReactNode[] = [];
+    for (let i = 0; i < visible.length; i++) {
+      const c = visible[i];
+      if (c.kind !== 'segment') { out.push(renderControl(c)); continue; }
+      const other = { ...stage.params, [c.key]: !stage.params[c.key] };
+      const owned: StageControl[] = [];
+      while (i + 1 < visible.length && visible[i + 1].showIf && !visible[i + 1].showIf!(other)) owned.push(visible[++i]);
+      out.push(
+        <div key={c.key} className="effect-choice-group">
+          {renderControl(c)}
+          {owned.length > 0 && <div key={String(stage.params[c.key])} className="effect-group">{owned.map(renderControl)}</div>}
+        </div>,
+      );
+    }
+    return out;
   };
 
   const animations =
@@ -124,7 +147,8 @@ export const StageControls: React.FC<Props> = ({ stage, def, animationTime, onCh
   return (
     <>
       <div className="control-modes">
-        {animatable.length > 0 ? (
+        {/* Only effects that can animate need to say which side you're on. */}
+        {animatable.length > 0 && (
           <TabBar
             variant="sub"
             label="Shader controls"
@@ -138,11 +162,9 @@ export const StageControls: React.FC<Props> = ({ stage, def, animationTime, onCh
               },
             ]}
           />
-        ) : (
-          <span className="muted">Adjust</span>
         )}
         <div className="row push">
-          <Popover title={def.label} align="right" trigger={() => <Icon name="info" />}>
+          <Popover className="info" title={def.label} align="right" trigger={() => <Icon name="info" />}>
             {def.description}
           </Popover>
           <button
@@ -157,7 +179,7 @@ export const StageControls: React.FC<Props> = ({ stage, def, animationTime, onCh
           </button>
         </div>
       </div>
-      {animate ? animations : visible.map(renderControl)}
+      {animate ? animations : grouped()}
     </>
   );
 };

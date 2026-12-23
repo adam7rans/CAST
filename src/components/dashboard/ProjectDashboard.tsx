@@ -10,7 +10,10 @@ import { formatBytes } from './dashboardFormat';
 import { NewProjectControl } from './NewProjectControl';
 import { ProjectCard, ProjectRow } from './ProjectTile';
 import { useFlip } from './useFlip';
+import { useEased } from './glide';
 import { MOTION } from '../../lib/designTokens';
+import { CastMark } from '../ui/CastMark';
+import { ViewControls } from './ViewControls';
 
 type ViewMode = 'grid' | 'list';
 const VIEW_KEY = 'cast.dashboard.view';
@@ -35,7 +38,8 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
   const [view, setView] = useState<ViewMode>(readView);
   const [cardHeight, setCardHeight] = useState(readSize);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const flip = useFlip(scrollRef, view === 'grid');
+  const shownHeight = useEased(cardHeight);
+  const flip = useFlip(scrollRef, view === 'grid', shownHeight);
   const [pendingDelete, setPendingDelete] = useState<ProjectSummary | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -70,9 +74,8 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  // Timings follow REEL: cards glide when resized, thumbnails travel between views.
+  // Timings follow REEL: cards ease to a new size, thumbnails travel between views.
   const chooseSize = (height: number) => {
-    flip(MOTION.resize);
     setCardHeight(height);
     try { localStorage.setItem(SIZE_KEY, String(height)); } catch {}
   };
@@ -108,7 +111,7 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
       <style>{DASHBOARD_CSS}</style>
       <header className="cdash-head">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 'auto' }}>
-          <span className="wordmark" aria-label="CAST"><i />CAST</span>
+          <span className="wordmark" aria-label="CAST"><CastMark />CAST</span>
           <h1 className="title" tabIndex={-1}>Projects</h1>
           {data && <span style={{ fontSize: 12, color: C.faint }}>{projects.length}</span>}
         </div>
@@ -121,14 +124,7 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
             {formatBytes(disk.freeBytes)} free{lowDisk ? ' (low)' : ''}
           </span>
         )}
-        {view === 'grid' && (
-          <input type="range" className="cdash-size" min={SIZE_MIN} max={SIZE_MAX} step={4} value={cardHeight}
-            onChange={(e) => chooseSize(Number(e.target.value))} aria-label="Thumbnail size" title="Thumbnail size" />
-        )}
-        <div className="cdash-seg" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === 'grid'} onClick={() => chooseView('grid')} title="Grid view"><Icon name="grid" size={15} /></button>
-          <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')} title="List view"><Icon name="list" size={15} /></button>
-        </div>
+        <ViewControls view={view} onView={chooseView} size={cardHeight} min={SIZE_MIN} max={SIZE_MAX} onSize={chooseSize} />
         <NewProjectControl onCreate={control.createProject} />
         {canClose && <button className="action quiet" title="Close projects (Esc)" aria-label="Close projects" onClick={control.close}>
           <Icon name="close" size={17} />
@@ -147,7 +143,7 @@ export const ProjectDashboard: React.FC<{ control: DashboardControl }> = ({ cont
           </div>
         )}
         {projects.length > 0 && view === 'grid' && (
-          <div className="cdash-grid">{projects.map((p) => <ProjectCard key={p.id} {...tileProps(p)} height={cardHeight} />)}</div>
+          <div className="cdash-grid">{projects.map((p) => <ProjectCard key={p.id} {...tileProps(p)} height={shownHeight} />)}</div>
         )}
         {projects.length > 0 && view === 'list' && (
           <div className="cdash-list">

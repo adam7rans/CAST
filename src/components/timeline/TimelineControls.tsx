@@ -56,7 +56,7 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
               <MenuItem onClick={() => p.onSelectClip(null)}>Deselect clip</MenuItem>
               <MenuItem
                 onClick={() => {
-                  void promptDialog({ title: 'Rename clip', label: 'Clip name', defaultValue: clip.name, confirmLabel: 'Rename' })
+                  void promptDialog({ title: 'Rename clip', label: 'Clip name', defaultValue: clip.name, confirmLabel: 'Rename', done: (name) => `Renamed to “${name}”.` })
                     .then((name) => name && p.onRenameClip?.(clip.id, name));
                 }}
               >
@@ -65,7 +65,7 @@ export function TimelineControls({ controls: p, timeline: t }: Props) {
               <MenuItem
                 danger
                 onClick={() => {
-                  void confirmDialog({ title: `Delete “${clip.name}”?`, message: 'Removes this clip from the project. Undo (Cmd+Z) brings it back.', confirmLabel: 'Delete clip', danger: true })
+                  void confirmDialog({ title: `Delete “${clip.name}”?`, message: 'Removes this clip from the project. Undo (Cmd+Z) brings it back.', confirmLabel: 'Delete clip', danger: true, done: `Deleted “${clip.name}”. Cmd+Z brings it back.` })
                     .then((ok) => ok && p.onDeleteClip?.(clip.id));
                 }}
               >

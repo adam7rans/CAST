@@ -10,12 +10,15 @@ import { ReadabilitySection } from '../components/designSystem/ReadabilitySectio
 import { useTheme } from '../components/ui/theme';
 import { ThemeButton } from '../components/designSystem/PageControls';
 import { MotionSection } from '../components/designSystem/MotionSection';
-import { ButtonsSection, ControlsSection, MenusSection, StatesSection } from '../components/designSystem/ComponentsDemo';
+import { ButtonsSection, ControlsSection, MenusSection } from '../components/designSystem/ComponentsDemo';
+import { TabsSection } from '../components/designSystem/TabsSection';
 import { DialogsSection, ToastsSection } from '../components/designSystem/FeedbackDemo';
 import { InputsSection } from '../components/designSystem/InputsDemo';
 import { PipelineDemo } from '../components/designSystem/PipelineDemo';
 import { useActiveSection, type Nav } from '../components/designSystem/DesignSystemPage';
 import { Icon } from '../components/ui/Icon';
+import { CastMark } from '../components/ui/CastMark';
+import { NavDot } from '../components/designSystem/NavDot';
 
 /**
  * The public design system page on the personal website. Built from the
@@ -23,14 +26,14 @@ import { Icon } from '../components/ui/Icon';
  */
 const NAV: Nav = [
   ['Foundations', [['color', 'Color'], ['type', 'Type'], ['readability', 'Readability'], ['space', 'Space and shape'], ['motion', 'Motion']]],
-  ['Components', [['panel', 'Inspector panel'], ['grid', 'Projects grid'], ['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['controls', 'Tabs, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details'], ['states', 'States']]],
+  ['Components', [['panel', 'Inspector panel'], ['grid', 'Projects grid'], ['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['tabs', 'Tabs'], ['controls', 'Choices, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details']]],
   ['Feedback', [['toasts', 'Toasts'], ['dialogs', 'Dialogs']]],
 ];
 const IDS = NAV.flatMap(([, links]) => links.map(([id]) => id));
 const PROJECT_PAGE = '/portfolio/side-projects/cast/';
 
 const Back = () => (
-  <a className="show-back" href={PROJECT_PAGE}>
+  <a className="show-back" href={PROJECT_PAGE} target="_top">
     <Icon name="chevR" style={{ transform: 'rotate(180deg)' }} />About CAST
   </a>
 );
@@ -52,6 +55,7 @@ export function Showcase() {
             ))}
           </React.Fragment>
         ))}
+        <NavDot active={active} />
         <div className="ds-nav-foot">
           <ThemeButton theme={theme} onChange={setTheme} />
         </div>
@@ -59,27 +63,30 @@ export function Showcase() {
       <main className="ds-main">
         <header>
           <div className="show-top"><Back /><ThemeButton theme={theme} onChange={setTheme} /></div>
-          {/* The editor's mark: the gradient circle beside the wordmark. */}
-          <h1 className="show-title"><i aria-hidden="true" />CAST design system</h1>
+          {/* The editor's mark beside the wordmark. */}
+          <h1 className="show-title"><CastMark />CAST design system</h1>
           <p className="ds-lede">
-            This design system started in <a href="/portfolio/side-projects/content-content/">Content Content</a>,
+            This design system started in <a href="/portfolio/side-projects/content-content/" target="_top">Content Content</a>,
             which I no longer work on. Both projects deal with video editing, so I brought it over to CAST and
             have developed it further here.
           </p>
         </header>
+        <h2 className="ds-group-title">Foundations</h2>
         <ColorSection />
         <TypeSection />
       <ReadabilitySection />
         <SpaceSection />
         <MotionSection />
+        <h2 className="ds-group-title">Components</h2>
         <PanelSection />
       <GridSection />
         <ButtonsSection />
         <MenusSection />
+        <TabsSection />
         <ControlsSection />
         <PipelineDemo />
         <InputsSection />
-        <StatesSection />
+        <h2 className="ds-group-title">Feedback</h2>
         <ToastsSection />
         <DialogsSection />
       </main>

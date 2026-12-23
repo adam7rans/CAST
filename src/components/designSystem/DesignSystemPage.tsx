@@ -6,7 +6,8 @@ import { TypeSection } from './TypeSection';
 import { GridSection } from './GridSection';
 import { PanelSection } from './PanelSection';
 import { ReadabilitySection } from './ReadabilitySection';
-import { ButtonsSection, ControlsSection, MenusSection, StatesSection } from './ComponentsDemo';
+import { ButtonsSection, ControlsSection, MenusSection } from './ComponentsDemo';
+import { TabsSection } from './TabsSection';
 import { AlertsSection, DialogsSection, StatusSection, ToastsSection } from './FeedbackDemo';
 import { GapsSection, InputsSection } from './InputsDemo';
 import { PipelineDemo } from './PipelineDemo';
@@ -14,6 +15,7 @@ import { MotionSection } from './MotionSection';
 import { useTheme } from '../ui/theme';
 import { ThemeButton } from './PageControls';
 import { Icon } from '../ui/Icon';
+import { NavDot } from './NavDot';
 
 /**
  * CAST's living design system: opened at /design-system. Every specimen is
@@ -22,7 +24,7 @@ import { Icon } from '../ui/Icon';
  */
 const NAV: [string, [string, string][]][] = [
   ['Foundations', [['color', 'Color'], ['type', 'Type'], ['readability', 'Readability'], ['space', 'Space and shape'], ['motion', 'Motion']]],
-  ['Components', [['panel', 'Inspector panel'], ['grid', 'Projects grid'], ['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['controls', 'Tabs, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details'], ['states', 'States']]],
+  ['Components', [['panel', 'Inspector panel'], ['grid', 'Projects grid'], ['buttons', 'Buttons'], ['menus', 'Dropdowns and menus'], ['tabs', 'Tabs'], ['controls', 'Choices, chips, switches'], ['pipeline', 'Effect pipeline'], ['inputs', 'Inputs and details']]],
   ['Feedback', [['toasts', 'Toasts'], ['status', 'Status and progress'], ['alerts', 'Alerts'], ['dialogs', 'Dialogs']]],
   ['Review', [['gaps', 'Not on the system yet']]],
 ];
@@ -36,6 +38,19 @@ export function useActiveSection(page: React.RefObject<HTMLDivElement>, IDS: str
   useEffect(() => {
     const el = page.current;
     if (!el) return;
+    // Inside the website's frame, the address bar belongs to the page around it.
+    let host: Window = window;
+    try { if (window.parent.location.origin === location.origin) host = window.parent; } catch {}
+    // Keeps the address on the section being read, so a reload or a copied link comes back to it.
+    // Replaces rather than adds history, so Back still leaves the page. At the very top there is no #.
+    let pending = 0;
+    const name = (id: string) => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => {
+        const hash = el.scrollTop < 40 ? '' : '#' + id;
+        if (hash !== host.location.hash) host.history.replaceState(host.history.state, '', host.location.pathname + host.location.search + hash);
+      }, 150);
+    };
     const update = () => {
       const line = el.getBoundingClientRect().top + el.clientHeight / 3;
       let current = IDS[0];
@@ -46,13 +61,15 @@ export function useActiveSection(page: React.RefObject<HTMLDivElement>, IDS: str
       // At the very bottom the last sections may never reach the line.
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) current = IDS[IDS.length - 1];
       setActive(current);
+      return current;
     };
-    const target = location.hash.slice(1);
+    const target = host.location.hash.slice(1);
     if (IDS.includes(target)) document.getElementById(target)?.scrollIntoView({ behavior: 'instant' });
     update();
-    el.addEventListener('scroll', update, { passive: true });
+    const scrolled = () => name(update());
+    el.addEventListener('scroll', scrolled, { passive: true });
     window.addEventListener('resize', update);
-    return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+    return () => { window.clearTimeout(pending); el.removeEventListener('scroll', scrolled); window.removeEventListener('resize', update); };
   }, [page, IDS]);
   return active;
 }
@@ -73,6 +90,7 @@ export const DesignSystemPage: React.FC = () => {
           ))}
         </React.Fragment>
       ))}
+      <NavDot active={active} />
       <div className="ds-nav-foot">
         <ThemeButton theme={theme} onChange={setTheme} />
       </div>
@@ -86,23 +104,27 @@ export const DesignSystemPage: React.FC = () => {
           <code>tokens.css</code>.
         </p>
       </header>
+      <h2 className="ds-group-title">Foundations</h2>
       <ColorSection />
       <TypeSection />
       <ReadabilitySection />
       <SpaceSection />
       <MotionSection />
+      <h2 className="ds-group-title">Components</h2>
       <PanelSection />
       <GridSection />
       <ButtonsSection />
       <MenusSection />
+      <TabsSection />
       <ControlsSection />
       <PipelineDemo />
       <InputsSection />
-      <StatesSection />
+      <h2 className="ds-group-title">Feedback</h2>
       <ToastsSection />
       <StatusSection />
       <AlertsSection />
       <DialogsSection />
+      <h2 className="ds-group-title">Review</h2>
       <GapsSection />
     </main>
   </div>

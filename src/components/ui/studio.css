@@ -9,12 +9,8 @@
 .studio-actions [role=status] { flex-wrap:nowrap; gap:4px; white-space:nowrap }
 .studio-actions [role=status].error { white-space:normal }
 .studio-actions>.popup:last-child { padding-left:8px; border-left:1px solid var(--edge) }
-.wordmark { gap:8px; font-size:19px; font-weight:600; letter-spacing:-.7px; line-height:1 }
+.wordmark { gap:.28em; font-size:19px; font-weight:600; letter-spacing:-.7px; line-height:1 }
 .wordmark:after { content:""; height:22px; width:1px; margin-left:8px; background:var(--line-strong) }
-.wordmark i {
-  width:22px; aspect-ratio:1; border-radius:50%; background:var(--orb);
-  box-shadow:0 0 15px #ffc1d52b,inset 0 1px 3px #fff9;
-}
 .identity .action.project>svg:first-child { display:none!important }
 .identity .action.project { font-weight:500; letter-spacing:-.2px; min-width:0; padding:5px 4px }
 .action:not(.quiet,.project,.primary,.danger-solid) { background-image:var(--sheen); box-shadow:var(--lift) }
@@ -52,4 +48,5 @@
 @media (max-width:680px) {
   .inspector { width:100% }
   .wordmark { font-size:0; gap:2px }
+  .wordmark .cast-mark { width:18px; height:18px; top:0 }
 }

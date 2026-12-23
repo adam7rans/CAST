@@ -11,6 +11,7 @@ import {
   type Draft, type DraftState, type RejectReason,
 } from '../../lib/clipDrafts';
 import { AutoFinderStatus } from './AutoFinderStatus';
+import { Disclosure } from '../ui/Disclosure';
 
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 export interface ClipDraftsPanelProps {
@@ -206,10 +207,9 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
         {!active.length && <span className="muted">{request?.answered ? 'No clips to review from the latest answer.' : 'No drafts yet.'}</span>}
         {active.map(card)}
         {done.length > 0 && (
-          <details>
-            <summary>Passed and rejected · {done.length}</summary>
+          <Disclosure title={<>Passed and rejected · {done.length}</>}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>{done.map(card)}</div>
-          </details>
+          </Disclosure>
         )}
       </Section>
     </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { announce } from './announce';
 
 /**
  * CAST's dialog, in place of the browser's confirm / prompt / alert boxes.
@@ -6,7 +7,11 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExte
  * return a promise. `<DialogHost />` (mounted once in main.tsx) shows them.
  */
 
-interface Base { title: string; message?: React.ReactNode; confirmLabel?: string; cancelLabel?: string }
+interface Base {
+  title: string; message?: React.ReactNode; confirmLabel?: string; cancelLabel?: string;
+  /** Shown as a success toast once confirmed, so you see that it worked. Prompts get the typed value. */
+  done?: string | ((value: string) => string);
+}
 export interface ConfirmOptions extends Base { danger?: boolean }
 export interface PromptOptions extends Base { defaultValue?: string; label?: string }
 
@@ -54,6 +59,9 @@ const DialogView: React.FC<{ request: Request; inline?: boolean }> = ({ request,
 
   const close = (ok: boolean) => {
     if (inline) return;
+    const answer = value.trim();
+    const done = opts.done;
+    if (ok && done && kind !== 'alert' && (kind !== 'prompt' || answer)) announce(typeof done === 'function' ? done(answer) : done);
     if (request.kind === 'confirm') request.resolve(ok);
     else if (request.kind === 'prompt') request.resolve(ok ? value.trim() || null : null);
     else request.resolve();
@@ -91,7 +99,8 @@ const DialogView: React.FC<{ request: Request; inline?: boolean }> = ({ request,
         ref={box}
         className="dialog"
         role={kind === 'alert' || danger ? 'alertdialog' : 'dialog'}
-        aria-modal="true"
+        // A still preview must not claim to be modal: that switches keyboard shortcuts off.
+        aria-modal={inline ? undefined : true}
         aria-labelledby={titleId}
         onKeyDown={(e) => {
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); }

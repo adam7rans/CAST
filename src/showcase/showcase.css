@@ -6,5 +6,21 @@
 .ds-main { margin-inline:auto; width:100%; box-sizing:border-box }
 @media(max-width:860px){ .show-top { display:flex } .ds-row { grid-template-columns:90px 40px minmax(0,1fr); gap:8px } }
 .ds-lede a { color:var(--text); text-underline-offset:3px }
-.show-title { display:flex; align-items:center; gap:.4em }
-.show-title i { width:.85em; flex:none; aspect-ratio:1; border-radius:50%; background:var(--orb); box-shadow:inset 0 1px 3px #fff6 }
+.show-title { display:flex; align-items:center; gap:.28em }
+/* Inside the website: one page with the site's sidebar, so no own background, divider or theme button. */
+html[data-embedded], html[data-embedded] body, html[data-embedded] .ds-page { background:transparent }
+html[data-embedded] .ds-nav { border-right:0 }
+/* The website provides the theme button and the back arrow. */
+html[data-embedded] .ds-nav-foot, html[data-embedded] .show-top, html[data-embedded] .ds-nav .show-back { display:none }
+html[data-beside] .ds-page { grid-template-columns:230px minmax(0,1fr) }
+html[data-beside] .ds-nav { display:flex; padding:67px var(--sp-4) var(--sp-6) 32px }
+@media(min-width:700px) and (max-width:860px) {
+  html[data-embedded] .ds-page { grid-template-columns:190px minmax(0,1fr) }
+  html[data-embedded] .ds-nav { display:flex }
+}
+/* Matching the frame's colour scheme keeps the browser from painting a solid backdrop behind the page. */
+html[data-embedded][data-theme=dark] { color-scheme:dark }
+html[data-embedded][data-theme=light] { color-scheme:light }
+/* The website draws its own scrollbar over the frame. */
+html[data-embedded] .ds-page, html[data-embedded] .ds-nav { scrollbar-width:none }
+html[data-embedded], html[data-embedded] body { overflow:hidden } /* only the page scrolls, on phones too */

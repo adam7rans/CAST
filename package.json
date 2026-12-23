@@ -9,6 +9,7 @@
     "server": "CAST_PORT=3002 tsx watch server/index.ts",
     "build": "vite build",
     "build:showcase": "vite build --config vite.showcase.config.ts",
+    "dev:showcase": "vite --config vite.showcase.config.ts",
     "preview": "vite preview",
     "start:app": "CAST_SERVE_STATIC=1 tsx server/index.ts",
     "build:launcher": "node scripts/build-launcher.mjs",
@@ -25,6 +26,7 @@
     "googleapis": "^184.0.0",
     "multer": "^2.1.1",
     "react": "^18.3.1",
+    "react-colorful": "^5.9.0",
     "react-dom": "^18.3.1",
     "three": "^0.169.0"
   },

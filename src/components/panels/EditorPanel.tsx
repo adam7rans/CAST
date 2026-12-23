@@ -9,17 +9,8 @@ import { FillerWordsSection } from './FillerWordsSection';
 import { fmt } from '../timeline/timelineUtils';
 import type { EditorPanelProps } from './EditorPanel.types';
 import type { EditorSubTab } from '../../lib/constants';
+import { NumberField } from '../ui/NumberField';
 
-const fieldStyle: React.CSSProperties = {
-  width: '100%',
-  background: 'var(--base)',
-  color: 'var(--text)',
-  border: '1px solid var(--edge)',
-  padding: '6px 8px',
-  borderRadius: 3,
-  fontFamily: 'inherit',
-  fontSize: 12,
-};
 
 export const EditorPanel: React.FC<EditorPanelProps> = ({
   editorSubTab,
@@ -129,33 +120,13 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
                     Start sec
-                    <input
-                      type="number"
-                      step={0.01}
-                      min={0}
-                      value={Number(selectedStartSec.toFixed(2))}
-                      onChange={(e) => {
-                        const nextStartSec = Number(e.target.value);
-                        if (!Number.isFinite(nextStartSec)) return;
-                        onAdjustSelectedGap(Math.max(0, Math.round(nextStartSec * 1000)), selectedGap.endMs);
-                      }}
-                      style={fieldStyle}
-                    />
+                    <NumberField icon="startMark" label="Start sec" value={selectedStartSec} min={0} step={0.01}
+                      onChange={(sec) => onAdjustSelectedGap(Math.round(sec * 1000), selectedGap.endMs)} />
                   </label>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--muted)', fontSize: 11 }}>
                     End sec
-                    <input
-                      type="number"
-                      step={0.01}
-                      min={0}
-                      value={Number(selectedEndSec.toFixed(2))}
-                      onChange={(e) => {
-                        const nextEndSec = Number(e.target.value);
-                        if (!Number.isFinite(nextEndSec)) return;
-                        onAdjustSelectedGap(selectedGap.startMs, Math.max(0, Math.round(nextEndSec * 1000)));
-                      }}
-                      style={fieldStyle}
-                    />
+                    <NumberField icon="endMark" label="End sec" value={selectedEndSec} min={0} step={0.01}
+                      onChange={(sec) => onAdjustSelectedGap(selectedGap.startMs, Math.round(sec * 1000))} />
                   </label>
                 </div>
                 <div style={{ color: 'var(--muted)', fontSize: 11 }}>

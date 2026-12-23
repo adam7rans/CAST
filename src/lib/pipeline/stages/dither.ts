@@ -17,10 +17,10 @@ export const ditherStage: ShaderDefinition = {
   controls: [
     { kind: 'select', key: 'type', label: 'type', options: typeOptions },
     { kind: 'slider', key: 'scale', label: 'scale', min: 0.1, max: 8, step: 0.05 },
-    { kind: 'segment', key: 'follow', label: 'pattern', options: [{ label: 'Fixed to screen', value: false }, { label: 'Follows image', value: true }] },
     { kind: 'slider', key: 'threshold', label: 'threshold', min: 0, max: 1, step: 0.01 },
     { kind: 'slider', key: 'alphaThreshold', label: 'alpha thresh', min: 0, max: 1, step: 0.01 },
     { kind: 'slider', key: 'pulse', label: 'pulse', min: 0, max: 1, step: 0.01 },
+    { kind: 'segment', key: 'follow', label: 'pattern', options: [{ label: 'Fixed to screen', value: false }, { label: 'Follows image', value: true }] },
     { kind: 'segment', key: 'gradient', label: 'color mode', options: [{ label: 'Single color', value: false }, { label: 'Gradient', value: true }] },
     { kind: 'color', key: 'color', label: 'color', showIf: (p) => !p.gradient },
     { kind: 'color', key: 'colorA', label: 'color A', showIf: (p) => !!p.gradient },

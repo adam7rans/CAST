@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { C } from '../lib/designTokens';
+import { createPortal } from 'react-dom';
+import './shortcuts.css';
+import { Icon } from './ui/Icon';
 import { shortcutsBlocked } from '../lib/shortcutsBlocked';
 
 /**
@@ -8,54 +10,38 @@ import { shortcutsBlocked } from '../lib/shortcutsBlocked';
  * usePreviewTimelineState / useTimelineGestures (timeline), useClipHotkey (clips),
  * useSkipHotkey and useWordSelection (cuts), useJumpCuts (Delete), useAppUndoRedo (undo).
  */
-type Shortcut = { keys: string[][]; what: string };
-const GROUPS: Array<{ title: string; items: Shortcut[] }> = [
-  {
-    title: 'Playback',
-    items: [
-      { keys: [['Space']], what: 'Play / pause' },
-      { keys: [['←'], ['→']], what: 'Jump back / forward 5 s (tap again quickly for 15 s, then 30 s)' },
-      { keys: [[','], ['.']], what: 'Slower / faster playback' },
-      { keys: [['M']], what: 'Mute / unmute' },
-      { keys: [['F']], what: 'Full-screen preview (F again to exit)' },
-      { keys: [['Click video']], what: 'Play / pause' },
-    ],
-  },
-  {
-    title: 'Timeline',
-    items: [
-      { keys: [['='], ['-']], what: 'Zoom in / out' },
-      { keys: [['Pinch'], ['⌘', 'scroll']], what: 'Zoom around the cursor' },
-      { keys: [['Two-finger swipe'], ['Scroll']], what: 'Pan' },
-      { keys: [['Drag playhead']], what: 'Scrub: hear the audio forward or backward' },
-    ],
-  },
-  {
-    title: 'Clips',
-    items: [
-      { keys: [['I']], what: 'Mark a clip start at the playhead (press again to move it)' },
-      { keys: [['O']], what: 'Mark the clip end and add the clip' },
-      { keys: [['Esc']], what: 'Cancel a started clip' },
-    ],
-  },
-  {
-    title: 'Cuts',
-    items: [
-      { keys: [['C']], what: 'Start a skip at the playhead; press C again to end it' },
-      { keys: [['S']], what: 'Skip the words selected in the words track' },
-      { keys: [['Esc']], what: 'Cancel a started skip / clear the word selection' },
-      { keys: [['Delete']], what: 'Turn the selected cut off or back on' },
-    ],
-  },
-  {
-    title: 'Editing & app',
-    items: [
-      { keys: [['⌘', 'Z']], what: 'Undo' },
-      { keys: [['⌘', '⇧', 'Z']], what: 'Redo' },
-      { keys: [['⇧', '?']], what: 'Show these shortcuts' },
-      { keys: [['Esc']], what: 'Close a window, or go back to the open project from Projects' },
-    ],
-  },
+/* `keys` is what's printed on one keycap: a space between keys that go together, "/" between alternatives. */
+const GROUPS: Array<{ title: string; items: [keys: string, what: string][] }> = [
+  { title: 'While a video plays', items: [
+    ['space', 'Play or pause (or click the video)'],
+    ['← →', 'Back or forward 5 s; tap again quickly for 15 s, then 30 s'],
+    [', .', 'Slower or faster'],
+    ['m', 'Mute or unmute'],
+    ['f', 'Full-screen preview, and back'],
+  ] },
+  { title: 'Timeline', items: [
+    ['= −', 'Zoom in or out'],
+    ['pinch', 'Zoom around the cursor (or ⌘ + scroll)'],
+    ['swipe', 'Pan along the timeline (or scroll)'],
+    ['drag', 'Drag the playhead to scrub and hear the audio'],
+  ] },
+  { title: 'Clips', items: [
+    ['i', 'Mark a clip start; press again to move it'],
+    ['o', 'Mark the end and add the clip'],
+    ['esc', 'Cancel a started clip'],
+  ] },
+  { title: 'Cuts', items: [
+    ['c', 'Start a skip; press again to end it'],
+    ['s', 'Skip the selected words'],
+    ['delete', 'Turn the selected cut off or back on'],
+    ['esc', 'Cancel a started skip, or clear the word selection'],
+  ] },
+  { title: 'Editing and app', items: [
+    ['⌘ z', 'Undo'],
+    ['⇧ ⌘ z', 'Redo'],
+    ['⇧ ?', 'Show or hide these shortcuts'],
+    ['esc', 'Close a window, or leave Projects'],
+  ] },
 ];
 
 const isTyping = (el: Element | null) => {
@@ -65,20 +51,13 @@ const isTyping = (el: Element | null) => {
   return e.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button', 'color', 'file'].includes((e as HTMLInputElement).type);
 };
 
-const Key: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <kbd style={{
-    display: 'inline-block', minWidth: 22, padding: '2px 7px', borderRadius: 5, textAlign: 'center',
-    border: `1px solid ${C.line3}`, borderBottomWidth: 2, background: C.chip, color: C.text,
-    fontFamily: 'inherit', fontSize: 11, whiteSpace: 'nowrap',
-  }}>{children}</kbd>
-);
-
 export const ShortcutsHelp: React.FC = () => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (shortcutsBlocked()) return;
+      // Only checked while closed: this window is itself modal, and must still hear Escape.
+      if (!open && shortcutsBlocked()) return;
       // "?" on any layout; Shift + the "/" key as a fallback where "?" isn't reported directly.
       const question = e.key === '?' || (e.shiftKey && (e.key === '/' || e.code === 'Slash'));
       if (question && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(document.activeElement)) {
@@ -94,53 +73,31 @@ export const ShortcutsHelp: React.FC = () => {
   }, [open]);
 
   if (!open) return null;
-  return (
-    <div
-      role="presentation"
-      onClick={() => setOpen(false)}
-      style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'var(--scrim)', display: 'grid', placeItems: 'center', padding: 16 }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Keyboard shortcuts"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: 'min(820px, 100%)', maxHeight: '86vh', overflowY: 'auto', background: 'var(--surface)',
-          border: `1px solid ${C.line3}`, borderRadius: 12, padding: '18px 22px 22px', color: C.text,
-          fontFamily: C.font, boxShadow: 'var(--shadow)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Keyboard shortcuts</h2>
-          <span style={{ marginLeft: 12, fontSize: 11, color: C.faint }}>Shift + ? to open or close</span>
-          <button
-            onClick={() => setOpen(false)}
-            aria-label="Close"
-            style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: C.dim, fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
-          >×</button>
+  // Drawn on the body, so no page or panel styles reach into it.
+  return createPortal(
+    <div role="presentation" className="keys-scrim" onClick={() => setOpen(false)}>
+      <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" className="keys" onClick={(e) => e.stopPropagation()}>
+        <div className="keys-head">
+          <h2>Keyboard shortcuts</h2>
+          <button type="button" className="action quiet" autoFocus onClick={() => setOpen(false)} aria-label="Close"><Icon name="close" /></button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '18px 28px' }}>
+        <div className="keys-columns">
           {GROUPS.map((group) => (
             <section key={group.title}>
-              <h3 style={{ margin: '0 0 8px', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: C.faint, fontWeight: 600 }}>{group.title}</h3>
-              {group.items.map((item) => (
-                <div key={item.what} style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 12, alignItems: 'baseline', padding: '5px 0', borderBottom: `1px solid ${C.line}` }}>
-                  <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
-                    {item.keys.map((combo, i) => (
-                      <React.Fragment key={i}>
-                        {i > 0 && <span style={{ color: C.fainter, fontSize: 10 }}>/</span>}
-                        {combo.map((k) => <Key key={k}>{k}</Key>)}
-                      </React.Fragment>
-                    ))}
-                  </span>
-                  <span style={{ fontSize: 12, color: C.dim, lineHeight: 1.5 }}>{item.what}</span>
-                </div>
-              ))}
+              <h3>{group.title}</h3>
+              <dl>
+                {group.items.map(([keys, what]) => (
+                  <React.Fragment key={keys + what}>
+                    <dt><kbd>{keys}</kbd></dt>
+                    <dd>{what}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
             </section>
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
