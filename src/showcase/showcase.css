@@ -17,7 +17,9 @@ html[data-embedded] .ds-nav-foot, html[data-embedded] .show-top, html[data-embed
 html[data-beside] .ds-page { grid-template-columns:calc(var(--back-left, 32px) + 200px) minmax(0,1fr) }
 html[data-beside] .ds-nav { display:flex; padding:67px var(--sp-3) var(--sp-6) calc(var(--back-left, 32px) - 10px);
   scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent;
-  -webkit-mask-image:linear-gradient(to bottom, transparent 58px, #000 86px); mask-image:linear-gradient(to bottom, transparent 58px, #000 86px) }
+  /* The fade covers the list only: a solid strip down the right keeps the scrollbar whole. */
+  -webkit-mask:linear-gradient(to bottom, transparent 58px, #000 86px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;
+  mask:linear-gradient(to bottom, transparent 58px, #000 86px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat }
 @media(min-width:700px) and (max-width:860px) {
   html[data-embedded]:not([data-beside]) .ds-page { grid-template-columns:190px minmax(0,1fr) }
   html[data-embedded]:not([data-beside]) .ds-nav { display:flex }
