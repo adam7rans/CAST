@@ -1,0 +1,11 @@
+.num { display:inline-flex; align-items:center; width:104px; min-height:var(--control-h); flex:none; background:var(--raised); border-radius:var(--radius) }
+.num[data-disabled] { opacity:.5 }
+/* Two arrows with a gap between them; the system's resize cursor if the drawing can't load. */
+.num-scrub { display:flex; align-self:stretch; align-items:center; padding:0 6px 0 10px; color:var(--muted); touch-action:none; user-select:none;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M9 12H3m3-3-3 3 3 3M15 12h6m-3-3 3 3-3 3' stroke='white' stroke-width='3'/%3E%3Cpath d='M9 12H3m3-3-3 3 3 3M15 12h6m-3-3 3 3-3 3' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 12 12, ew-resize }
+.num-scrub:hover { color:var(--text) }
+.num[data-disabled] .num-scrub { cursor:default }
+.num input[type=number] { flex:1; width:0; min-width:0; border:0; padding:4px 8px 4px 2px; background:none; color:var(--text); font:inherit; font-variant-numeric:tabular-nums }
+/* No spinner arrows on any number box: their targets are too small. Arrow keys still work. */
+input[type=number] { -moz-appearance:textfield; appearance:textfield }
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button { appearance:none; margin:0 }
