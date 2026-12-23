@@ -31,13 +31,19 @@ html[data-embedded] .ds-page { overflow-x:clip; overscroll-behavior:contain }
    in the website's frame, the frame is as tall as the page (the website sets
    its height) and the website itself scrolls, like its other pages. */
 @media (max-width:1023.98px) {
-  html .ds-page { height:auto; overflow:visible; overflow-x:clip }
-  html[data-embedded] .ds-page { grid-template-columns:minmax(0,1fr) }
-  html[data-embedded] .ds-nav { display:none }
-  html[data-embedded] .ds-main { padding:0 0 48px }
-  /* The frame doesn't scroll, so things pinned to the screen follow the part of
-     it in view, which the website passes in as --view-top and --view-h. */
-  html[data-embedded] :is(.dialog-scrim, .keys-scrim, .ds-toast-layer) {
-    top:var(--view-top, 0px); bottom:auto; height:var(--view-h, 100vh);
-  }
+  html:not([data-embedded]) .ds-page { height:auto; overflow:visible; overflow-x:clip }
 }
+/* In the frame, the website decides (data-flow): the frame itself is narrower
+   than the window, so its own width can't tell a phone from a laptop. */
+html[data-flow] .ds-page { height:auto; overflow:visible; overflow-x:clip; grid-template-columns:minmax(0,1fr) }
+html[data-flow] .ds-nav { display:none }
+html[data-flow] .ds-main { padding:0 0 48px }
+/* The frame doesn't scroll, so things pinned to the screen follow the part of
+   it in view, which the website passes in as --view-top and --view-h. */
+html[data-flow] :is(.dialog-scrim, .keys-scrim, .ds-toast-layer) {
+  top:var(--view-top, 0px); bottom:auto; height:var(--view-h, 100vh);
+}
+/* Beside the website's sidebar: room between the section list and the page, and
+   on the right. */
+html[data-embedded]:not([data-flow]) .ds-nav { padding-inline:var(--sp-4) var(--sp-6) }
+html[data-embedded]:not([data-flow]) .ds-main { padding-inline:clamp(40px, 5vw, 72px) clamp(40px, 6vw, 96px) }
