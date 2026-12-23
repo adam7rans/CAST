@@ -28,4 +28,13 @@ html[data-embedded], html[data-embedded] body { overflow:hidden } /* only the pa
    Below 1024px the frame fills the screen and the site's header row floats over
    its top, so the page starts below that row. */
 html[data-embedded] .ds-page { overflow-x:clip; overscroll-behavior:contain }
-@media (max-width:1023.98px) { html[data-embedded] .ds-main { padding-top:calc(4.5rem + 24px) } }
+/* Phones and tablets in the frame: the document scrolls, not the page element.
+   A scrolling box inside a frame makes iPhones drop the first swipe after a
+   change of direction; the document's own scrolling doesn't. */
+@media (max-width:1023.98px) {
+  html[data-embedded] { overflow-x:hidden; overflow-y:auto; scroll-behavior:smooth }
+  html[data-embedded] body { overflow:visible }
+  html[data-embedded] .ds-page { height:auto; overflow:visible; overflow-x:clip }
+  html[data-embedded] .ds-main { padding-top:calc(4.5rem + 24px) }
+}
+@media (max-width:1023.98px) and (prefers-reduced-motion:reduce) { html[data-embedded] { scroll-behavior:auto } }

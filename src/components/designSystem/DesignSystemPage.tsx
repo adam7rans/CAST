@@ -44,22 +44,27 @@ export function useActiveSection(page: React.RefObject<HTMLDivElement>, IDS: str
     // Keeps the address on the section being read, so a reload or a copied link comes back to it.
     // Replaces rather than adds history, so Back still leaves the page. At the very top there is no #.
     let pending = 0;
+    // On phones inside the website's frame the document scrolls, not the page
+    // element (see showcase.css), so read whichever is scrolling.
+    const doc = () => getComputedStyle(el).overflowY === 'visible';
+    const scroller = () => (doc() ? document.scrollingElement as HTMLElement : el);
     const name = (id: string) => {
       window.clearTimeout(pending);
       pending = window.setTimeout(() => {
-        const hash = el.scrollTop < 40 ? '' : '#' + id;
+        const hash = scroller().scrollTop < 40 ? '' : '#' + id;
         if (hash !== host.location.hash) host.history.replaceState(host.history.state, '', host.location.pathname + host.location.search + hash);
       }, 150);
     };
     const update = () => {
-      const line = el.getBoundingClientRect().top + el.clientHeight / 3;
+      const sc = scroller();
+      const line = (doc() ? 0 : el.getBoundingClientRect().top) + sc.clientHeight / 3;
       let current = IDS[0];
       for (const id of IDS) {
         const section = document.getElementById(id);
         if (section && section.getBoundingClientRect().top <= line) current = id;
       }
       // At the very bottom the last sections may never reach the line.
-      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) current = IDS[IDS.length - 1];
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) current = IDS[IDS.length - 1];
       setActive(current);
       return current;
     };
@@ -68,8 +73,14 @@ export function useActiveSection(page: React.RefObject<HTMLDivElement>, IDS: str
     update();
     const scrolled = () => name(update());
     el.addEventListener('scroll', scrolled, { passive: true });
+    window.addEventListener('scroll', scrolled, { passive: true });
     window.addEventListener('resize', update);
-    return () => { window.clearTimeout(pending); el.removeEventListener('scroll', scrolled); window.removeEventListener('resize', update); };
+    return () => {
+      window.clearTimeout(pending);
+      el.removeEventListener('scroll', scrolled);
+      window.removeEventListener('scroll', scrolled);
+      window.removeEventListener('resize', update);
+    };
   }, [page, IDS]);
   return active;
 }
