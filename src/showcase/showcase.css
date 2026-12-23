@@ -28,13 +28,32 @@ html[data-embedded], html[data-embedded] body { overflow:hidden } /* only the pa
    Below 1024px the frame fills the screen and the site's header row floats over
    its top, so the page starts below that row. */
 html[data-embedded] .ds-page { overflow-x:clip; overscroll-behavior:contain }
-/* Phones and tablets in the frame: the document scrolls, not the page element.
-   A scrolling box inside a frame makes iPhones drop the first swipe after a
-   change of direction; the document's own scrolling doesn't. */
+/* Phones and tablets: the document scrolls, not the page element. iPhones
+   drop the first swipe after a change of direction in a scrolling box, so the
+   website opens this page on its own (no frame) below 1024px. */
 @media (max-width:1023.98px) {
-  html[data-embedded] { overflow-x:hidden; overflow-y:auto; scroll-behavior:smooth }
-  html[data-embedded] body { overflow:visible }
-  html[data-embedded] .ds-page { height:auto; overflow:visible; overflow-x:clip }
+  html .ds-page { height:auto; overflow:visible; overflow-x:clip }
+  html[data-embedded], html[data-embedded] body { overflow-x:hidden; overflow-y:auto }
   html[data-embedded] .ds-main { padding-top:calc(4.5rem + 24px) }
 }
-@media (max-width:1023.98px) and (prefers-reduced-motion:reduce) { html[data-embedded] { scroll-behavior:auto } }
+/* The page on its own, on phones: a band at the top with the back arrow and
+   theme button, which slides away while scrolling down (PhoneBar.tsx). */
+.show-bar { display:none }
+@media (max-width:860px) {
+  html:not([data-embedded]) .show-top { display:none }
+  html:not([data-embedded]) .ds-main { padding-top:calc(4.5rem + 24px) }
+  html:not([data-embedded]) .show-bar {
+    display:flex; position:fixed; z-index:50; inset:0 0 auto 0; height:4.5rem; padding:0 24px;
+    align-items:center; justify-content:space-between; box-sizing:border-box;
+    background:linear-gradient(var(--base) 70%, transparent);
+    will-change:transform, opacity;
+    transition:transform 280ms cubic-bezier(.22,1,.36,1), opacity 220ms ease-out;
+  }
+  html:not([data-embedded]) .show-bar.is-hidden {
+    transform:translate3d(0,-100%,0); opacity:0; pointer-events:none;
+    transition:transform 320ms cubic-bezier(.4,0,.6,1), opacity 320ms ease-in;
+  }
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce) { .show-bar, .show-bar.is-hidden { transition:none } }
+.show-bar-back { display:inline-flex; align-items:center; min-height:44px; color:var(--muted) }
+.show-bar .page-theme { align-self:center; margin-right:-10px }

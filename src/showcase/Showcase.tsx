@@ -9,6 +9,7 @@ import { PanelSection } from '../components/designSystem/PanelSection';
 import { ReadabilitySection } from '../components/designSystem/ReadabilitySection';
 import { useTheme } from '../components/ui/theme';
 import { ThemeButton } from '../components/designSystem/PageControls';
+import { PhoneBar } from './PhoneBar';
 import { MotionSection } from '../components/designSystem/MotionSection';
 import { ButtonsSection, ControlsSection, MenusSection } from '../components/designSystem/ComponentsDemo';
 import { TabsSection } from '../components/designSystem/TabsSection';
@@ -60,6 +61,7 @@ export function Showcase() {
           <ThemeButton theme={theme} onChange={setTheme} />
         </div>
       </nav>
+      <PhoneBar href={PROJECT_PAGE} theme={theme} onTheme={setTheme} />
       <main className="ds-main">
         <header>
           <div className="show-top"><Back /><ThemeButton theme={theme} onChange={setTheme} /></div>
