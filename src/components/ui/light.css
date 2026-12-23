@@ -22,6 +22,8 @@
   --wave:rgba(55,65,81,0.85); --wave-peak:rgba(55,65,81,0.3);
   --wave-cut:rgba(156,163,175,0.7); --wave-cut-peak:rgba(156,163,175,0.3); --wave-fade:rgba(17,24,39,0.8);
   --cut-rgb:100,108,122; --cut-over-rgb:31,41,55; --cut-handle-rgb:55,65,81;
+  --skip-filler-rgb:176,104,0; --skip-mouth-rgb:150,60,180; --skip-silence-rgb:100,108,122;
+  --skip-manual-rgb:0,122,150; --skip-draft-rgb:34,134,58;
   --clip-tone:#4b5563; --tint:#1118271f; --word-tint:rgba(17,24,39,0.04);
   --tick:#11182759; --tick-minor:#11182730; --label-bg:#ffffffc0;
 }

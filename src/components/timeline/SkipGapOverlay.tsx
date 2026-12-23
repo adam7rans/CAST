@@ -2,6 +2,7 @@ import React from 'react';
 import { SKIP_TYPE_META, skipTypeOfGap, type SkipType } from '../../lib/skipTypes';
 import { clamp, fmt, type DragKind } from './timelineUtils';
 import { useReasonLabels } from '../../lib/skipReasonLabel';
+import { SKIP_COLOR_META, skipColorKind } from '../../lib/skipColors';
 interface SkipGap { startMs: number; endMs: number; key: string; kind?: 'silence' | 'custom'; label?: string }
 
 function gapType(g: SkipGap): SkipType {
@@ -47,15 +48,19 @@ export const SkipGapOverlay: React.FC<Props> = ({
       const isDraggingThis = !!dragKind && typeof dragKind === 'object'
         && (dragKind.kind === 'gap-start' || dragKind.kind === 'gap-end')
         && dragKind.key === g.key;
-      const baseCol = 'var(--cut-rgb)';
-      const stripeColor = isDisabled ? '140,140,140' : isOverridden ? 'var(--cut-over-rgb)' : baseCol;
-      const baseAlpha = isDisabled ? 0.18 : (isHover || isDraggingThis || isSelected) ? 0.5 : 0.28;
+      // Each kind of skip has its own colour; turned-off skips go grey.
+      const colorKind = skipColorKind(g);
+      const stripeColor = isDisabled ? '140,140,140' : `var(${SKIP_COLOR_META[colorKind].rgbVar})`;
+      const baseAlpha = isDisabled ? 0.18 : (isHover || isDraggingThis || isSelected) ? 0.7 : 0.45;
+      // Handles carry the kind's colour too: on short skips they are most of what shows.
+      // An edited skip keeps the bright neutral handle so edits still stand out.
       const handleColor = isDisabled
         ? 'rgba(140,140,140,0.6)'
-        : isOverridden ? 'rgba(var(--cut-over-rgb),0.95)' : 'rgba(var(--cut-handle-rgb),0.9)';
+        : isOverridden ? 'rgba(var(--cut-over-rgb),0.95)' : `rgba(${stripeColor},0.95)`;
       const isCustom = g.kind === 'custom';
       const meta = SKIP_TYPE_META[gapType(g)];
-      const typeLabel = isCustom && g.label && gapType(g) !== 'manual' ? `${meta.label} (${g.label})` : meta.label;
+      const kindLabel = colorKind === 'draft' ? 'AI clip skip' : meta.label;
+      const typeLabel = isCustom && g.label && gapType(g) !== 'manual' ? `${kindLabel} (${g.label})` : kindLabel;
       const handleLabel = typeLabel;
       return (
         <React.Fragment key={`gap-${g.key}`}>
@@ -148,8 +153,7 @@ export const SkipGapOverlay: React.FC<Props> = ({
       const r = clamp(secToPct(endSec), 0, 100);
       if (r <= l) return null;
       const isOverridden = !!skipGapOverrides[g.key];
-      const baseCol = '180,183,187';
-      const stripeColor = isOverridden ? '250,250,250' : baseCol;
+      const stripeColor = isOverridden ? 'var(--cut-over-rgb)' : `var(${SKIP_COLOR_META[skipColorKind(g)].rgbVar})`;
       return (
         <div
           key={`eff-${g.key}`}

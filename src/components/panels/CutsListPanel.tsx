@@ -8,6 +8,8 @@ import { confirmDialog } from '../ui/Dialog';
 import { CutPlayerBar, useCutPlayer } from './JoinListener';
 import { buildJoins } from '../../lib/joins';
 import { Disclosure } from '../ui/Disclosure';
+import { SkipLegend, SkipSwatch } from '../ui/SkipSwatch';
+import { isDraftSkipKey, type SkipColorKind } from '../../lib/skipColors';
 
 interface Props {
   projectId: string | null;
@@ -31,6 +33,7 @@ interface Props {
 
 const TYPE_ORDER: SkipType[] = ['manual', 'filler', 'mouth', 'silence'];
 const TYPE_NAME: Record<SkipType, string> = { manual: 'Manual', filler: 'Filler', mouth: 'Mouth', silence: 'Silence' };
+const colorOf = (row: CutRow): SkipColorKind => (isDraftSkipKey(row.key) ? 'draft' : row.type);
 
 /** Every cut in the project, filterable by type: jump to, turn off, or delete each one. */
 export const CutsListPanel: React.FC<Props> = (p) => {
@@ -139,6 +142,7 @@ export const CutsListPanel: React.FC<Props> = (p) => {
           <FilterChip key={t} active={filter === t} onClick={() => setFilter(t)} label={`${TYPE_NAME[t]} ${counts[t]}`} />
         ))}
       </div>
+      <SkipLegend kinds={rows.map(colorOf)} />
 
       <div style={{ border: `1px solid ${C.line}`, borderRadius: 6, overflow: 'hidden' }}>
         {rowElements}
@@ -179,8 +183,9 @@ const CutListRow: React.FC<{
     </span>
     <span style={{ color: C.text }}>{fmt(row.startSec)}</span>
     <span style={{ color: C.dim, textDecoration: row.disabled ? 'line-through' : 'none' }}>−{fmt(row.durSec)}</span>
-    <span style={{ color: C.dim, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-      {row.label}{row.disabled ? ' (kept)' : ''}
+    <span style={{ color: C.dim, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
+      <SkipSwatch kind={colorOf(row)} />
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.label}{row.disabled ? ' (kept)' : ''}</span>
     </span>
     <span style={{ display: 'flex', gap: 2 }} onClick={(e) => e.stopPropagation()}>
       {(
