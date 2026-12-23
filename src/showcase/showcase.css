@@ -19,9 +19,10 @@ html[data-beside] .ds-nav { display:flex; margin-top:84px; top:84px; height:calc
   padding:0 var(--sp-3) var(--sp-6) calc(var(--back-left, 32px) - 10px);
   scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent;
   /* The list (and its scrollbar) starts level with its first heading, below the arrow.
-     Items fade out at that edge; a solid strip down the right keeps the scrollbar whole. */
-  -webkit-mask:linear-gradient(to bottom, transparent, #000 18px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;
-  mask:linear-gradient(to bottom, transparent, #000 18px) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat }
+     Items fade out at that edge once the list scrolls (--nav-fade grows from 0 to 18px,
+     so the first heading is never dimmed at rest); a solid strip down the right keeps the scrollbar whole. */
+  -webkit-mask:linear-gradient(to bottom, transparent, #000 var(--nav-fade, 0px)) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;
+  mask:linear-gradient(to bottom, transparent, #000 var(--nav-fade, 0px)) 0 0 / 100% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat }
 html[data-beside] .ds-nav .ds-group:first-of-type { margin-top:3px }
 @media(min-width:700px) and (max-width:860px) {
   html[data-embedded]:not([data-beside]) .ds-page { grid-template-columns:190px minmax(0,1fr) }

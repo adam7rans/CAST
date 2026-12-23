@@ -20,8 +20,12 @@ export function NavDot({ active }: { active: string }) {
     const edge = new MutationObserver(place);
     edge.observe(document.documentElement, { attributes: true });
     window.addEventListener('resize', place);
+    // The list's top fade deepens with its scroll, so nothing is dimmed at rest.
+    const fade = () => nav.style.setProperty('--nav-fade', `${Math.min(nav.scrollTop, 18)}px`);
+    nav.addEventListener('scroll', fade, { passive: true });
+    fade();
     void document.fonts.ready.then(place);
-    return () => { watch.disconnect(); edge.disconnect(); window.removeEventListener('resize', place); };
+    return () => { watch.disconnect(); edge.disconnect(); window.removeEventListener('resize', place); nav.removeEventListener('scroll', fade); };
   }, [dot, active]);
   return <span ref={setDot} className="ds-dot" aria-hidden="true" style={at ?? { display: 'none' }} />;
 }
