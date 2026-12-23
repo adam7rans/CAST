@@ -19,7 +19,7 @@
       if (window.parent !== window) {
         document.documentElement.dataset.embedded = '';
         try { // On wide screens the website's back arrow sits above the section list.
-          var wide = window.parent.matchMedia('(min-width: 1024px)');
+          var wide = window.parent.matchMedia('(min-width: 768px)');
           var beside = function () { document.documentElement.toggleAttribute('data-beside', wide.matches); };
           beside(); wide.addEventListener('change', beside);
           window.addEventListener('pagehide', function () { wide.removeEventListener('change', beside); });
