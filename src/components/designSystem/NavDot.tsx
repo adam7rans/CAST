@@ -15,8 +15,13 @@ export function NavDot({ active }: { active: string }) {
     place();
     const watch = new ResizeObserver(place);
     watch.observe(nav);
+    // In the website's frame the list's left edge is set from outside (--back-left,
+    // phone layout), sometimes without changing the list's size.
+    const edge = new MutationObserver(place);
+    edge.observe(document.documentElement, { attributes: true });
+    window.addEventListener('resize', place);
     void document.fonts.ready.then(place);
-    return () => watch.disconnect();
+    return () => { watch.disconnect(); edge.disconnect(); window.removeEventListener('resize', place); };
   }, [dot, active]);
   return <span ref={setDot} className="ds-dot" aria-hidden="true" style={at ?? { display: 'none' }} />;
 }
