@@ -36,7 +36,7 @@
 .ds-meta { color:var(--faint); font-size:var(--fs-sm); margin-top:2px }
 .ds-row { display:grid; grid-template-columns:120px 90px minmax(0,1fr); gap:16px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--edge) }
 .ds-row:last-child { border:0 }
-.ds-two { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.ds-two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px }
 .ds-inputs { align-items:start }
 /* One column of labels and one of controls, evenly spaced. */
 .ds-form { display:flex; flex-direction:column; gap:var(--sp-3); width:auto; max-width:360px }
@@ -63,7 +63,7 @@
 .ds-stage.ds-toasts { width:400px; max-width:100%; height:340px; box-sizing:border-box }
 .ds-toasts > .page-button { position:absolute; top:var(--sp-4); right:var(--sp-4) }
 .ds-toasts > div { left:var(--sp-4) } /* the same margin on both sides on a phone */
-@media(max-width:860px){ .ds-page { grid-template-columns:minmax(0,1fr) } .ds-nav { display:none } .ds-main { padding:24px } .ds-two { grid-template-columns:1fr } }
+@media(max-width:860px){ .ds-page { grid-template-columns:minmax(0,1fr) } .ds-nav { display:none } .ds-main { padding:24px } .ds-two { grid-template-columns:minmax(0,1fr) } }
 /* Same gutters as .cdash-grid on the projects screen: 26px between rows, 20px between columns. */
 .ds-flip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 20px }
 .ds-flip[data-view=list] { grid-template-columns:1fr; gap:12px }

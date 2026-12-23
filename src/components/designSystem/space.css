@@ -20,7 +20,7 @@
 .anat-menu { width:232px; height:330px; display:flex; justify-content:flex-end; align-items:flex-start }
 /* The chosen row is shown filled, as on hover, so its corners can be seen. */
 .anat-menu .menu-item[aria-checked=true] { background:var(--hover) }
-.anat-panel.inspector { width:300px; height:auto; flex:none; border:1px solid var(--line-strong) }
+.anat-panel.inspector { width:300px; max-width:100%; height:auto; flex:none; border:1px solid var(--line-strong) }
 /* The desktop padding at every window size, so the guide matches its label. */
 #space .anat-panel.inspector .cast-scroll { flex:none; overflow:visible; padding:var(--sp-4) }
 
@@ -77,3 +77,6 @@
 .space-sample.radius { width:28px; height:28px; border:solid var(--mark); border-width:1px 0 0 1px }
 .space-sample.height { width:8px; background:color-mix(in srgb, var(--mark) 38%, transparent); border-block:1px solid var(--mark); box-sizing:border-box }
 @media(max-width:520px){ .space-table th:nth-child(2) { width:auto } .space-table td, .space-table th { font-size:var(--fs-sm) } }
+@media(max-width:640px){ .ds-card.anat { padding-inline:4px } .anat-bar { padding-inline:12px }
+  /* Room for the numbers beside each guide; Safari can't draw past a clipped edge. */
+  .anat-fade { padding:24px 0 } .anat-stage { padding-inline:28px } }

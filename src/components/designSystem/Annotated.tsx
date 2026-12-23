@@ -133,7 +133,7 @@ export function Annotated({ notes, guides, values, children }: {
                 {text(m)}
               </div>
             ) : (
-              <span className={`anat-badge ${KIND[m.note.measure]}`} style={{ left: m.ax, top: m.ay }}>{i + 1}</span>
+              <span className={`anat-badge ${KIND[m.note.measure]}`} style={badgeAt(m)}>{i + 1}</span>
             )}
           </React.Fragment>
         ))}
@@ -152,6 +152,19 @@ export function Annotated({ notes, guides, values, children }: {
       )}
     </>
   );
+}
+
+/** A number sits 8px beside its guide, never on it: outside a corner, beside a band, under a gap. */
+const GAP = 8, R = 8.5;
+function badgeAt(m: Mark): React.CSSProperties {
+  const off = GAP + R, left = m.note.side === 'left';
+  if (m.note.measure === 'radius') {
+    const c = m.note.corner ?? 'tl', d = off * 0.75;
+    return { left: c[1] === 'l' ? m.x - d : m.x + m.w + d, top: c[0] === 't' ? m.y - d : m.y + m.h + d };
+  }
+  // A gap between two controls: off its lower corner, clear of the row underneath.
+  if (m.axis === 'x') return { left: m.x + m.w + R + 3, top: m.y + m.h + R + 3 };
+  return { left: left ? m.x - off : m.x + m.w + off, top: m.y + m.h / 2 };
 }
 
 function cornerStyle(m: Mark): React.CSSProperties {
