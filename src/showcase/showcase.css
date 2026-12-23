@@ -12,17 +12,21 @@ html[data-embedded], html[data-embedded] body, html[data-embedded] .ds-page { ba
 html[data-embedded] .ds-nav { border-right:0 }
 /* The website provides the theme button and the back arrow. */
 html[data-embedded] .ds-nav-foot, html[data-embedded] .show-top, html[data-embedded] .ds-nav .show-back { display:none }
-html[data-beside] .ds-page { grid-template-columns:230px minmax(0,1fr) }
-html[data-beside] .ds-nav { display:flex; padding:67px var(--sp-4) var(--sp-6) 32px }
+/* The section list starts under the website's back arrow (--back-left, passed in by
+   the website), and fades out beneath it when the list scrolls. */
+html[data-beside] .ds-page { grid-template-columns:calc(var(--back-left, 32px) + 200px) minmax(0,1fr) }
+html[data-beside] .ds-nav { display:flex; padding:67px var(--sp-3) var(--sp-6) calc(var(--back-left, 32px) - 10px);
+  scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 58px, #000 86px); mask-image:linear-gradient(to bottom, transparent 58px, #000 86px) }
 @media(min-width:700px) and (max-width:860px) {
-  html[data-embedded] .ds-page { grid-template-columns:190px minmax(0,1fr) }
-  html[data-embedded] .ds-nav { display:flex }
+  html[data-embedded]:not([data-beside]) .ds-page { grid-template-columns:190px minmax(0,1fr) }
+  html[data-embedded]:not([data-beside]) .ds-nav { display:flex }
 }
 /* Matching the frame's colour scheme keeps the browser from painting a solid backdrop behind the page. */
 html[data-embedded][data-theme=dark] { color-scheme:dark }
 html[data-embedded][data-theme=light] { color-scheme:light }
 /* The website draws its own scrollbar over the frame. */
-html[data-embedded] .ds-page, html[data-embedded] .ds-nav { scrollbar-width:none }
+html[data-embedded] .ds-page { scrollbar-width:none }
 html[data-embedded], html[data-embedded] body { overflow:hidden } /* only the page scrolls, on phones too */
 /* In the site's frame: never pan sideways, and keep a scroll inside the frame. */
 html[data-embedded] .ds-page { overflow-x:clip; overscroll-behavior:contain }
@@ -45,5 +49,4 @@ html[data-flow] :is(.dialog-scrim, .keys-scrim, .ds-toast-layer) {
 }
 /* Beside the website's sidebar: room between the section list and the page, and
    on the right. */
-html[data-embedded]:not([data-flow]) .ds-nav { padding-inline:var(--sp-4) var(--sp-6) }
 html[data-embedded]:not([data-flow]) .ds-main { padding-inline:clamp(40px, 5vw, 72px) clamp(40px, 6vw, 96px) }
