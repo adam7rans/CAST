@@ -58,7 +58,7 @@ export const DASHBOARD_CSS = `
 .cdash-del:hover { background: ${C.red}; }
 .cdash-row .cdash-del { position: static; flex-shrink: 0; background: transparent; color: ${C.faint}; }
 .cdash-row .cdash-del:hover { background: ${C.red}; color: var(--text); }
-.cdash-list { display: flex; flex-direction: column; gap: 4px; }
+.cdash-list { display: flex; flex-direction: column; gap: 4px; container: cdash-list / inline-size; }
 .cdash-row { display: flex; align-items: center; gap: 16px; padding: 10px 18px 10px 10px; border-radius: 20px;
   cursor: pointer; outline: none; transition: background .15s ease-out; }
 .cdash-row:hover, .cdash-row:focus-visible { background: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -66,8 +66,11 @@ export const DASHBOARD_CSS = `
 .cdash-meta { flex-shrink: 0; font-size: 11px; color: color-mix(in srgb, var(--text) 45%, transparent); text-align: right; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 @keyframes cdash-fade { from { opacity: 0; } }
+/* The title comes first: as the list narrows, the date goes, then the length,
+   before a full-length title has to be cut short. */
+@container cdash-list (max-width: 640px) { .cdash-row .cdash-date { display: none; } }
+@container cdash-list (max-width: 500px) { .cdash-row .cdash-length { display: none; } }
 @media (max-width: 860px) {
-  .cdash-row .cdash-wide { display: none; }
   .cdash-scroll { padding: var(--scroll-fade) 16px 16px; }
 }
 `;
