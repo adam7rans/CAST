@@ -24,3 +24,8 @@ html[data-embedded][data-theme=light] { color-scheme:light }
 /* The website draws its own scrollbar over the frame. */
 html[data-embedded] .ds-page, html[data-embedded] .ds-nav { scrollbar-width:none }
 html[data-embedded], html[data-embedded] body { overflow:hidden } /* only the page scrolls, on phones too */
+/* In the site's frame: never pan sideways, and keep a scroll inside the frame.
+   Below 1024px the frame fills the screen and the site's header row floats over
+   its top, so the page starts below that row. */
+html[data-embedded] .ds-page { overflow-x:clip; overscroll-behavior:contain }
+@media (max-width:1023.98px) { html[data-embedded] .ds-main { padding-top:calc(4.5rem + 24px) } }
