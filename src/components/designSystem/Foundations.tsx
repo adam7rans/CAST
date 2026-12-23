@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ColorGrid } from './ColorGrid';
 
 /** Reads a token's live value, so the page always shows what tokens.css says. */
 export function useTokenValues(names: string[]) {
@@ -64,9 +65,9 @@ export function ColorSection() {
       {COLOR_GROUPS.map((g) => (
         <div key={g.title} style={{ marginBottom: 24 }}>
           <div className="muted" style={{ marginBottom: 10 }}>{g.title}</div>
-          <div className="ds-grid">
+          <ColorGrid>
             {g.tokens.map(([name, use]) => (
-              <div className="ds-card ds-color" key={name}>
+              <div className="ds-card ds-color" key={name} data-flip={name}>
                 <div className="ds-swatch" style={{ background: `var(${name})` }} />
                 <div className="ds-color-text">
                   <div className="ds-token">{name}</div>
@@ -75,7 +76,7 @@ export function ColorSection() {
                 </div>
               </div>
             ))}
-          </div>
+          </ColorGrid>
         </div>
       ))}
     </section>

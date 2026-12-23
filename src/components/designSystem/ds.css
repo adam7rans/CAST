@@ -19,6 +19,7 @@
 .ds-section { padding:72px 0 }
 /* Section intros only: without the :not, this also restyled captions that sit directly in a section. */
 .ds-section > p:not(.ds-caption) { color:var(--muted); margin:0 0 20px; max-width:var(--measure); line-height:1.5 }
+.ds-grid-frame { overflow:clip; overflow-clip-margin:16px }
 .ds-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px }
 .ds-card { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:var(--sp-4) }
 .ds-specimen { background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-lg); padding:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:8px }
