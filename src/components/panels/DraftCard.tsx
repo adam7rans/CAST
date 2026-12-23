@@ -6,6 +6,8 @@ import { fmt } from '../timeline/timelineUtils';
 type Props = {
   draft: Draft;
   busy: boolean;
+  /** True while this draft is being previewed. */
+  playing?: boolean;
   onPlay: () => void;
   onKeep: () => void;
   onOpen: () => void;
@@ -17,7 +19,7 @@ type Props = {
 const removed = (d: Draft) => d.skips.reduce((sum, s) => sum + (s.endMs - s.startMs), 0) / 1000;
 
 /** One suggested clip: what it says, why it was picked, and the review choices. */
-export const DraftCard: React.FC<Props> = ({ draft: d, busy, onPlay, onKeep, onOpen, onPass, onReject, onReopen }) => {
+export const DraftCard: React.FC<Props> = ({ draft: d, busy, playing, onPlay, onKeep, onOpen, onPass, onReject, onReopen }) => {
   const [rejecting, setRejecting] = useState(false);
   const length = (d.endMs - d.startMs) / 1000;
   const open = d.status === 'proposed';
@@ -43,7 +45,15 @@ export const DraftCard: React.FC<Props> = ({ draft: d, busy, onPlay, onKeep, onO
       )}
       {d.uncertainty && <div className="muted">Listen for: {d.uncertainty}</div>}
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-        <button className="action quiet" onClick={onPlay}>Play</button>
+        <button
+          type="button"
+          className="action quiet"
+          aria-pressed={!!playing}
+          title="Plays just this clip, without its skips, and stops at its last word"
+          onClick={onPlay}
+        >
+          {playing ? 'Stop' : 'Play'}
+        </button>
         {open && (
           <>
             <button className="action" disabled={busy} onClick={onKeep}>Keep</button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { PersonalEditor } from './PersonalEditor';
 import { Section } from '../Controls';
 import { DraftCard } from './DraftCard';
@@ -12,6 +12,7 @@ import {
 } from '../../lib/clipDrafts';
 import { AutoFinderStatus } from './AutoFinderStatus';
 import { Disclosure } from '../ui/Disclosure';
+import { getDraftPreview, startDraftPreview, stopDraftPreview, subscribeDraftPreview } from '../../lib/draftPreview';
 
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 export interface ClipDraftsPanelProps {
@@ -83,9 +84,25 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
     }
   }
 
-  const play = (d: Draft) => {
-    p.onSeekMs(d.startMs);
+  // Play only the draft: first word to last, without its skips. Starts after the
+  // render that clears any selected timeline clip, so play doesn't jump to that clip.
+  const previewing = useSyncExternalStore(subscribeDraftPreview, () => getDraftPreview()?.draftId ?? null);
+  const [pendingPlay, setPendingPlay] = useState<Draft | null>(null);
+  useEffect(() => {
+    if (!pendingPlay) return;
+    setPendingPlay(null);
+    startDraftPreview(pendingPlay);
+    p.onSeekMs(pendingPlay.startMs);
     if (!p.playing) p.togglePlay();
+  }, [pendingPlay]);
+  const play = (d: Draft) => {
+    if (previewing === d.id) {
+      stopDraftPreview();
+      if (p.playing) p.togglePlay();
+      return;
+    }
+    p.setSelectedClipId(null);
+    setPendingPlay(d);
   };
   const open = (d: Draft) => {
     p.setEditorMode('clips');
@@ -146,6 +163,7 @@ export const ClipDraftsPanel: React.FC<ClipDraftsPanelProps> = (p) => {
       draft={d}
       busy={busy}
       onPlay={() => play(d)}
+      playing={previewing === d.id}
       onKeep={() => void keep(d)}
       onOpen={() => open(d)}
       onPass={() => void run(() => reviewDraft(id, d.id, 'pass'))}

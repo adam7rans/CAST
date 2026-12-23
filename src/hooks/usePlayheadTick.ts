@@ -5,6 +5,7 @@ import type { MusicPlayer } from '../lib/MusicPlayer';
 import type { ExportParams, MicroTimeline } from '../lib/types';
 import type { JumpCutGap } from './useJumpCuts';
 import { createSkipPlayer } from './skipPlayback';
+import { getDraftPreview, previewGaps, stopDraftPreview, PREVIEW_SLACK_SEC } from '../lib/draftPreview';
 
 export interface PlayheadTickRefs {
   exportingRef: React.MutableRefObject<boolean>;
@@ -48,6 +49,7 @@ export function usePlayheadTick(
     let raf: number | null = null;
     let lastT = performance.now();
     const skipper = createSkipPlayer(v, () => audioSourceRef.current);
+    let wasPlaying = playingRef.current;
 
     const tick = () => {
       const clip = selectedClipRef.current;
@@ -55,15 +57,24 @@ export function usePlayheadTick(
       const outroDuration = params.outroEnabled ? 5 : 0;
       const insideClip = clip && playingInClipRef.current;
       const clipEnd = insideClip ? clip.endSecond : totalDuration;
-      const limit = clipEnd;
       const vTime = v.currentTime || 0;
+
+      // A draft preview plays only the draft: stop it if the owner paused or seeked elsewhere.
+      let preview = getDraftPreview();
+      if (preview && wasPlaying && !playingRef.current) { stopDraftPreview(); preview = null; }
+      if (preview && !v.seeking && (vTime < preview.startMs / 1000 - PREVIEW_SLACK_SEC || vTime > preview.endMs / 1000 + PREVIEW_SLACK_SEC)) {
+        stopDraftPreview();
+        preview = null;
+      }
+      wasPlaying = playingRef.current;
+      const limit = preview ? preview.endMs / 1000 : clipEnd;
 
       const now = performance.now();
       const dt = (now - lastT) / 1000;
       lastT = now;
 
       const isOutroRange = !insideClip && clip && outroDuration > 0 && playheadRef.current >= clipEnd && playheadRef.current < limit - 0.02;
-      const shouldPlayOutro = playingRef.current && isOutroRange;
+      const shouldPlayOutro = !preview && playingRef.current && isOutroRange;
 
       if (shouldPlayOutro) {
         if (outroAudioRef.current.paused) {
@@ -82,7 +93,10 @@ export function usePlayheadTick(
         nextP = vTime;
 
         // Skips: jump over them, with a short fade out before and in after (no click).
-        if (jumpCutsEnabledRef.current && !v.seeking && !shouldPlayOutro) {
+        if (preview && !v.seeking) {
+          const jumped = skipper.step(nextP, previewGaps(preview, jumpCutGapListRef.current, jumpCutsEnabledRef.current));
+          if (jumped !== null) nextP = jumped;
+        } else if (jumpCutsEnabledRef.current && !v.seeking && !shouldPlayOutro) {
           const jumped = skipper.step(nextP, jumpCutGapListRef.current);
           if (jumped !== null) nextP = jumped;
         } else if (!v.seeking) {
@@ -99,6 +113,8 @@ export function usePlayheadTick(
           }
           setPlaying(false);
           playingRef.current = false;
+          wasPlaying = false;
+          if (preview) stopDraftPreview();
         }
         if (Math.abs(nextP - playheadRef.current) > 0.001) {
           setPlayheadSecond(nextP);
