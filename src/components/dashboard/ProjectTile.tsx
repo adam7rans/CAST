@@ -134,7 +134,7 @@ export const ProjectRow: React.FC<TileProps> = ({ project, onOpen, onDelete }) =
       <div className="cdash-name" style={{ flex: 1 }}><span>{project.name}</span><NewBadge project={project} /></div>
       <span className="cdash-meta cdash-date">{subtitle(project)}</span>
       <span className="cdash-meta cdash-length" style={{ width: 56 }}>{formatDuration(project.durationSec) ?? ''}</span>
-      <span className="cdash-meta" style={{ width: 56 }}>{formatBytes(project.sizeBytes)}</span>
+      <span className="cdash-meta cdash-size" style={{ width: 56 }}>{formatBytes(project.sizeBytes)}</span>
       <DeleteButton project={project} onDelete={onDelete} />
     </div>
   </div>

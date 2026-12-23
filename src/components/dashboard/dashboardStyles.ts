@@ -66,10 +66,11 @@ export const DASHBOARD_CSS = `
 .cdash-meta { flex-shrink: 0; font-size: 11px; color: color-mix(in srgb, var(--text) 45%, transparent); text-align: right; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 @keyframes cdash-fade { from { opacity: 0; } }
-/* The title comes first: as the list narrows, the date goes, then the length,
-   before a full-length title has to be cut short. */
+/* Priority: title, then length, then size, then date. As the list narrows the
+   date goes first, then the size, then the length, before a title is cut short. */
 @container cdash-list (max-width: 640px) { .cdash-row .cdash-date { display: none; } }
-@container cdash-list (max-width: 500px) { .cdash-row .cdash-length { display: none; } }
+@container cdash-list (max-width: 520px) { .cdash-row .cdash-size { display: none; } }
+@container cdash-list (max-width: 420px) { .cdash-row .cdash-length { display: none; } }
 @media (max-width: 860px) {
   .cdash-scroll { padding: var(--scroll-fade) 16px 16px; }
 }
