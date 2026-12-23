@@ -33,6 +33,14 @@
 .ds-card.ds-color { padding:0; overflow:hidden }
 .ds-swatch { height:96px; border-bottom:1px solid var(--edge) } /* runs to the card's edges */
 .ds-color-text { padding:var(--sp-3) var(--sp-4) var(--sp-4) }
+/* Phones (a window under about 460px): each color becomes a list row, a square swatch beside its three lines. */
+@media (max-width:420px) {
+  .ds-grid:has(.ds-color) { grid-template-columns:minmax(0,1fr); gap:16px }
+  .ds-card.ds-color { display:grid; grid-template-columns:64px minmax(0,1fr); gap:14px; align-items:center; overflow:visible;
+    background:none; border:0; box-shadow:none; border-radius:0 }
+  .ds-swatch { height:auto; aspect-ratio:1; border:1px solid var(--edge); border-radius:16px; corner-shape:squircle }
+  .ds-color-text { padding:0 }
+}
 .ds-token { font-family:var(--mono); font-size:var(--fs-sm); color:var(--text) }
 .ds-meta { color:var(--faint); font-size:var(--fs-sm); margin-top:2px }
 .ds-row { display:grid; grid-template-columns:120px 90px minmax(0,1fr); gap:16px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--edge) }
